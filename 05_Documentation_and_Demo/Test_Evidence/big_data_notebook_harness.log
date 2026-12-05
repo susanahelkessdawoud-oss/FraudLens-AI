@@ -1,18 +1,18 @@
 DEMO_MODE=False  FORCE_RERUN=False
-Java     : Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=40523 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Java     : Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34165 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
 JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
 PySpark  : stub
 Python   : 3.13.18
-Extracting project bundle: /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant_COMPLETE.zip
-✅ Project folder on Drive : /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/01_Big_Data_Project
-✅ Fast local work folder  : /tmp/hsb/work
+Extracting project bundle: /tmp/hsb2/drive_MyDrive/FraudLens_AI_FINAL_VERIFIED.zip
+✅ Project folder on Drive : /tmp/hsb2/drive_MyDrive/FraudLens_AI/01_Big_Data_Project
+✅ Fast local work folder  : /tmp/hsb2/work
 Helpers ready. Previously completed sections: none
 Spark <spark> | master=<spark> | cores=2 | RAM=8.4 GB | driver memory=5 GB
 Spark UI link only available in Colab: No module named 'google.colab'
-▶ 2 Dataset Loading started 05:28:28
-Extracting PS_20174392719_1491204439457_log.csv from /tmp/hsb/drive_MyDrive/archive (3).zip
-✅ CSV ready at /tmp/hsb/work/raw/PS_20174392719_1491204439457_log.csv: 493,534,783 bytes (493.5 MB), original file size
-⏱ 2 Dataset Loading finished in 4.8s
+▶ 2 Dataset Loading started 06:35:02
+Extracting PS_20174392719_1491204439457_log.csv from /tmp/hsb2/drive_MyDrive/archive (3).zip
+✅ CSV ready at /tmp/hsb2/work/raw/PS_20174392719_1491204439457_log.csv: 493,534,783 bytes (493.5 MB), original file size
+⏱ 2 Dataset Loading finished in 2.4s
 Input partitions (parallel tasks per pass): <spark>
 Cleaning and feature functions defined.
 12 Spark SQL queries defined.
@@ -44,7 +44,7 @@ newbalanceDest                 -0.009
 4                                      P5 TRANSFER above 200K         409110            2740        0.669747           33.361744
 5                   P6 Amount at simulator cap (= 10,000,000)           3207             287        8.949174            3.494460
 6                                       P7 P1 AND P3 combined           3922            3922      100.000000           47.753561
-▶ 8 Feature Engineering started 05:28:35
+▶ 8 Feature Engineering started 06:35:06
 train       1,940,219 rows  | fraud 5,707 (0.294 %)
 validation    276,776 rows  | fraud   877 (0.317 %)
 test          553,414 rows  | fraud 1,629 (0.294 %)
@@ -53,7 +53,7 @@ Class weights (from TRAIN only): fraud = 169.99, legitimate = 0.5015
 ✅ All 8,213 frauds are in the modelling table
 ⏱ 8 Feature Engineering finished in 0.0s
 Models already trained and saved on Drive: none
-▶ 10 Model Evaluation started 05:28:35
+▶ 10 Model Evaluation started 06:35:06
 TEST results, ALL features, threshold tuned on validation:
                  model  threshold  accuracy  precision  recall      f1  roc_auc  pr_auc    tp   fp   fn  train_pr_auc  validation_pr_auc
 0  Logistic Regression       0.99    0.9977     0.5905  0.7311  0.6533   0.9924  0.7015  1191  826  438        0.6989             0.7113
@@ -85,7 +85,7 @@ Overfitting check (PR-AUC):
 11        Decision Tree  no_balance        0.3899  0.3433              0.0466
 13        Random Forest  no_balance        0.4933  0.2989              0.1944
 15    Gradient Boosting  no_balance        0.3425  0.3199              0.0225
-▶ 11 Power BI Data Export started 05:28:35
+▶ 11 Power BI Data Export started 06:35:07
 Exporting tables:
   ✔ fact_transactions_agg
   ✔ dim_time
@@ -104,9 +104,9 @@ Exporting tables:
   ✔ feature_importance
   ✔ model_curves
   ✔ predictions_by_type
-Files in /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Dashboard_Data : ['balance_patterns.csv', 'confusion_matrix.csv', 'dest_fraud_concentration.csv', 'dim_amount_bucket.csv', 'dim_fraud_status.csv', 'dim_time.csv', 'dim_type.csv', 'fact_transactions_agg.csv', 'feature_importance.csv', 'fraud_transactions.csv', 'kpi_summary.csv', 'ml_confusion_matrix.csv', 'ml_cross_validation.csv', 'ml_final_test_metrics.csv', 'ml_model_comparison.csv', 'ml_risk_tiers.csv', 'ml_shap_importance.csv', 'ml_test_predictions_agg.csv', 'model_curves.csv', 'model_metrics.csv', 'predictions_by_type.csv', 'suspicious_patterns.csv', 'time_summary.csv', 'type_summary.csv']
+Files in /tmp/hsb2/drive_MyDrive/FraudLens_AI/04_Datasets_and_Artifacts/Dashboard_Data : ['balance_patterns.csv', 'confusion_matrix.csv', 'dest_fraud_concentration.csv', 'dim_amount_bucket.csv', 'dim_fraud_status.csv', 'dim_time.csv', 'dim_type.csv', 'fact_transactions_agg.csv', 'feature_importance.csv', 'fraud_transactions.csv', 'kpi_summary.csv', 'ml_confusion_matrix.csv', 'ml_cross_validation.csv', 'ml_final_test_metrics.csv', 'ml_model_comparison.csv', 'ml_risk_tiers.csv', 'ml_shap_importance.csv', 'ml_test_predictions_agg.csv', 'model_curves.csv', 'model_metrics.csv', 'predictions_by_type.csv', 'suspicious_patterns.csv', 'time_summary.csv', 'type_summary.csv']
 ⏱ 11 Power BI Data Export finished in 0.0s
-▶ 11b Power BI import verification started 05:28:35
+▶ 11b Power BI import verification started 06:35:07
 ✅ fact_transactions_agg: 11,720 rows, columns match the Power Query schema
 ✅ dim_time: 743 rows, columns match the Power Query schema
 ✅ dim_type: 5 rows, columns match the Power Query schema
@@ -129,7 +129,7 @@ Files in /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/04_Dataset
 ✅ Fraud = 8,213 in fact and detail tables
 ✅ Fact total amount = Spark SQL KPI total amount
 
-Parquet copies: 0 files in /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Dashboard_Data/parquet
+Parquet copies: 0 files in /tmp/hsb2/drive_MyDrive/FraudLens_AI/04_Datasets_and_Artifacts/Dashboard_Data/parquet
 ⏱ 11b Power BI import verification finished in 0.0s
 # Expected values for the DAX measures (no filters)
 
@@ -166,11 +166,13 @@ Generated in Colab from the Spark export. Power BI cards must show exactly these
 | Random Forest | no_balance | 0.3954 | 0.3192 | 0.3533 | 0.2989 | 1109 | 795 |
 | Gradient Boosting | no_balance | 0.4935 | 0.3254 | 0.3922 | 0.3199 | 1099 | 544 |
 
-wrote /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/dashboard/fraud_dashboard.html (1.01 MB, 11,720 fact rows)
+wrote /tmp/hsb2/drive_MyDrive/FraudLens_AI/01_Big_Data_Project/dashboard/fraud_dashboard.html (1.01 MB, 11,720 fact rows)
 .......sssssssssss                                                       [100%]
-7 passed, 11 skipped in 0.34s
+=========================== short test summary info ============================
+SKIPPED [11] tests/test_consistency.py:20: Spark pipeline not run yet
+7 passed, 11 skipped in 0.14s
 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
-▶ 12 Final Results started 05:28:37
+▶ 12 Final Results started 06:35:09
                                      Result                     Value
 0                   Rows processed by Spark                         0
 1                                   Columns                       NaN
@@ -189,21 +191,21 @@ WARNING: Running pip as the 'root' user can result in broken permissions and con
 14            Spark / cores / driver memory        <spark> / 2 / 5 GB
 
 Output files on Google Drive:
-  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/data/processed    4 files      2.7 MB  clean Parquet + EDA aggregates
-  📁 Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Dashboard_Data   25 files      2.7 MB  Power BI tables (CSV + parquet/)
-  📁 Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Processed_Datasets    2 files      3.9 MB  dest_step_history.parquet → ML project
-  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/models/spark    0 files      0.0 MB  saved MLlib PipelineModels, results, model card
-  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/reports/figures   17 files      1.7 MB  EDA and ML figures
-  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/reports/spark_sql_results    0 files      0.0 MB  Spark SQL query results + queries.sql
-  📁 Payment_Fraud_Investigation_Assistant/03_Integrated_System/Power_BI    9 files      0.1 MB  Power BI guide, DAX, Power Query, expected values
-  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/dashboard    3 files      1.0 MB  interactive HTML twin dashboard
+  📁 FraudLens_AI/01_Big_Data_Project/data/processed    4 files      2.7 MB  clean Parquet + EDA aggregates
+  📁 FraudLens_AI/04_Datasets_and_Artifacts/Dashboard_Data   25 files      2.7 MB  Power BI tables (CSV + parquet/)
+  📁 FraudLens_AI/04_Datasets_and_Artifacts/Processed_Datasets    2 files      3.8 MB  dest_step_history.parquet → ML project
+  📁 FraudLens_AI/01_Big_Data_Project/models/spark    0 files      0.0 MB  saved MLlib PipelineModels, results, model card
+  📁 FraudLens_AI/01_Big_Data_Project/reports/figures   17 files      1.7 MB  EDA and ML figures
+  📁 FraudLens_AI/01_Big_Data_Project/reports/spark_sql_results    0 files      0.0 MB  Spark SQL query results + queries.sql
+  📁 FraudLens_AI/03_Integrated_System/Power_BI    9 files      0.1 MB  Power BI guide, DAX, Power Query, expected values
+  📁 FraudLens_AI/01_Big_Data_Project/dashboard    3 files      1.0 MB  interactive HTML twin dashboard
 
 Run log (seconds per section):
-  2 Dataset Loading                             4.8s  (2026-12-05 05:28:33)
-  8 Feature Engineering                         0.0s  (2026-12-05 05:28:35)
-  10 Model Evaluation                           0.0s  (2026-12-05 05:28:35)
-  11 Power BI Data Export                       0.0s  (2026-12-05 05:28:35)
-  11b Power BI import verification              0.0s  (2026-12-05 05:28:35)
+  2 Dataset Loading                             2.4s  (2026-12-05 06:35:04)
+  8 Feature Engineering                         0.0s  (2026-12-05 06:35:06)
+  10 Model Evaluation                           0.0s  (2026-12-05 06:35:06)
+  11 Power BI Data Export                       0.0s  (2026-12-05 06:35:07)
+  11b Power BI import verification              0.0s  (2026-12-05 06:35:07)
 ⏱ 12 Final Results finished in 0.0s
 
 ================ HARNESS SUMMARY ================
@@ -244,4 +246,4 @@ cell 34  OK       # Rebuild the interactive HTML twin dashboard and run the proj
 cell 35  SKIPPED  11c Spark Window export of destination history
 cell 36  OK       with timed("12 Final Results"):
 FAILED: none
-HARNESS: 28 cells OK, 8 Spark-only cells skipped, FAILED: none
+HARNESS (run against FraudLens_AI_FINAL_VERIFIED.zip in a simulated My Drive): 28 cells OK, 8 Spark-only cells skipped, FAILED: none
