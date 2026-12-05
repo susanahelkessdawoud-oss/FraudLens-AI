@@ -1,10 +1,31 @@
-# FINAL VERIFICATION CHECKLIST: requirement mapping
+# FraudLens AI: FINAL VERIFICATION CHECKLIST
 
-Statuses: **COMPLETED AND VERIFIED** (implemented, and the verification evidence named in the row was executed) · **PARTIALLY COMPLETED** · **MISSING** · **NEEDS VERIFICATION** (implemented, but it can only be confirmed in an environment that wasn't available here) · **NOT APPLICABLE** (with justification).
+Statuses: **COMPLETED AND VERIFIED** (implemented, and the evidence named in the row was actually executed) · **PARTIALLY COMPLETED** · **MISSING** · **NEEDS EXECUTION VERIFICATION** (implemented and statically checked, but it can only run in an environment that wasn't available here) · **NOT APPLICABLE** (with justification). A skipped test is never counted as passed.
 
-"Existing status" is the state of the original Big Data project at the start of the integration phase. Evidence logs are in `05_Documentation_and_Demo/Test_Evidence/`, and the automated cross-checks are in `verification_results.json`.
+**Build environment** (cloud Linux workspace, no access to package indexes): Python 3.13.18, scikit-learn 1.9.1, pandas 3.0.5, NumPy 2.5.3, joblib 1.6.0, matplotlib 3.11.2, pytest 9.1.1, Java 21 present. **Not installable:** PySpark, Streamlit, shap. Power BI Desktop is Windows-only. Full versions: `Test_Evidence/pytest_all.log`.
 
-**Build environment limits (apply to several rows):** PySpark/Java, Streamlit, SHAP and Power BI Desktop could not be installed or run in the environment where this package was built (no network, Linux). Substitutes used: pandas/scikit-learn reference runs on the full data, an exact TreeSHAP implementation (checked against brute-force Shapley values), and a Streamlit stand-in for UI smoke tests. Nothing in this checklist is marked as verified by a run that did not happen.
+## 0. Verification matrix
+
+| Component | What was tested | Command | Result | Evidence | Remaining limitation |
+|---|---|---|---|---|---|
+| Dataset | file size 493,534,783 B, 6,362,620 rows × 11, 8,213 frauds (0.1291 %), 0 missing / 0 duplicates | ML notebook §01–02; BD harness §2 | **PASS** | `ml_notebook_execution.log`, notebook outputs, `big_data_notebook_harness.log` | – |
+| Big Data (Spark) | ingestion, cleaning, Parquet, MLlib, exports | `01_Big_Data_Analytics.ipynb` in Colab | **NOT EXECUTED** (PySpark absent) | static check: 36 cells parse, no undefined names (`colab/check_notebook.py`); 28 non-Spark cells executed on the full data | run once in Colab; every Spark section self-checks (✅/❌) |
+| Spark SQL / joins / Window | 12 queries, 2 joins, §11c Window export | same | **NOT EXECUTED**; `tests/test_consistency.py` **11 SKIPPED**, `test_spark_smoke` **SKIPPED** | code review (API names, ANSI-safe SQL); §11c now brute-force-checks count, amount and last step | as above |
+| Preprocessing | same-step exclusion, earlier-steps-only history, all types, no labels; brute force on random data | `python -m pytest 02_Machine_Learning_Project/tests` | **PASS** (6) · **SKIPPED** (1: Spark history file absent) | `pytest_all.log` | Spark ↔ Python history comparison runs once the Spark file exists |
+| ML | 3 algorithms, defaults, 3-fold CV, randomized tuning, validation selection, test once | ML notebook (full re-execution, 1,479 s) | **PASS** | `ml_notebook_execution.log`, `Outputs/tables/05_*.csv`, `06_*.csv` | – |
+| Leakage | no label / rule output / IDs / step in features; transforms in pipeline; thresholds on validation | `test_no_label_or_id_in_features`, `test_features_exclude_labels_and_identifiers`; notebook §04, §06 | **PASS** | `pytest_all.log` | balance shortcut documented (ablation PR-AUC 0.4728), not leakage |
+| Risk tiers | pre-registered validation rule; tier table on test once | notebook §06 | **PASS**: Medium not used (3 validation frauds below High, best lift 1.7×) | `06_tier_policy_validation.csv`, `06_risk_tiers_test.csv`, `risk_tiers.json` | – |
+| XAI | exact TreeSHAP local accuracy, global + local plots, reasons | notebook §07; `test_shap_local_accuracy` | **PASS** (error < 1e-8) | `XAI_Results/` | official `shap` cross-check runs in Colab only (**NOT EXECUTED** here) |
+| Model artifact | reload = identical scores; schema order; sklearn version = training version | notebook §08; `test_all_queue_scores_equal_notebook_scores`, `test_saved_model_sklearn_version_matches_installed` | **PASS** (max diff < 1e-9 on all 5,123 queue rows) | `pytest_all.log` | – |
+| Streamlit logic | validation (8 classes), empty / non-UTF-8 / malformed / oversized files, history modes, explanation = scoring features, review log | `python -m pytest 03_Integrated_System/Streamlit_App/tests` | **PASS** (logic + stand-in UI) | `pytest_all.log` | – |
+| Streamlit real runtime | AppTest: pages, scoring, review persistence | `python -m pytest 03_Integrated_System/Streamlit_App/tests/test_app_ui_real.py` | **SKIPPED** (Streamlit absent) | – | run on a PC with the requirements installed |
+| Integration | Power BI tables = KPI table / model card; app = notebook; tiers consistent | `python 03_Integrated_System/tools/verify_all.py`; integrated notebook §7 | **PASS** | `verification_results.json`, `integrated_notebook_execution.log` | KPI values come from the pandas reference until Spark runs |
+| Power BI | native `.pbix` | – | **PENDING** (Power BI Desktop unavailable) | build kit + `expected_values.md`; HTML twin tested with Playwright (totals, filters, no JS errors) | build on Windows |
+| Reports | 3 PDFs rebuilt from saved outputs, visually checked | `tools/build_*report.py` | **PASS** | PDFs | team placeholders |
+| Presentations | 3 decks rebuilt, schema-validated, rendered | `build_presentation.js`, `build_presentations.js`, `validate.py` | **PASS** | decks | team placeholders |
+| GitHub | repository inspected | public page | **INSPECTED (empty)**; push **NOT DONE** (no access from this session) | `AUDIT_REPORT.md` | push with the commands in `AUDIT_REPORT.md` |
+| Packaging | ZIP integrity, no raw data / caches / secrets / review logs | `verify_all.py <zip>` | see `verification_results.json` | – | – |
+| Tests | discovery by pytest from the root; harness skips under pytest; no `sys.exit` at import | `python -m pytest -v` | **56 passed, 14 skipped** | `pytest_all.log` | skips listed above |
 
 ---
 
@@ -13,12 +34,12 @@ Statuses: **COMPLETED AND VERIFIED** (implemented, and the verification evidence
 | Requirement | Source | Existing status | Required action | Final status / evidence |
 |---|---|---|---|---|
 | R1 Data collection: source, link, description, attribution, limitations | BD PDF §Technical 1, Deliverables | Done (`reports/dataset_documentation.md`) | Add a shared attribution file; explain why the dataset is not redistributed | **COMPLETED AND VERIFIED**: `04_Datasets_and_Artifacts/Dataset_Source_and_Attribution.md`; size 493,534,783 B and 6,362,620 rows asserted in notebook 1 §2 (executed by the harness) |
-| R2 Data preprocessing: schema, types, missing values, duplicates, invalid values, before/after | BD PDF §2 | Done | Keep | **COMPLETED AND VERIFIED** (logic, on the full data) / **NEEDS VERIFICATION** (Spark execution): notebook §3; reference quality report 0 missing / 0 duplicates; Spark run asserts 6,362,620 rows after cleaning |
-| R3 Apache Spark: DataFrames, filtering, aggregations, joins, Spark SQL, transformations | BD PDF §3 | Done: 12 SQL queries, 2 joins, Parquet partitioning, caching | **Added §11c:** Spark Window (destination history, earlier steps only) feeding ML | **NEEDS VERIFICATION**: statically checked, ANSI-safe; first execution is the Colab run, where each section prints ✅/❌ against known values (`tests/test_consistency.py`, 11 tests skipped here: "Spark pipeline not run yet") |
+| R2 Data preprocessing: schema, types, missing values, duplicates, invalid values, before/after | BD PDF §2 | Done | Keep | **COMPLETED AND VERIFIED** (logic, on the full data, pandas reference) / **NEEDS EXECUTION VERIFICATION** (Spark): notebook §3; reference quality report 0 missing / 0 duplicates; Spark run asserts 6,362,620 rows after cleaning |
+| R3 Apache Spark: DataFrames, filtering, aggregations, joins, Spark SQL, transformations | BD PDF §3 | Done: 12 SQL queries, 2 joins, Parquet partitioning, caching | **Added §11c:** Spark Window (destination history, earlier steps only) feeding ML | **NEEDS EXECUTION VERIFICATION**: statically checked, ANSI-safe; first execution is the Colab run, where each section prints ✅/❌ against known values (`tests/test_consistency.py`, 11 tests skipped here: "Spark pipeline not run yet") |
 | R4 Data analysis: EDA, visualisations, statistics, patterns | BD PDF §4 | Done | Keep | **COMPLETED AND VERIFIED**: `reports/figures/`, `reports/eda_findings.md`; chart code executed on real aggregates |
-| R5 Project-specific analysis: fraud detection + ML evaluation | BD PDF §5 | MLlib baselines (4 models, threshold tuning, ablation) | Integrate the full ML project (section B) | **COMPLETED AND VERIFIED** (reference models + ML project) / **NEEDS VERIFICATION** (MLlib numbers produced in Colab) |
+| R5 Project-specific analysis: fraud detection + ML evaluation | BD PDF §5 | MLlib baselines (4 models, threshold tuning, ablation) | Integrate the full ML project (section B) | **COMPLETED AND VERIFIED** (reference models + ML project) / **NEEDS EXECUTION VERIFICATION** (MLlib numbers produced in Colab) |
 | R6 Interactive dashboard: title, description, KPIs, charts, filters, findings, model results | BD PDF §6 | Power BI kit + tested HTML twin | Add ML tables and the false-alarm / tier visuals to page 4; regenerate the assets | **PARTIALLY COMPLETED**: the `.pbix` must be built on Windows (`Power_BI/powerbi_guide.md`, about 1–2 h); data, model, DAX, M and expected values are generated and checked (`build_powerbi_assets.py`). The HTML twin `01_Big_Data_Project/dashboard/fraud_dashboard.html` was tested with Playwright (totals 6,362,620 / 8,213, filters, no JS errors) |
-| Phase 1: team formation and dataset selection | BD PDF Phases | Dataset done; team unknown | Fill in names | **NEEDS VERIFICATION**: team names, IDs and supervisor are placeholders on the report covers and slide 1 (not invented) |
+| Phase 1: team formation and dataset selection | BD PDF Phases | Dataset done; team unknown | Fill in names | **NEEDS USER INPUT**: team names, IDs and supervisor are placeholders on the report covers and slide 1 (not invented) |
 | Phase 2: cleaning and PySpark | BD PDF | Done | – | as R2/R3 |
 | Phase 3: EDA and project-specific analysis / ML | BD PDF | Done | Extended by the ML project | as R4/R5 |
 | Phase 4: interactive dashboard | BD PDF | Kit | – | as R6 |
@@ -59,10 +80,10 @@ Statuses: **COMPLETED AND VERIFIED** (implemented, and the verification evidence
 | 06 Select by validation, test used once | ML PDF p4 | – | – | **COMPLETED AND VERIFIED**: thresholds and tiers from validation (`risk_tiers.json`) |
 | 07 SHAP global + local, clear charts, plain language | ML PDF p4 | Missing | – | **COMPLETED AND VERIFIED**: `XAI_Results/`; exact TreeSHAP, additivity error < 1e-8, brute-force check; plain-language reasons |
 | 07 Domain comparison, bias and limitations | ML PDF p4 | – | – | **COMPLETED AND VERIFIED**: §07 text + reports |
-| 07 Official `shap` package | ML PDF p4 (method choice) | – | – | **NEEDS VERIFICATION**: `shap` was not installable here. The notebook compares with it automatically when present (Colab has it) |
+| 07 Official `shap` package | ML PDF p4 (method choice) | – | – | **NEEDS EXECUTION VERIFICATION**: `shap` was not installable here. The notebook compares with it automatically when present (Colab has it) |
 | 08 Save/reload the complete fitted pipeline | ML PDF p5 | – | – | **COMPLETED AND VERIFIED**: `fraud_pipeline.joblib` reload gives identical scores (§08, app tests) |
-| 08 Streamlit UI matching the use case | ML PDF p5 | – | Build | **COMPLETED AND VERIFIED** (logic + every page smoke-tested with a stand-in) / **NEEDS VERIFICATION** (look and feel in a real browser: run `streamlit run …` once) |
-| 08 Validate required fields, types, ranges, missing values, unknown categories; friendly errors | ML PDF p5 | – | – | **COMPLETED AND VERIFIED**: 8 invalid-input classes in `tests/test_app.py`; demo files in `Demo_Inputs/` |
+| 08 Streamlit UI matching the use case | ML PDF p5 | – | Build | **COMPLETED AND VERIFIED** (logic + every page smoke-tested with a stand-in) / **NEEDS EXECUTION VERIFICATION** (real-runtime AppTest written, skipped here; look and feel in a real browser: run `streamlit run …` once) |
+| 08 Validate required fields, types, ranges, missing values, unknown categories; friendly errors | ML PDF p5 | – | – | **COMPLETED AND VERIFIED**: 8 invalid-input classes + empty / non-UTF-8 / malformed / oversized files (`tests/test_app_logic.py`); demo files in `Demo_Inputs/` (tested) |
 | 08 Same feature schema as training | ML PDF p5 | – | – | **COMPLETED AND VERIFIED**: schema asserted at start-up; app scores = notebook scores (max difference < 1e-9) |
 | 08 Prediction + XAI output; scores labelled, not probabilities | ML PDF p5 | – | – | **COMPLETED AND VERIFIED** |
 | 08 Deploy online OR local launch guide | ML PDF p5 | – | – | **COMPLETED AND VERIFIED** (local launch guide). There is no online deployment, and none is claimed |
@@ -73,19 +94,19 @@ Statuses: **COMPLETED AND VERIFIED** (implemented, and the verification evidence
 | Requirement | Source | Existing status | Required action | Final status / evidence |
 |---|---|---|---|---|
 | Rank suspicious mobile-money transactions for human investigation | ID 11 BUILD | Missing | Risk score + ranked queue | **COMPLETED AND VERIFIED**: `investigation_queue.csv` (unseen test transactions, ranked), app queue page |
-| High / Medium / Low tiers from validation evidence | prompt §5 | Missing | – | **COMPLETED AND VERIFIED**: High ≥ 0.9990 (≥ 95 % validation precision); Medium ≥ 0.0056 (band lift > 1; a 2× rule left the band empty, as documented); Low otherwise |
+| Risk tiers from validation evidence (High / Medium / Low requested) | prompt §5 + FraudLens audit §D | Medium tier with lift > 1 (656 test cases, 2 frauds, 0.3 % precision) | Re-assess on validation only | **COMPLETED AND VERIFIED**: High ≥ 0.9990 (≥ 95 % validation precision) = alert. Medium requires a validated band with lift ≥ 5× and ≥ 5 frauds; none exists (3 validation frauds below High, best lift 1.7×), so **Medium is not used**, by evidence and as allowed by the brief. Low = no alert; queue stays ranked (500 highest non-alerted shown) |
 | Explain amount anomalies | ID 11 XAI | Missing | Amount z-score, amount vs destination's usual inflow, amount vs balance | **COMPLETED AND VERIFIED**: features + SHAP reasons |
 | Explain sequence anomalies | ID 11 XAI | Missing | Destination history from earlier steps (no invented timestamps) | **COMPLETED AND VERIFIED**: `dest_is_new`, prior count, steps since last, usual amount; limits documented (`step` = simulated hour) |
 | Transaction review panel: view, inspect, why, mark reviewed, escalate, notes | ID 11 APP | Missing | – | **COMPLETED AND VERIFIED**: queue page + review form → `review_log.csv` (tested) |
 | Never claim confirmed fraud | prompt | – | – | **COMPLETED AND VERIFIED**: disclaimer on every page; "Flagged for review" |
 | Watch: synthetic data | ID 11 WATCH | Partial | – | **COMPLETED AND VERIFIED**: stated in every report, deck and the app; ablation without balances (validation PR-AUC 0.47) |
-| Watch: quantify false alarms and fraud recall | ID 11 WATCH | Missing | Per tier | **COMPLETED AND VERIFIED**: `06_risk_tiers_test.csv`, Power BI page 4, app Overview: High 1,623 cases with 0 false alarms and 99.63 % recall; Medium 656 cases with 2 frauds and 654 false alarms → 99.75 % |
+| Watch: quantify false alarms and fraud recall | ID 11 WATCH | Missing | Per tier | **COMPLETED AND VERIFIED**: `06_risk_tiers_test.csv`, Power BI page 4, app Overview: High 1,623 cases with 0 false alarms and 99.63 % recall; 6 missed frauds remain in Low |
 
 ## D. Integration and delivery requirements (master prompts)
 
 | Requirement | Final status / evidence |
 |---|---|
-| Spark → ML hand-over (shared pipeline) | **COMPLETED AND VERIFIED** for the Python side (the ML notebook verifies the Spark history file when present; otherwise it computes the identical table) / **NEEDS VERIFICATION** for the Spark export itself (first Colab run, self-checked) |
+| Spark → ML hand-over (shared pipeline) | **COMPLETED AND VERIFIED** for the Python side (the ML notebook verifies the Spark history file when present; otherwise it computes the identical table) / **NEEDS EXECUTION VERIFICATION** for the Spark export itself (first Colab run, self-checked; `test_spark_history_export_matches_python_if_present` then compares it) |
 | Shared data contracts (input, processed, features, model I/O, score, reference, review) | **COMPLETED AND VERIFIED**: `Shared_Data_Contracts/DATA_CONTRACTS.md` (C1–C10); enforced by the checks in the integrated notebook §7 |
 | Power BI = aggregates; Streamlit = individual review; no duplication | **COMPLETED AND VERIFIED** (design + guides) |
 | Power BI ML tables match the model card | **COMPLETED AND VERIFIED**: `verification_results.json`, integrated notebook §7 |
@@ -95,15 +116,18 @@ Statuses: **COMPLETED AND VERIFIED** (implemented, and the verification evidence
 | 3 presentations | **COMPLETED AND VERIFIED**: decks built, validated and rendered |
 | 3 demo guides, README, requirements, execution guide | **COMPLETED AND VERIFIED** |
 | Screenshots | **PARTIALLY COMPLETED**: HTML-dashboard screenshots in `Screenshots/`. Power BI and Streamlit screenshots must be taken on your PC (no screenshots were faked) |
-| `.pbix` file | **PARTIALLY COMPLETED**: Power BI Desktop is not available here; build it from the guide |
-| Final ZIP without dataset, caches, secrets | **COMPLETED AND VERIFIED**: `Payment_Fraud_Investigation_Assistant_COMPLETE.zip` integrity test, contents listed |
+| `.pbix` file | **PENDING** (not created; Power BI Desktop is not available here): build it from the guide |
+| Final ZIP without dataset, caches, secrets, review logs | **COMPLETED AND VERIFIED**: `FraudLens_AI_FINAL_VERIFIED.zip` integrity test, unzip + pytest from the extracted copy (`verification_results.json`) |
 
 ## E. What only you can do (short list)
 
 1. Fill in the team names, IDs, course and supervisor on the report covers and the first slides.
 2. Run notebook 1 once in Colab with `DEMO_MODE = False` and check that every ✅ appears. Keep a copy of the run.
-3. Build `Payment_Fraud_Dashboard.pbix` on Windows, compare it with `expected_values.md`, and take one screenshot per page into `Screenshots/`.
-4. Launch the Streamlit app once and take screenshots of the queue, an explanation and the review log.
+3. Build `FraudLens_AI_Dashboard.pbix` on Windows, compare it with `expected_values.md`, and take one screenshot per page into `Screenshots/`.
+4. On your PC, run `python -m pytest -v` (the real-Streamlit tests then run instead of skipping), launch the app once, and take screenshots of the queue, an explanation and the review log.
+5. After the Colab Spark run, copy `dest_step_history.parquet` next to the other artifacts and re-run the ML notebook (it then consumes and checks the Spark export) and `python -m pytest` (the Spark-history test then runs).
+6. Push the prepared git branch to GitHub (commands in `AUDIT_REPORT.md`) and set the repository description and topics.
+7. Choose a software licence for the repository, if the team wants one (the dataset keeps its own Kaggle licence).
 
 ## F. Possible bonus opportunities (NOT implemented, no marks promised)
 

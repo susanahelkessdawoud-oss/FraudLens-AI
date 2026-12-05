@@ -1,4 +1,4 @@
-# Payment Fraud Investigation Assistant: dependencies
+# FraudLens AI: dependencies
 # Install (Windows/macOS/Linux, Python 3.10–3.13):   pip install -r 05_Documentation_and_Demo/requirements.txt
 #
 # --- Machine Learning project + Streamlit app (needed to run the app and load the saved model) ---

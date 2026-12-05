@@ -1,4 +1,4 @@
-# 02 · Machine Learning Project: Payment Fraud Investigation Assistant
+# 02 · Machine Learning Project: FraudLens AI
 
 The notebook `02_Machine_Learning.ipynb` covers the ML requirements 01–08 in order. It is **already executed**: all outputs, tables and figures are saved inside it.
 

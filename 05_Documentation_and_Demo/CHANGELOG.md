@@ -1,0 +1,41 @@
+# Change log
+
+## FraudLens AI audit (2026-12-05), branch `fraudlens-ai-audit`
+
+Baseline: `Payment_Fraud_Investigation_Assistant_COMPLETE.zip`, kept unchanged on branch `main`. Reasons and evidence for each change: `AUDIT_REPORT.md`.
+
+### Changed: modelling outputs (model itself unchanged)
+* **Risk-tier policy** (`ml_part_c.py`, `modeling.threshold_for_band_lift(min_frauds=…)`, `assign_tier`): the Medium tier now needs validation lift ≥ 5× and ≥ 5 frauds. It is not used for the current model. A new validation evidence table, `06_tier_policy_validation.csv`, is added.
+* `risk_tiers.json` gains `medium_used`, `tiers`, a `null` `medium_threshold` and the rule text. The model card, `06_risk_tiers_test.csv` and `ml_risk_tiers.csv` were regenerated.
+* **Investigation queue**: all High alerts + the 500 highest-scoring non-alerted transactions + 3,000 random Low (5,123 rows; previously 5,279).
+* **ML notebook re-executed end to end** (`Test_Evidence/ml_notebook_execution.log`). Test metrics are identical to the baseline.
+* Plain-language reasons are clearer for `error_balance_orig` and `amount_to_orig_balance` (zero balance / account drained).
+
+### Changed: Streamlit app
+* Explicit destination-history source for CSV uploads (unknown / this file only / file + prior summary), with a warning for partial history and a `history_source` column.
+* Batch history is built from all rows (all types). Explanations use the same features as scoring (a consistency bug is fixed).
+* `read_uploaded_csv` (empty, non-UTF-8, malformed, too many rows) and `validate_prior_history`.
+* Tier handling reads `risk_tiers.json`. The model-input column order is asserted before scoring.
+* `FRAUDLENS_REVIEW_LOG` environment override. FraudLens AI branding, scope note, review-log download.
+
+### Added: tests
+* `pytest.ini` at the root; `03_Integrated_System/Streamlit_App/tests/{conftest.py, test_app_logic.py, test_app_ui_stub.py, test_app_ui_real.py}` replace the script `test_app.py`.
+* `02_Machine_Learning_Project/tests/test_features.py` (history brute force, same-step exclusion, label independence, split, Spark ↔ Python comparison when the Spark file exists).
+* The BD notebook harness skips under pytest and validates its arguments.
+* Result: 56 passed, 14 skipped (`Test_Evidence/pytest_all.log`).
+
+### Changed: Big Data project
+* §11c Spark check strengthened (count, amount, last step; 5 multi-step destinations).
+* Drive folder and ZIP names changed to `FraudLens_AI` / `FraudLens_AI_FINAL_VERIFIED.zip` (notebooks 1–3 find them automatically). Notebook regenerated and statically re-checked.
+* Deck builder paths fixed; report and slides rebranded. The execution note is kept: Spark not executed, numbers from the pandas reference pipeline.
+* HTML twin dashboard rebuilt and re-screenshotted (Playwright checks: totals, filters, no JS errors).
+
+### Changed: integration and documentation
+* Integration claims corrected (Spark export = designed hand-over, pending a Spark run; values from the reference pipeline).
+* Reports (3), presentations (3), architecture diagram, demo guides (3), execution guide, contracts (C6, C8), Power BI docs, the verification checklist (new verification matrix) and READMEs updated.
+* New: root `README.md` (GitHub landing page), `.gitignore`, `AUDIT_REPORT.md`, this change log, `Demo_Inputs/` tests.
+* `verify_all.py` now re-checks all queue rows and the ZIP.
+* Removed superseded evidence logs (`streamlit_app_tests.log`, `big_data_pytest.log`; replaced by `pytest_all.log`) and the old `test_app.py` script (replaced by the pytest modules).
+
+### Not changed
+Model, features, split, hyperparameters, test-set results, the balance-feature sensitivity analysis, Spark code logic (apart from the §11c check), Power BI data model and DAX.

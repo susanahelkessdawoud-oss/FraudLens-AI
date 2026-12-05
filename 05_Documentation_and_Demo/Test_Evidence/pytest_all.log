@@ -1,0 +1,93 @@
+# Environment
+Python 3.13.18
+platform Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39
+scikit-learn 1.9.1 pandas 3.0.5 numpy 2.5.3 joblib 1.6.0 matplotlib 3.11.2 pytest 9.1.1
+java: openjdk version "21.0.13.1" 2026-11-17 (Java present, but PySpark not installable: no package index access)
+ModuleNotFoundError: No module named 'pyspark'
+ModuleNotFoundError: No module named 'streamlit'
+ModuleNotFoundError: No module named 'shap'
+# Command: python -m pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/FraudLens-AI
+configfile: pytest.ini
+testpaths: 01_Big_Data_Project/tests, 02_Machine_Learning_Project/tests, 03_Integrated_System/Streamlit_App/tests
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 68 items / 2 skipped
+
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q01_overall_kpis] SKIPPED [  1%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q02_by_type] SKIPPED [  2%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q03_by_step] SKIPPED [  4%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q04_by_hour] SKIPPED [  5%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q05_by_day] SKIPPED [  7%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q06_by_amount_bucket] SKIPPED [  8%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q07_suspicious_patterns] SKIPPED [ 10%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q08_flagged_vs_actual] SKIPPED [ 11%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q10_dest_type] SKIPPED [ 13%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q11_join_destination_concentration] SKIPPED [ 14%]
+01_Big_Data_Project/tests/test_consistency.py::test_spark_matches_reference[q12_join_type_benchmark] SKIPPED [ 16%]
+01_Big_Data_Project/tests/test_outputs.py::test_dataset_facts PASSED     [ 17%]
+01_Big_Data_Project/tests/test_outputs.py::test_fact_table_reconciles_with_kpis PASSED [ 19%]
+01_Big_Data_Project/tests/test_outputs.py::test_dimensions_cover_fact PASSED [ 20%]
+01_Big_Data_Project/tests/test_outputs.py::test_type_and_time_summaries PASSED [ 22%]
+01_Big_Data_Project/tests/test_outputs.py::test_fraud_detail_table PASSED [ 23%]
+01_Big_Data_Project/tests/test_outputs.py::test_model_tables_consistent PASSED [ 25%]
+01_Big_Data_Project/tests/test_outputs.py::test_split_is_disjoint_and_complete PASSED [ 26%]
+02_Machine_Learning_Project/tests/test_features.py::test_history_equals_brute_force_earlier_steps_only PASSED [ 27%]
+02_Machine_Learning_Project/tests/test_features.py::test_history_ignores_labels PASSED [ 29%]
+02_Machine_Learning_Project/tests/test_features.py::test_same_step_rows_are_not_history PASSED [ 30%]
+02_Machine_Learning_Project/tests/test_features.py::test_features_exclude_labels_and_identifiers PASSED [ 32%]
+02_Machine_Learning_Project/tests/test_features.py::test_split_is_by_account_and_deterministic PASSED [ 33%]
+02_Machine_Learning_Project/tests/test_features.py::test_band_lift_rule_returns_upper_when_no_band_qualifies PASSED [ 35%]
+02_Machine_Learning_Project/tests/test_features.py::test_spark_history_export_matches_python_if_present SKIPPED [ 36%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_artifacts_load_and_schema_matches PASSED [ 38%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_no_label_or_id_in_features PASSED [ 39%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_saved_model_sklearn_version_matches_installed PASSED [ 41%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_all_queue_scores_equal_notebook_scores PASSED [ 42%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_tiers_follow_risk_tiers_json PASSED [ 44%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_shap_local_accuracy PASSED [ 45%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_invalid_input_rejected_with_friendly_message[missing column] PASSED [ 47%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_invalid_input_rejected_with_friendly_message[negative amount] PASSED [ 48%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_invalid_input_rejected_with_friendly_message[non-numeric] PASSED [ 50%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_invalid_input_rejected_with_friendly_message[missing value] PASSED [ 51%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_invalid_input_rejected_with_friendly_message[unknown category] PASSED [ 52%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_invalid_input_rejected_with_friendly_message[step out of range] PASSED [ 54%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_invalid_input_rejected_with_friendly_message[implausible value] PASSED [ 55%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_invalid_input_rejected_with_friendly_message[empty] PASSED [ 57%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_uploaded_file_problems_are_friendly[-empty] PASSED [ 58%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_uploaded_file_problems_are_friendly[   \n-empty] PASSED [ 60%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_uploaded_file_problems_are_friendly[step,type,amount,oldbalanceOrg,newbalanceOrig,oldbalanceDest,newbalanceDest\n-no transactions] PASSED [ 61%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_uploaded_file_problems_are_friendly[\xff\xfe\x00g\x00a\x00r-UTF-8] PASSED [ 63%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_uploaded_file_problems_are_friendly[step,type\n1,"TRANSFER\n-could not be read] PASSED [ 64%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_upload_row_limit PASSED [ 66%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_mixed_batch_scores_valid_rows_and_reports_invalid PASSED [ 67%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_batch_history_uses_earlier_steps_only_and_all_types PASSED [ 69%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_history_mode_is_visible_in_scored_output PASSED [ 70%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_unknown_history_sets_sequence_features_missing PASSED [ 72%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_prior_history_is_added_to_batch_history PASSED [ 73%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_prior_history_validation[frame0-missing column] PASSED [ 75%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_prior_history_validation[frame1-must be a number] PASSED [ 76%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_prior_history_validation[frame2-negative] PASSED [ 77%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_prior_history_validation[frame3-only once] PASSED [ 79%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_explanations_use_same_history_as_scoring PASSED [ 80%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_manual_single_transaction_history_modes PASSED [ 82%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_review_log_persistence PASSED [ 83%]
+03_Integrated_System/Streamlit_App/tests/test_app_logic.py::test_demo_input_files_behave_as_documented PASSED [ 85%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Overview renders] PASSED [ 86%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Score: single transaction (new destination)] PASSED [ 88%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Score: valid CSV, unknown history (default)] PASSED [ 89%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Score: valid CSV, history from file only] PASSED [ 91%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Score: valid CSV + prior-history file] PASSED [ 92%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Score: invalid CSV \u2192 friendly error] PASSED [ 94%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Score: malformed file \u2192 friendly error] PASSED [ 95%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Score: empty file \u2192 friendly error] PASSED [ 97%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_page_renders[Model & Explainability renders] PASSED [ 98%]
+03_Integrated_System/Streamlit_App/tests/test_app_ui_stub.py::test_queue_page_explains_and_saves_decision PASSED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] 01_Big_Data_Project/tests/test_spark_smoke.py:4: could not import 'pyspark': No module named 'pyspark'
+SKIPPED [1] 03_Integrated_System/Streamlit_App/tests/test_app_ui_real.py:8: Streamlit is not installed
+SKIPPED [11] 01_Big_Data_Project/tests/test_consistency.py:20: Spark pipeline not run yet
+SKIPPED [1] 02_Machine_Learning_Project/tests/test_features.py:84: Spark export dest_step_history.parquet not produced yet (run notebook 01 §11c in Colab)
+======================== 56 passed, 14 skipped in 3.37s ========================

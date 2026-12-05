@@ -16,7 +16,7 @@ r = lambda n: pd.read_csv(T / n)  # noqa: E731
 card = json.load(open(MD / "model_card.json")); tiers_cfg = json.load(open(MD / "risk_tiers.json"))
 tm = card["test_metrics"]
 val = r("05_default_vs_tuned_validation.csv"); cvt = r("05_cross_validation.csv"); fwn = r("04_with_without_new_features.csv")
-tiers = r("06_risk_tiers_test.csv"); abl = r("06_ablation_no_balances.csv"); prof = r("06_error_profiles.csv")
+tiers = r("06_risk_tiers_test.csv"); pol = r("06_tier_policy_validation.csv"); abl = r("06_ablation_no_balances.csv"); prof = r("06_error_profiles.csv")
 finds = r("03D_findings.csv"); feat = r("04_feature_documentation.csv"); outl = r("02_outliers_amount.csv")
 glob_ = pd.read_csv(X / "global_shap_importance.csv"); local = json.load(open(X / "local_explanations.json"))
 best_params = json.load(open(ML / "Models" / "best_hyperparameters.json"))
@@ -24,7 +24,7 @@ sel_row = val[(val.algorithm + " (" + val.version + ")") == card["model"]].iloc[
 pct = lambda v: f"{100 * v:.2f}%"  # noqa: E731
 h = tiers.set_index("tier")
 
-S = [cover("Machine Learning · Course Project", "Payment Fraud Investigation Assistant",
+S = [cover("Machine Learning · Course Project", "FraudLens AI",
            "Field 03 – FinTech & Risk Analytics · ID 11 · PaySim synthetic transactions",
            "Ranking suspicious mobile-money transactions for human investigation, with exact SHAP explanations of amount "
            "and sequence anomalies and a Streamlit transaction review panel.",
@@ -36,7 +36,7 @@ S = [cover("Machine Learning · Course Project", "Payment Fraud Investigation As
 S.append(f"""<h1>Abstract</h1>
 <p>Fraud investigators at mobile-money operators can only review a tiny fraction of transactions. This project builds an
 <b>investigation assistant</b> that ranks transactions by risk, explains each score and records investigator decisions. Using the
-full PaySim dataset (6,362,620 transactions, 8,213 frauds), already processed by the team's PySpark Big Data pipeline, we
+full synthetic PaySim dataset (6,362,620 transactions, 8,213 frauds), the same data as the team's PySpark Big Data project, we
 engineered row-level, <b>amount-anomaly</b> and <b>destination-sequence</b> features using only past information. We compared
 three algorithm families (Logistic Regression, Random Forest, Histogram Gradient Boosting) as default baselines and after
 cross-validated hyperparameter tuning, and selected <b>{card["model"]}</b> on validation PR-AUC ({sel_row.val_PR_AUC:.4f}).
@@ -111,14 +111,15 @@ Tuning gains are within noise for the trees, because the defaults are already ne
 
 S.append(f"""<h1>06 · Model Evaluation, Error Analysis & Reliability</h1>
 <p>Thresholds were set on <b>validation</b>: decision = F1-optimal ({tiers_cfg["decision_threshold"]:.4f}); High = {tiers_cfg["high_threshold"]:.4f}
-(≥ 95 % validation precision); Medium = {tiers_cfg["medium_threshold"]:.4f} (lowest score where the band below High is still more likely to be fraud
-than average, lift &gt; 1; a stricter 2× rule left the band empty). The test split was used once.</p>
+(≥ 95 % validation precision). A Medium watch list is used only if a band below High is at least 5× more likely to be fraud than average and holds
+at least 5 validation frauds (rule fixed before the test split was used). {"It is used." if tiers_cfg.get("medium_used") else "Validation had only " + str(int(pol.frauds.sum())) + " frauds below High (best band lift " + f"{pol.lift_vs_prevalence.max():.1f}" + "×), so the Medium tier is <b>not used</b>: tiers are High (alert) and Low. An earlier lift &gt; 1 rule produced a 656-transaction watch list with 2 frauds (0.3 % precision) and was dropped as operationally useless."} The test split was used once.</p>
+{table(pol, "Table 8a. Validation evidence for the tier policy (bands below the High threshold)")}
 {table(r("06_test_metrics.csv"), "Table 8. Final model on the untouched test split")}
 {img(F / "06_confusion_roc_pr.png", "Figure 8. Test confusion matrix, ROC and precision–recall curves.")}
 {table(tiers, "Table 9. Risk tiers on test: workload, fraud caught and FALSE ALARMS (Watch item)")}
 <p>Reviewing the High tier ({int(h.loc["High", "transactions"]):,} transactions) catches {pct(h.loc["High", "share_of_all_fraud"])} of test fraud with
-{int(h.loc["High", "false_alarms"])} false alarms. Adding the Medium watch list ({int(h.loc["Medium", "transactions"]):,} transactions, {int(h.loc["Medium", "actual_fraud"])} frauds,
-{int(h.loc["Medium", "false_alarms"])} false alarms) raises cumulative recall to {pct(h.loc["Medium", "cumulative_recall"])}.</p>
+{int(h.loc["High", "false_alarms"])} false alarms. The Low tier raises no alert and contains {int(h.loc["Low", "actual_fraud"])} missed frauds. The queue stays ranked, so an
+investigator with spare capacity works down from the highest non-alerted scores (the app includes the 500 highest).</p>
 <h2>Error analysis</h2>{table(prof, "Table 10. Profiles of TP / FP / FN / TN")}
 <p>Missed frauds lack the draining signature (origin not emptied, balances look normal), so every strong signal is absent and they get near-zero scores.
 No false alarms occurred at the decision threshold on test. The highest-scoring legitimate transactions (near-misses) move most of a balance to new destinations, which is exactly where human review adds value.</p>
@@ -127,7 +128,15 @@ No false alarms occurred at the decision threshold on test. The highest-scoring 
 per-time-window recall/precision (notebook §06) show stable behaviour, as do the small CV standard deviations.</p>
 {table(abl, "Table 11. Honesty check: the same algorithm without any balance information")}
 <p>Without balances, PR-AUC falls to {abl.val_PR_AUC.iloc[1]:.3f}. PaySim's fraud rows carry a balance signature that the dataset authors attribute to how
-fraud is simulated. Real-world performance would be lower, so the full-feature results are an <b>upper bound</b>.</p>""")
+fraud is simulated. Real-world performance would be lower, so the full-feature results are an <b>upper bound</b>.</p>
+<p><b>Leakage or simulator shortcut?</b> <i>Target leakage</i> means a feature contains information that is not available at prediction time or is derived
+from the label (for example <code>isFraud</code> itself, or <code>isFlaggedFraud</code>, a rule output). The balance columns are different: the before/after
+balances of a transfer are known when the transaction is processed, so using them is not leakage. They are a <i>simulator-specific shortcut</i>: in PaySim,
+fraudulent transfers almost always empty the origin account and leave characteristic balance inconsistencies (<code>newbalanceOrig</code> = 0,
+<code>error_balance_orig</code>, <code>orig_emptied</code>, <code>amount_to_orig_balance</code> ≈ 1), a regularity that real fraud need not follow. The
+full-feature model is kept because the signal is legitimate within PaySim, but its results cannot be assumed to generalise: external validation on real
+transaction data is required before any real use. Leakage controls in place: no label, rule output or account identifier is a feature; every learned
+transform is fitted on training data; thresholds come from validation; the test split was used once.</p>""")
 
 loc_html = ""
 for k, v in local.items():
@@ -160,10 +169,12 @@ A ground-truth toggle is marked "evaluation/demo only".</li>
 <li><b>Score New Transactions</b>: a single form (with new/known/unknown destination history) or a CSV upload. Validation covers required fields, types,
 ranges, missing values and unknown categories, with readable messages. Then scoring, ranking and explanations.</li>
 <li><b>Model & Explainability</b> and <b>Review Log</b>.</li></ul>
-<p><b>Verification:</b> automated tests (<code>Streamlit_App/tests/test_app.py</code>) cover validation of 8 invalid input classes, mixed batches,
-manual history modes, the review log, an exact match of app scores with notebook scores, and SHAP local accuracy in the app. They also smoke-test
-every page with valid, invalid and malformed uploads. Streamlit itself was not installed in the build environment, so the UI layer was exercised through a
-stand-in; the first real <code>streamlit run</code> is the final UI check. <b>Launch:</b> <code>pip install -r 05_Documentation_and_Demo/requirements.txt</code>
+<p><b>Destination history for uploads</b> is never assumed silently: the user picks <i>unknown</i> (default; sequence features go to the training-fitted
+imputer), <i>this file only</i> (shown as partial) or <i>this file + a prior-history summary</i>; every scored row shows its history source.</p>
+<p><b>Verification:</b> pytest suites (<code>Streamlit_App/tests/</code>) cover invalid inputs, empty/malformed/oversized files, mixed batches, all history
+modes, explanation/scoring consistency, the review log, an exact match of app scores with notebook scores for every queue row, and SHAP local accuracy.
+Pages are smoke-tested with a Streamlit stand-in. Tests for the real Streamlit runtime (<code>test_app_ui_real.py</code>) are included but were
+<b>skipped</b> because Streamlit could not be installed in the build environment; the first real <code>streamlit run</code> is the final UI check. <b>Launch:</b> <code>pip install -r 05_Documentation_and_Demo/requirements.txt</code>
 then <code>streamlit run 03_Integrated_System/Streamlit_App/app.py</code>. The app is not deployed online.</p>
 <h1>Conclusion</h1>
 <p>The assistant turns a 6.36M-row Big Data pipeline into an investigation workflow: transactions are ranked, explained and reviewed. On PaySim, the selected
@@ -178,4 +189,4 @@ monitoring.</p>
 <li>F. Pedregosa et al., "Scikit-learn: Machine Learning in Python," JMLR 12, 2011.</li>
 <li>T. Saito, M. Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot ... on Imbalanced Datasets," PLoS ONE 10(3), 2015.</li></ol>""")
 
-render_pdf("".join(S), ML / "Machine_Learning_Report.pdf", "Machine Learning Report · Payment Fraud Investigation Assistant")
+render_pdf("".join(S), ML / "Machine_Learning_Report.pdf", "Machine Learning Report · FraudLens AI")

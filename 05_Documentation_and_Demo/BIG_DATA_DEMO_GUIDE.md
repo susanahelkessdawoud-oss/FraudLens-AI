@@ -1,6 +1,6 @@
-# BIG DATA DEMO GUIDE: live demonstration of the Big Data project (10–15 minutes)
+# FraudLens AI · BIG DATA DEMO GUIDE: live demonstration of the Big Data project (10–15 minutes)
 
-*Part of the Payment Fraud Investigation Assistant. The ML project has its own `ML_DEMO_GUIDE.md`, and the combined demo is in `INTEGRATED_DEMO_GUIDE.md`.*
+*Part of **FraudLens AI** (Field 03 · ID 11, Payment Fraud Investigation Assistant). The ML project has its own `ML_DEMO_GUIDE.md`, and the combined demo is in `INTEGRATED_DEMO_GUIDE.md`.*
 
 You show three things: **(1) Spark processing 6.36M rows in Google Colab, (2) the machine-learning evaluation, (3) the interactive Power BI dashboard on Windows.** Nothing expensive is recomputed live. The full processing and model training run once, *before* the demo, and their results are saved on Google Drive.
 
@@ -8,12 +8,12 @@ You show three things: **(1) Spark processing 6.36M rows in Google Colab, (2) th
 
 ## A. One or more days before the demo: the full run (about 1–1.5 h, unattended)
 
-1. Upload to the top level of **My Drive**: `Payment_Fraud_Investigation_Assistant_COMPLETE.zip` and the dataset ZIP (for example `archive (3).zip`).
+1. Upload to the top level of **My Drive**: `FraudLens_AI_FINAL_VERIFIED.zip` and the dataset ZIP (for example `archive (3).zip`).
 2. Open <https://colab.research.google.com> › **File › Upload notebook** › choose `01_Big_Data_Project/01_Big_Data_Analytics.ipynb` from the extracted ZIP. Colab saves it to `My Drive/Colab Notebooks/`, and from then on you open it from there.
 3. Keep `DEMO_MODE = False`, then choose **Runtime › Run all**. Allow Drive access.
 4. Wait until Section 12 shows the results table (Section 11c also exports `dest_step_history.parquet` for the ML project). Every check must show ✅. If Colab disconnects, run all again: finished steps are skipped automatically.
 5. **File › Save a copy in Drive.** This keeps the notebook *with all outputs* as evidence and as your backup. Rename the copy `DEMO_backup_with_outputs.ipynb`.
-6. Run the ML notebook once (see `ML_DEMO_GUIDE.md`), so that the `ml_*` Power BI tables exist. On Windows, build the Power BI report (`03_Integrated_System/Power_BI/powerbi_guide.md`), check the cards against `expected_values.md` in the same folder, and save it as `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix`. Then take one screenshot per page into `05_Documentation_and_Demo/Screenshots/`.
+6. Run the ML notebook once (see `ML_DEMO_GUIDE.md`), so that the `ml_*` Power BI tables exist. On Windows, build the Power BI report (`03_Integrated_System/Power_BI/powerbi_guide.md`), check the cards against `expected_values.md` in the same folder, and save it as `03_Integrated_System/Power_BI/FraudLens_AI_Dashboard.pbix`. Then take one screenshot per page into `05_Documentation_and_Demo/Screenshots/`.
 7. Rehearse sections C and D below once with a timer.
 
 ## B. 30 minutes before the demo
@@ -21,7 +21,7 @@ You show three things: **(1) Spark processing 6.36M rows in Google Colab, (2) th
 | Step | Action | Time |
 |---|---|---|
 | 1 | Open the Colab notebook, set `DEMO_MODE = True`, then **Runtime › Run all** | 10–15 min (runs while you set up) |
-| 2 | While it runs: open `Payment_Fraud_Dashboard.pbix` in Power BI Desktop and click **Refresh**. Clear all slicers and go to page 1 | 2 min |
+| 2 | While it runs: open `FraudLens_AI_Dashboard.pbix` in Power BI Desktop and click **Refresh**. Clear all slicers and go to page 1 | 2 min |
 | 3 | Open the backup notebook (`DEMO_backup_with_outputs.ipynb`) in a second browser tab | 1 min |
 | 4 | Open `01_Big_Data_Project/dashboard/fraud_dashboard.html` in a third tab (backup dashboard, works offline) | 1 min |
 | 5 | When Colab finishes: scroll to the top, collapse the sections (the table-of-contents panel on the left helps), and **do not restart the runtime** | – |
@@ -86,4 +86,4 @@ Start with **all slicers cleared** on page 1.
 | How do you prevent leakage? | Account IDs, `isFlaggedFraud` and time-of-simulation are excluded; the split is by account; the threshold and model are chosen on validation; the test set is used once. |
 | Isn't 99.8 % F1 suspicious? | Yes, and we tested it: without balance features PR-AUC falls to about 0.34 (0.47 in the ML project). PaySim's fraud rows have a balance signature (the authors note fraud balances are affected), so we report the full result as an upper bound. |
 | Why is Power BI fast? | Spark pre-aggregates 6.36M rows into an 11,720-row fact table with additive columns; DAX sums stay exact under any filter. |
-| Where are the results stored? | On Google Drive in `Payment_Fraud_Investigation_Assistant/` (Power BI tables in `04_Datasets_and_Artifacts/Dashboard_Data/`). Section 12 prints the inventory. |
+| Where are the results stored? | On Google Drive in `FraudLens_AI/` (Power BI tables in `04_Datasets_and_Artifacts/Dashboard_Data/`). Section 12 prints the inventory. |
