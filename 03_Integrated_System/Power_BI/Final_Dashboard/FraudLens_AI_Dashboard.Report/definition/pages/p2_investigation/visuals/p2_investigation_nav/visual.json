@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "p2_investigation_nav",
   "position": {
-    "x": 760,
+    "x": 610,
     "y": 12,
     "z": 5000,
-    "width": 508,
+    "width": 658,
     "height": 34,
     "tabOrder": 200
   },

@@ -20,7 +20,7 @@ table 'ml_risk_tiers'
 
 	column 'transactions'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 8ae79f47-15d5-514d-97cc-d3db677497d4
 		summarizeBy: none
 		sourceColumn: transactions
@@ -29,7 +29,7 @@ table 'ml_risk_tiers'
 
 	column 'actual_fraud'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: b3aaddf7-8c81-5440-880b-ff9089b653bf
 		summarizeBy: none
 		sourceColumn: actual_fraud
@@ -38,7 +38,7 @@ table 'ml_risk_tiers'
 
 	column 'false_alarms'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 358acdb9-ae4c-54af-b81e-8cbd692d2dab
 		summarizeBy: none
 		sourceColumn: false_alarms
@@ -47,6 +47,7 @@ table 'ml_risk_tiers'
 
 	column 'precision_in_tier'
 		dataType: double
+		formatString: 0.00%
 		lineageTag: b1f96c98-9cfc-56cd-bec7-adea6a9b0bdd
 		summarizeBy: none
 		sourceColumn: precision_in_tier
@@ -55,6 +56,7 @@ table 'ml_risk_tiers'
 
 	column 'share_of_all_fraud'
 		dataType: double
+		formatString: 0.00%
 		lineageTag: 19ef60b6-a0b9-5e66-9a2f-bfac2f060b3e
 		summarizeBy: none
 		sourceColumn: share_of_all_fraud
@@ -63,6 +65,7 @@ table 'ml_risk_tiers'
 
 	column 'cumulative_recall'
 		dataType: double
+		formatString: 0.00%
 		lineageTag: e7287014-40cf-5d50-b8a8-764c5ae4e476
 		summarizeBy: none
 		sourceColumn: cumulative_recall
@@ -71,7 +74,7 @@ table 'ml_risk_tiers'
 
 	column 'investigations_needed_cumulative'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 4811ec35-b68e-5496-9fc8-e770434ac34e
 		summarizeBy: none
 		sourceColumn: investigations_needed_cumulative

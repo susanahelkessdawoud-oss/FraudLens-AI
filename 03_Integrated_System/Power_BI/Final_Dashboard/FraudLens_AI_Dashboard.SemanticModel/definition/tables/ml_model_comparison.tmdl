@@ -52,6 +52,7 @@ table 'ml_model_comparison'
 
 	column 'val_PR_AUC'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 37dd0d8b-d1c0-5398-afe3-db5e0e8f46c4
 		summarizeBy: none
 		sourceColumn: val_PR_AUC
@@ -60,6 +61,7 @@ table 'ml_model_comparison'
 
 	column 'val_ROC_AUC'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 15a8c3c4-d729-55f1-a615-5903b3c702a7
 		summarizeBy: none
 		sourceColumn: val_ROC_AUC
@@ -68,6 +70,7 @@ table 'ml_model_comparison'
 
 	column 'threshold_F1_opt'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: a1d400b7-3fa1-594f-9475-3bd3b21e1ee9
 		summarizeBy: none
 		sourceColumn: threshold_F1_opt
@@ -76,6 +79,7 @@ table 'ml_model_comparison'
 
 	column 'val_precision'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: a16e005b-395a-5c69-b6b5-feef4be77006
 		summarizeBy: none
 		sourceColumn: val_precision
@@ -84,6 +88,7 @@ table 'ml_model_comparison'
 
 	column 'val_recall'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 2c95e862-668e-5b33-94fc-6776979b5d72
 		summarizeBy: none
 		sourceColumn: val_recall
@@ -92,6 +97,7 @@ table 'ml_model_comparison'
 
 	column 'val_F1'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 5904cd8a-c9d5-5197-bcfd-a81d964e791e
 		summarizeBy: none
 		sourceColumn: val_F1
@@ -100,6 +106,7 @@ table 'ml_model_comparison'
 
 	column 'val_FPR'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: ceaa65c8-4965-5a8f-98b0-b5af2e7a8786
 		summarizeBy: none
 		sourceColumn: val_FPR
@@ -108,7 +115,7 @@ table 'ml_model_comparison'
 
 	column 'FN'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: a1d64b18-36e6-524f-85a5-fda19aad540d
 		summarizeBy: none
 		sourceColumn: FN
@@ -117,7 +124,7 @@ table 'ml_model_comparison'
 
 	column 'FP'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 9bf7fa57-dbeb-500c-9a17-7154be1cc9ca
 		summarizeBy: none
 		sourceColumn: FP
@@ -126,6 +133,7 @@ table 'ml_model_comparison'
 
 	column 'recall_at_0_5'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: cbc1c65e-7289-50cc-8019-b72cb44415c0
 		summarizeBy: none
 		sourceColumn: recall_at_0_5
@@ -134,6 +142,7 @@ table 'ml_model_comparison'
 
 	column 'precision_at_0_5'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: d6a31ccb-e38e-52e5-8f61-41e59be5423c
 		summarizeBy: none
 		sourceColumn: precision_at_0_5
@@ -142,6 +151,7 @@ table 'ml_model_comparison'
 
 	column 'fit_seconds_1_94M_rows'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 6af5d429-042b-5f13-af21-eddc97ac9703
 		summarizeBy: none
 		sourceColumn: fit_seconds_1_94M_rows
@@ -150,6 +160,7 @@ table 'ml_model_comparison'
 
 	column 'score_ms_per_1k'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: a6f5ce71-c353-5b72-90f0-9b8f48be0146
 		summarizeBy: none
 		sourceColumn: score_ms_per_1k

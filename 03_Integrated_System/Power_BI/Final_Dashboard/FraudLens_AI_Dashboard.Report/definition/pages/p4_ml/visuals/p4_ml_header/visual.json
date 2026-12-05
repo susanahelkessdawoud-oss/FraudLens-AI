@@ -22,14 +22,14 @@
                     "value": "FraudLens AI  ",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt",
+                      "fontSize": "15pt",
                       "color": "#FFFFFF"
                     }
                   },
                   {
                     "value": "|  Machine Learning Performance",
                     "textStyle": {
-                      "fontSize": "14pt",
+                      "fontSize": "12pt",
                       "color": "#CFE3F7"
                     }
                   }
@@ -40,7 +40,7 @@
                   {
                     "value": "ML layer · 3 algorithms (validation) and the selected model on the untouched test split (recorded results)",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "8pt",
                       "color": "#9FC3E6"
                     }
                   }

@@ -15,6 +15,7 @@ table 'ml_shap_importance'
 
 	column 'mean_abs_SHAP'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 2645dc73-c4da-5ea5-b3a7-698357286d6b
 		summarizeBy: none
 		sourceColumn: mean_abs_SHAP

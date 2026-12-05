@@ -2,7 +2,7 @@
 
 This folder is a complete **Power BI Project (PBIP)**: the semantic model (16 tables, 15 relationships, 51 DAX measures, written in TMDL) and the 4-page report (55 visuals, PBIR format), with the FraudLens AI theme. Power BI Desktop opens it directly. You then click **Refresh** once to load the data and **Save as** to get `FraudLens_AI_Dashboard.pbix`.
 
-> **Status:** these files were generated and validated by script (`KPI_VALIDATION_REPORT.md`: 130/130 checks). Power BI Desktop isn't available in the environment that built them, so **opening the project in Desktop is the first real test**. If Desktop shows any error, step 8 says what to do.
+> **Status (5 Dec 2026):** validated by script (`KPI_VALIDATION_REPORT.md`: 130/130 checks) **and executed in Power BI Desktop 2.160.1151.0 on Windows**: the project opened, all 16 tables refreshed, all 4 pages rendered with values equal to step 6, slicers were tested (Transaction type = TRANSFER), and the report was saved as `FraudLens_AI_Dashboard.pbix` (1.7 MB, in this folder). Screenshots: `05_Documentation_and_Demo/Screenshots/powerbi_page*.png`. If you rebuild it on another PC and Desktop shows an error, step 8 says what to do.
 
 ## What you need
 * Windows with **Power BI Desktop**, a recent version (Help › About; 2025 or later recommended).
@@ -88,5 +88,5 @@ The dashboard reads the CSV files, so new results need only a refresh:
 |---|---|
 | PBIP files generated from one spec; JSON structure, TMDL lint, references, relationships, data types and layout checked | ✅ done (`tools/validate_pbip.py`) |
 | Every KPI recomputed from the CSVs with the DAX logic and compared with the recorded project results | ✅ 44/44 equal |
-| Opening in Power BI Desktop, rendering of visuals, Refresh, Save as PBIX, screenshots | ⏳ **not executed**: Power BI Desktop isn't available in the build environment. Steps 3–7 above, on your PC |
+| Opening in Power BI Desktop, rendering of visuals, Refresh, Save as PBIX, screenshots | ✅ **executed** in Power BI Desktop 2.160.1151.0 (Windows): 16 tables refreshed, 4 pages verified against step 6, TRANSFER slicer tested, `FraudLens_AI_Dashboard.pbix` saved; 5 screenshots in `05_Documentation_and_Demo/Screenshots/` |
 | `FraudLens_AI_Dashboard.pbix` | ⏳ created by you in step 7; no fake PBIX was produced |

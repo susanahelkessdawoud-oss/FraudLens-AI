@@ -7,6 +7,12 @@
 * Account identifiers are removed from the investigation queue in Power Query. No data, metric or model result was changed.
 * Not executed here: opening in Power BI Desktop, `.pbix`, Power BI screenshots (Desktop unavailable in the build environment).
 
+### Power BI: executed in Desktop (5 Dec 2026)
+- Opened `FraudLens_AI_Dashboard.pbip` in Power BI Desktop 2.160.1151.0 (Windows); all 16 tables refreshed; the 4 pages render with the values in `KPI_VALIDATION_REPORT.md`.
+- Visual fixes after the first render: full numbers on cards (no 6M / 12bn), red fraud bars, risk score with 4 decimals, header/footer/navigator/card sizes.
+- Slicer test: Transaction type = TRANSFER filters every page-3 visual (528,812 legitimate + 4,097 fraud; 96.02 % of frauds empty the origin).
+- Saved `FraudLens_AI_Dashboard.pbix` (1.7 MB) and 5 screenshots `05_Documentation_and_Demo/Screenshots/powerbi_*.png`.
+
 ## FraudLens AI audit (2026-12-05), branch `fraudlens-ai-audit`
 
 Baseline: `Payment_Fraud_Investigation_Assistant_COMPLETE.zip`, kept unchanged on branch `main`. Reasons and evidence for each change: `AUDIT_REPORT.md`.

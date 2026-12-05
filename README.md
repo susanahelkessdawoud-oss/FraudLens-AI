@@ -18,7 +18,7 @@ FraudLens AI processes 6.36 million **synthetic** PaySim mobile-money transactio
 |---|---|
 | ✅ **Implemented and tested** (in this repository's build environment) | ML notebook executed end to end; 3 algorithms with CV and tuning; test evaluation; validation-based risk tiers; exact TreeSHAP (local accuracy < 1e-8, brute-force cross-check); saved pipeline reloads with identical scores; Streamlit app **logic** (pytest: validation, history modes, notebook-to-app score equality on all 5,123 queue rows, review log); integrated demo notebook; Power BI data tables and their consistency checks |
 | 🟡 **Implemented, not yet executed** | **All PySpark stages** (ingestion, cleaning, Spark SQL, joins, Window functions, Parquet, MLlib, Power BI export, the §11c Spark → ML history export). PySpark/Java could not be installed here. The code is statically checked, its non-Spark cells were run on the full data, and its numbers come from an equivalent **pandas reference pipeline**; the first Colab run self-checks against them. **Streamlit UI in a real runtime:** tests are written (`test_app_ui_real.py`) and skip without Streamlit. Official `shap` package cross-check: runs automatically in Colab |
-| ⏳ **Pending deliverables** | Native Power BI **`.pbix`**: the ready-to-open Power BI Project (`.pbip`) is included, and you save it as `.pbix` in Power BI Desktop; Power BI and Streamlit screenshots; team names on covers |
+| ⏳ **Pending deliverables** | Streamlit screenshots (needs a real Streamlit run); team names on covers |
 
 Details, commands and evidence: [`05_Documentation_and_Demo/FINAL_VERIFICATION_CHECKLIST.md`](05_Documentation_and_Demo/FINAL_VERIFICATION_CHECKLIST.md) and [`AUDIT_REPORT.md`](05_Documentation_and_Demo/AUDIT_REPORT.md).
 
@@ -113,9 +113,17 @@ A ready-to-open **Power BI Project** is in [`03_Integrated_System/Power_BI/Final
 | Transaction Analysis | type / fraud-status / day slicers; volume by type; amount distribution; daily trend; origin-emptied rate fraud vs legitimate; balance-pattern table |
 | Machine Learning Performance | recorded test precision, recall, F1, ROC-AUC, PR-AUC, FP, FN; validation PR-AUC default vs tuned; comparison table of the 3 algorithms; confusion matrix; SHAP top 10; cross-validation |
 
-**How to open it:** extract the project to `C:\FraudLens_AI`, open `FraudLens_AI_Dashboard.pbip` in Power BI Desktop, click **Refresh**, then **File › Save as › FraudLens_AI_Dashboard.pbix**. Step by step (preview settings, parameter, verification, refresh later): [`POWER_BI_EXECUTION_GUIDE.md`](03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md).
+**How to open it:** extract the project to `C:\FraudLens_AI` and open **`FraudLens_AI_Dashboard.pbix`** (or the `.pbip` project) in Power BI Desktop; click **Refresh** if the data folder is elsewhere (set the `DataFolder` parameter first). Step by step (preview settings, parameter, verification, refresh later): [`POWER_BI_EXECUTION_GUIDE.md`](03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md).
 
-**Status:** the project files are generated and validated by script ([`KPI_VALIDATION_REPORT.md`](03_Integrated_System/Power_BI/Final_Dashboard/KPI_VALIDATION_REPORT.md): 130/130 checks; all 44 KPIs equal the recorded project results). Opening them in Power BI Desktop, the `.pbix` file and the Power BI screenshots are **pending** (Desktop is not available in the build environment). A tested HTML twin of the Big Data pages is included:
+**Status:** validated by script ([`KPI_VALIDATION_REPORT.md`](03_Integrated_System/Power_BI/Final_Dashboard/KPI_VALIDATION_REPORT.md): 130/130 checks; all 44 KPIs equal the recorded project results) **and executed in Power BI Desktop 2.160** (refreshed, 4 pages verified, saved as `.pbix`).
+
+| Executive Overview | Fraud Investigation |
+|---|---|
+| ![](05_Documentation_and_Demo/Screenshots/powerbi_page1_executive.png) | ![](05_Documentation_and_Demo/Screenshots/powerbi_page2_investigation.png) |
+| **Transaction Analysis** | **Machine Learning Performance** |
+| ![](05_Documentation_and_Demo/Screenshots/powerbi_page3_transactions.png) | ![](05_Documentation_and_Demo/Screenshots/powerbi_page4_ml.png) |
+
+A tested HTML twin of the Big Data pages is included:
 
 ![HTML twin dashboard, page 1](05_Documentation_and_Demo/Screenshots/html_page1_executive_overview.png)
 
@@ -179,7 +187,7 @@ Fixed seed (42); deterministic account-based split (last digit of `nameOrig`: 0�
 * No real timestamps (`step` is a simulated hour); same-hour transactions have no order, so they are never counted as history.
 * Only TRANSFER and CASH_OUT are scored (no fraud examples exist for other types).
 * Scores are not calibrated probabilities.
-* Spark execution, the native `.pbix` and real-runtime Streamlit tests are pending (see status above).
+* Spark execution and real-runtime Streamlit tests are pending (see status above).
 
 ## Future improvements
 

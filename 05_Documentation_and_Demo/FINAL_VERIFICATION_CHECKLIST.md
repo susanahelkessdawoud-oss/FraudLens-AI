@@ -20,7 +20,7 @@ Statuses: **COMPLETED AND VERIFIED** (implemented, and the evidence named in the
 | Streamlit logic | validation (8 classes), empty / non-UTF-8 / malformed / oversized files, history modes, explanation = scoring features, review log | `python -m pytest 03_Integrated_System/Streamlit_App/tests` | **PASS** (logic + stand-in UI) | `pytest_all.log` | – |
 | Streamlit real runtime | AppTest: pages, scoring, review persistence | `python -m pytest 03_Integrated_System/Streamlit_App/tests/test_app_ui_real.py` | **SKIPPED** (Streamlit absent) | – | run on a PC with the requirements installed |
 | Integration | Power BI tables = KPI table / model card; app = notebook; tiers consistent | `python 03_Integrated_System/tools/verify_all.py`; integrated notebook §7 | **PASS** | `verification_results.json`, `integrated_notebook_execution.log` | KPI values come from the pandas reference until Spark runs |
-| Power BI | Power BI Project: structure, TMDL lint, references, relationships (many-to-one, integrity, no ambiguity), data types, layout, 44 KPIs vs recorded results | `python 03_Integrated_System/Power_BI/Final_Dashboard/tools/validate_pbip.py` | **PASS** (130/130); opening in Desktop + `.pbix` **PENDING** | `03_Integrated_System/Power_BI/Final_Dashboard/KPI_VALIDATION_REPORT.md` | open the `.pbip` in Power BI Desktop, Refresh, Save as `.pbix` |
+| Power BI | Power BI Project: structure, TMDL lint, references, relationships (many-to-one, integrity, no ambiguity), data types, layout, 44 KPIs vs recorded results | `python 03_Integrated_System/Power_BI/Final_Dashboard/tools/validate_pbip.py` | **PASS** (130/130); **EXECUTED in Power BI Desktop 2.160**: refresh OK, 4 pages match, slicer tested, `.pbix` saved | `KPI_VALIDATION_REPORT.md`; `Screenshots/powerbi_page*.png`; `FraudLens_AI_Dashboard.pbix` | none |
 | Reports | 3 PDFs rebuilt from saved outputs, visually checked | `tools/build_*report.py` | **PASS** | PDFs | team placeholders |
 | Presentations | 3 decks rebuilt, schema-validated, rendered | `build_presentation.js`, `build_presentations.js`, `validate.py` | **PASS** | decks | team placeholders |
 | GitHub | repository inspected | public page | **INSPECTED (empty)**; push **NOT DONE** (no access from this session) | `AUDIT_REPORT.md` | push with the commands in `AUDIT_REPORT.md` |
@@ -116,14 +116,14 @@ Statuses: **COMPLETED AND VERIFIED** (implemented, and the evidence named in the
 | 3 presentations | **COMPLETED AND VERIFIED**: decks built, validated and rendered |
 | 3 demo guides, README, requirements, execution guide | **COMPLETED AND VERIFIED** |
 | Screenshots | **PARTIALLY COMPLETED**: HTML-dashboard screenshots in `Screenshots/`. Power BI and Streamlit screenshots must be taken on your PC (no screenshots were faked) |
-| Power BI project + `.pbix` | **PARTIALLY COMPLETED**: `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` (TMDL model + PBIR report, 4 pages, 55 visuals) generated and validated by script; the `.pbix` is created by Save as in Power BI Desktop (not available here; no fake PBIX) |
+| Power BI project + `.pbix` | **COMPLETED**: `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbix` saved from Power BI Desktop 2.160 after a full refresh (real model + data, 1.7 MB); PBIP source kept beside it (TMDL model + PBIR report, 4 pages, 55 visuals); 5 real screenshots |
 | Final ZIP without dataset, caches, secrets, review logs | **COMPLETED AND VERIFIED**: `FraudLens_AI_FINAL_VERIFIED.zip` integrity test, unzip + pytest from the extracted copy (`verification_results.json`) |
 
 ## E. What only you can do (short list)
 
 1. Fill in the team names, IDs, course and supervisor on the report covers and the first slides.
 2. Run notebook 1 once in Colab with `DEMO_MODE = False` and check that every ✅ appears. Keep a copy of the run.
-3. Open `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` in Power BI Desktop, Refresh, compare with `KPI_VALIDATION_REPORT.md`, save it as `FraudLens_AI_Dashboard.pbix`, and take one screenshot per page into `Screenshots/`.
+3. ~~Power BI: open, refresh, save as `.pbix`, screenshots~~ (done 5 Dec 2026 in Power BI Desktop 2.160).
 4. On your PC, run `python -m pytest -v` (the real-Streamlit tests then run instead of skipping), launch the app once, and take screenshots of the queue, an explanation and the review log.
 5. After the Colab Spark run, copy `dest_step_history.parquet` next to the other artifacts and re-run the ML notebook (it then consumes and checks the Spark export) and `python -m pytest` (the Spark-history test then runs).
 6. Push the prepared git branch to GitHub (commands in `AUDIT_REPORT.md`) and set the repository description and topics.

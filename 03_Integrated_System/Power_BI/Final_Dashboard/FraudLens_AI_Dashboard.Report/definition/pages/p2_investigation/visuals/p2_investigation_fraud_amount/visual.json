@@ -3,10 +3,10 @@
   "name": "p2_investigation_fraud_amount",
   "position": {
     "x": 16,
-    "y": 406,
+    "y": 402,
     "z": 1300,
     "width": 520,
-    "height": 140,
+    "height": 136,
     "tabOrder": 1300
   },
   "visual": {
@@ -92,6 +92,21 @@
         }
       ],
       "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D62839'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "fill": {

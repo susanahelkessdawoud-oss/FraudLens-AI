@@ -312,6 +312,8 @@ lines = ["# KPI and structure validation report: FraudLens AI Power BI project",
          "by the dashboard equals the project's own recorded outputs when the DAX logic is applied to the same CSV files. "
          "What it cannot prove: that Power BI Desktop renders every visual exactly as designed. That is confirmed when you open "
          "the project (see `POWER_BI_EXECUTION_GUIDE.md`, step 6).", "",
+         "**Desktop confirmation (5 Dec 2026):** opened and refreshed in Power BI Desktop 2.160.1151.0; every card, table and the "
+         "confusion matrix on the 4 pages showed the expected values listed here; saved as `FraudLens_AI_Dashboard.pbix`.", "",
          "## 1. KPI values (no filters applied)", "", "| Page | Visual | Measure | Value from the CSVs with the DAX logic | Recorded project value | Source | Result |",
          "|---|---|---|---:|---:|---|---|"]
 for p_, vis, m, a, b, src, ok in kpis:

@@ -21,6 +21,7 @@ table 'dim_amount_bucket'
 
 	column 'lower_bound'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: bdfa1a49-262c-5a47-ad6c-2c2c3ca3af19
 		summarizeBy: none
 		sourceColumn: lower_bound
@@ -29,6 +30,7 @@ table 'dim_amount_bucket'
 
 	column 'upper_bound'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 872d0c35-ed07-5030-a479-708eebe5968f
 		summarizeBy: none
 		sourceColumn: upper_bound

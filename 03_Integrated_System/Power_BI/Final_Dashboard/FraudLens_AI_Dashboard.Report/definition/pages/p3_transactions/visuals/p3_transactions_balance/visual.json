@@ -3,10 +3,10 @@
   "name": "p3_transactions_balance",
   "position": {
     "x": 16,
-    "y": 420,
+    "y": 418,
     "z": 1200,
     "width": 520,
-    "height": 268,
+    "height": 262,
     "tabOrder": 1200
   },
   "visual": {

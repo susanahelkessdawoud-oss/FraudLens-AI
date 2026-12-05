@@ -84,7 +84,7 @@ table 'ml_test_predictions_agg'
 
 	column 'transactions'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 17d43378-4c02-580c-bd0d-16f84d35e94e
 		summarizeBy: none
 		sourceColumn: transactions
@@ -93,6 +93,7 @@ table 'ml_test_predictions_agg'
 
 	column 'amount'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: b46948f0-002d-549c-884c-f02ae65d2606
 		summarizeBy: none
 		sourceColumn: amount
@@ -101,7 +102,7 @@ table 'ml_test_predictions_agg'
 
 	column 'fraud'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 89aa08a2-5d5a-530b-9d17-1d203bb463b5
 		summarizeBy: none
 		sourceColumn: fraud

@@ -41,6 +41,25 @@ def final_columns(t):
     return cols
 
 
+PCT_COLS = {"precision_in_tier", "share_of_all_fraud", "cumulative_recall"}
+KEY_INTS = {"step", "day", "hour_of_day", "week", "type_order", "is_fraud_prone", "bucket_order", "isFraud", "isFlaggedFraud",
+            "fraud_id", "orig_emptied", "dest_zero_both", "tier_order", "rank", "predicted_suspicious", "actual_order", "predicted_order"}
+
+
+def column_format(t, c, ty):
+    if ty == "int":
+        return "0" if c in KEY_INTS else "#,0"
+    if ty != "num":
+        return None
+    if c in PCT_COLS:
+        return "0.00%"
+    if t.startswith("ml_") or c == "risk_score":
+        return "0.0000"
+    if c.startswith("pct_"):
+        return "0.00"
+    return "#,0.00"
+
+
 def m_query(t):
     path, cols = TABLES[t]
     typed = ", ".join(f'{{"{c}", {M_TYPE[ty]}}}' for c, ty in cols.items())
@@ -71,8 +90,9 @@ def table_tmdl(t):
     for c, ty in final_columns(t).items():
         numeric = ty in ("int", "num")
         lines += [f"{TAB}column {q(c)}", f"{TAB*2}dataType: {TMDL_TYPE[ty]}"]
-        if ty == "int":
-            lines.append(f"{TAB*2}formatString: 0")
+        fmt = column_format(t, c, ty)
+        if fmt:
+            lines.append(f"{TAB*2}formatString: {fmt}")
         if (t, c) in HIDDEN:
             lines.append(f"{TAB*2}isHidden")
         lines += [f"{TAB*2}lineageTag: {tag('c', t, c)}", f"{TAB*2}summarizeBy: {'sum' if numeric and t in ('fact_transactions_agg',) and c not in ('step', 'isFraud', 'isFlaggedFraud') else 'none'}",
@@ -175,17 +195,17 @@ class Page:
         self.add(vname, x, y, w, h, v, z)
 
     def header(self, title, subtitle):
-        self.text("header", 0, 0, 1280, 58, [[("FraudLens AI  ", {"fontWeight": "bold", "fontSize": "18pt", "color": "#FFFFFF"}),
-                                               ("|  " + title, {"fontSize": "14pt", "color": "#CFE3F7"})],
-                                              [(subtitle, {"fontSize": "9pt", "color": "#9FC3E6"})]], bg=NAVY, z=0)
-        self.add("nav", 760, 12, 508, 34, {"visualType": "pageNavigator", "visualContainerObjects": {
+        self.text("header", 0, 0, 1280, 58, [[("FraudLens AI  ", {"fontWeight": "bold", "fontSize": "15pt", "color": "#FFFFFF"}),
+                                               ("|  " + title, {"fontSize": "12pt", "color": "#CFE3F7"})],
+                                              [(subtitle, {"fontSize": "8pt", "color": "#9FC3E6"})]], bg=NAVY, z=0)
+        self.add("nav", 610, 12, 658, 34, {"visualType": "pageNavigator", "visualContainerObjects": {
             "background": [{"properties": {"show": lit(False)}}]}}, z=5000)
-        self.text("footer", 0, 696, 1280, 24, [[("PaySim is a SYNTHETIC dataset (simulated mobile-money transactions, no real customers). "
+        self.text("footer", 0, 684, 1280, 36, [[("PaySim is a SYNTHETIC dataset (simulated mobile-money transactions, no real customers). "
                                                   "Risk scores and alerts are model predictions for human review, not confirmed fraud. "
-                                                  "'Fraud' counts use the simulator's isFraud label.", {"fontSize": "8pt", "color": MUTED})]], z=10)
+                                                  "'Fraud' counts use the simulator's isFraud label.", {"fontSize": "7.5pt", "color": MUTED})]], z=10)
 
     def card(self, vname, x, y, w, h, table, m, label, color_hex=None):
-        objs = {"labels": [{"properties": {"fontSize": lit(20), "color": color(color_hex or NAVY)}}],
+        objs = {"labels": [{"properties": {"fontSize": lit(18), "color": color(color_hex or NAVY), "labelDisplayUnits": lit(1)}}],
                 "categoryLabels": [{"properties": {"show": lit(True), "fontSize": lit(9), "color": color(MUTED)}}]}
         v = {"visualType": "card", "query": {"queryState": {"Values": {"projections": [{**measure(table, m), "displayName": label}]}}},
              "objects": objs, "visualContainerObjects": container()}
@@ -197,10 +217,15 @@ class Page:
             qs = {"Category": {"projections": [category]}, **qs}
         if series:
             qs["Series"] = {"projections": [series]}
-        v = {"visualType": kind, "query": {"queryState": qs}, "objects": {"labels": [{"properties": {"show": lit(True), "fontSize": lit(8)}}]},
+        v = {"visualType": kind, "query": {"queryState": qs},
+             "objects": {"labels": [{"properties": {"show": lit(kind != "lineChart"), "fontSize": lit(8)}}]},
              "visualContainerObjects": container(title, subtitle)}
+        if kind == "donutChart":
+            v["objects"]["labels"] = [{"properties": {"show": lit(True), "labelStyle": lit("Category, percent of total"), "fontSize": lit(8)}}]
         if colors:
             v["objects"]["dataPoint"] = [{"properties": {"fill": color(c)}, "selector": {"metadata": ref}} for ref, c in colors.items()]
+            if len(colors) == 1 and kind != "donutChart":       # single series: also set the default colour
+                v["objects"]["dataPoint"].insert(0, {"properties": {"defaultColor": color(next(iter(colors.values())))}})
         if sort:
             v["query"]["sortDefinition"] = {"sort": [{"field": sort[0]["field"], "direction": sort[1]}], "isDefaultSort": True}
         if extra:
@@ -241,10 +266,10 @@ def page1():
     p.chart("trend", "lineChart", 428, 178, 836, 250, column("dim_time", "day", "Simulated day"), [measure(FT, "Fraud Transactions")],
             "Fraud trend by simulated day", "step = simulated hour; day = (step − 1) ÷ 24 + 1 (no real dates)", colors={FRAUD: RED},
             sort=(column("dim_time", "day"), "Ascending"))
-    p.chart("fraud_type", "clusteredBarChart", 16, 440, 616, 248, column("dim_type", "type", "Transaction type"),
+    p.chart("fraud_type", "clusteredBarChart", 16, 436, 616, 244, column("dim_type", "type", "Transaction type"),
             [measure(FT, "Fraud Transactions")], "Fraud by transaction type", "fraud exists only in TRANSFER and CASH_OUT",
             colors={FRAUD: RED}, sort=(measure(FT, "Fraud Transactions"), "Descending"))
-    p.chart("type_dist", "clusteredColumnChart", 648, 440, 616, 248, column("dim_type", "type", "Transaction type"),
+    p.chart("type_dist", "clusteredColumnChart", 648, 436, 616, 244, column("dim_type", "type", "Transaction type"),
             [measure(FT, "Total Transactions")], "Transaction type distribution", "number of transactions per type",
             colors={f"{FT}.Total Transactions": BLUE}, sort=(column("dim_type", "type"), "Ascending"))
     return p
@@ -252,28 +277,28 @@ def page1():
 
 def page2():
     p = Page("p2_investigation", "Fraud Investigation", "ML layer · unseen test split (553,414 TRANSFER / CASH_OUT) + the investigation queue")
-    p.slicer("sl_tier", 16, 66, 190, 64, column("ml_risk_tiers", "tier", "Risk tier"), "Risk tier (ML)")
-    p.slicer("sl_type", 214, 66, 190, 64, column("dim_type", "type", "Transaction type"), "Transaction type")
+    p.slicer("sl_tier", 16, 64, 190, 72, column("ml_risk_tiers", "tier", "Risk tier"), "Risk tier (ML)")
+    p.slicer("sl_type", 214, 64, 190, 72, column("dim_type", "type", "Transaction type"), "Transaction type")
     cards = [("High-Risk Alerts", "High-risk alerts", NAVY), ("Alerts Confirmed by Label (TP)", "Alerts that are fraud (TP)", RED),
              ("False Alarms (FP)", "False alarms (FP)", ORANGE), ("Missed Frauds (FN)", "Missed frauds (FN)", ORANGE),
              ("Fraud Recall", "Fraud recall (test)", GREEN)]
     for i, (m, label, c) in enumerate(cards):
-        p.card(f"card{i}", 414 + i * 171, 66, 163, 64, PR, m, label, c)
-    p.table("tiers", 16, 140, 520, 118, [column("ml_risk_tiers", "tier", "Tier"), column("ml_risk_tiers", "score_range", "Risk score"),
+        p.card(f"card{i}", 414 + i * 171, 64, 163, 72, PR, m, label, c)
+    p.table("tiers", 16, 144, 520, 114, [column("ml_risk_tiers", "tier", "Tier"), column("ml_risk_tiers", "score_range", "Risk score"),
                                          column("ml_risk_tiers", "transactions", "Transactions"), column("ml_risk_tiers", "actual_fraud", "Fraud (label)"),
                                          column("ml_risk_tiers", "false_alarms", "False alarms"), column("ml_risk_tiers", "cumulative_recall", "Cum. recall")],
             "Risk tiers (thresholds from validation; test split)", "Medium tier not used: no validated band ≥ 5× fraud lift")
-    p.chart("tier_fraud", "clusteredBarChart", 16, 266, 520, 132, column("ml_risk_tiers", "tier", "Tier"),
+    p.chart("tier_fraud", "clusteredBarChart", 16, 266, 520, 128, column("ml_risk_tiers", "tier", "Tier"),
             [measure(PR, "Test Actual Frauds")], "Fraud cases by risk tier", None, colors={f"{PR}.Test Actual Frauds": RED},
             sort=(column("ml_risk_tiers", "tier"), "Ascending"))
-    p.chart("fraud_amount", "clusteredColumnChart", 16, 406, 520, 140, column("dim_amount_bucket", "amount_bucket", "Amount bucket"),
+    p.chart("fraud_amount", "clusteredColumnChart", 16, 402, 520, 136, column("dim_amount_bucket", "amount_bucket", "Amount bucket"),
             [measure(FT, "Fraud Amount")], "Fraud amount by transaction size (all data)", None, colors={f"{FT}.Fraud Amount": RED},
             sort=(column("dim_amount_bucket", "amount_bucket"), "Ascending"))
-    p.chart("risk_dist", "clusteredColumnChart", 16, 554, 520, 134, column("investigation_queue", "risk_band", "Risk score band"),
+    p.chart("risk_dist", "clusteredColumnChart", 16, 546, 520, 134, column("investigation_queue", "risk_band", "Risk score band"),
             [measure("investigation_queue", "Queue Transactions")], "Risk score distribution (queue)",
             "queue = all alerts + 500 highest non-alerted + 3,000 random Low", colors={"investigation_queue.Queue Transactions": BLUE},
             sort=(column("investigation_queue", "risk_band"), "Ascending"))
-    p.table("queue", 548, 140, 716, 548, [column("investigation_queue", "transaction_ref", "Transaction"),
+    p.table("queue", 548, 144, 716, 536, [column("investigation_queue", "transaction_ref", "Transaction"),
                                           column("investigation_queue", "type", "Type"),
                                           column("investigation_queue", "amount", "Amount"),
                                           column("investigation_queue", "risk_score", "Risk score"),
@@ -288,25 +313,25 @@ def page2():
 
 def page3():
     p = Page("p3_transactions", "Transaction Analysis", "Big Data layer · volumes, amounts, balances and patterns (all transaction types)")
-    p.slicer("sl_type", 16, 66, 240, 64, column("dim_type", "type", "Transaction type"), "Transaction type")
-    p.slicer("sl_status", 266, 66, 240, 64, column("dim_fraud_status", "fraud_status", "Fraud status"), "Fraud status (label)")
-    p.slicer("sl_day", 516, 66, 420, 64, column("dim_time", "day", "Simulated day"), "Simulated day", mode="Between")
-    p.card("card_avg", 946, 66, 154, 64, FT, "Average Transaction Amount", "Avg amount", NAVY)
-    p.card("card_empt", 1110, 66, 154, 64, FT, "Origin Emptied Rate", "Origin emptied", ORANGE)
-    p.chart("vol_type", "clusteredColumnChart", 16, 140, 410, 270, column("dim_type", "type", "Transaction type"),
+    p.slicer("sl_type", 16, 64, 240, 72, column("dim_type", "type", "Transaction type"), "Transaction type")
+    p.slicer("sl_status", 266, 64, 240, 72, column("dim_fraud_status", "fraud_status", "Fraud status"), "Fraud status (label)")
+    p.slicer("sl_day", 516, 64, 420, 72, column("dim_time", "day", "Simulated day"), "Simulated day", mode="Between")
+    p.card("card_avg", 946, 64, 154, 72, FT, "Average Transaction Amount", "Avg amount", NAVY)
+    p.card("card_empt", 1110, 64, 154, 72, FT, "Origin Emptied Rate", "Origin emptied", ORANGE)
+    p.chart("vol_type", "clusteredColumnChart", 16, 144, 410, 266, column("dim_type", "type", "Transaction type"),
             [measure(FT, "Total Transactions")], "Transaction volume by type", None, colors={f"{FT}.Total Transactions": BLUE},
             sort=(column("dim_type", "type"), "Ascending"))
-    p.chart("amount_dist", "clusteredColumnChart", 436, 140, 410, 270, column("dim_amount_bucket", "amount_bucket", "Amount bucket"),
+    p.chart("amount_dist", "clusteredColumnChart", 436, 144, 410, 266, column("dim_amount_bucket", "amount_bucket", "Amount bucket"),
             [measure(FT, "Total Transactions")], "Transaction amount distribution", "transactions per amount bucket",
             colors={f"{FT}.Total Transactions": TEAL}, sort=(column("dim_amount_bucket", "amount_bucket"), "Ascending"))
-    p.chart("trend", "lineChart", 856, 140, 408, 270, column("dim_time", "day", "Simulated day"), [measure(FT, "Total Transactions")],
+    p.chart("trend", "lineChart", 856, 144, 408, 266, column("dim_time", "day", "Simulated day"), [measure(FT, "Total Transactions")],
             "Transactions per simulated day", "simulation steps, not calendar dates", colors={f"{FT}.Total Transactions": NAVY},
             sort=(column("dim_time", "day"), "Ascending"))
-    p.chart("balance", "clusteredBarChart", 16, 420, 520, 268, column("dim_type", "type", "Transaction type"),
+    p.chart("balance", "clusteredBarChart", 16, 418, 520, 262, column("dim_type", "type", "Transaction type"),
             [measure(FT, "Origin Emptied Rate (Fraud)"), measure(FT, "Origin Emptied Rate (Legitimate)")],
             "Origin account emptied: fraud vs legitimate", "share of transactions that leave the origin balance at 0",
             colors={f"{FT}.Origin Emptied Rate (Fraud)": RED, f"{FT}.Origin Emptied Rate (Legitimate)": GREEN})
-    p.table("bal_table", 546, 420, 718, 268, [column("balance_patterns", "type", "Type"), column("dim_fraud_status", "fraud_status", "Status"),
+    p.table("bal_table", 546, 418, 718, 262, [column("balance_patterns", "type", "Type"), column("dim_fraud_status", "fraud_status", "Status"),
                                               column("balance_patterns", "txn_count", "Transactions"), column("balance_patterns", "avg_amount", "Avg amount"),
                                               column("balance_patterns", "avg_oldbalanceOrg", "Avg origin balance before"),
                                               column("balance_patterns", "pct_orig_emptied", "% origin emptied"),
@@ -322,12 +347,12 @@ def page4():
              ("Test ROC-AUC (recorded)", "ROC-AUC (test)"), ("Test PR-AUC (recorded)", "PR-AUC (test)"),
              ("Test False Positives (recorded)", "False positives"), ("Test False Negatives (recorded)", "False negatives")]
     for i, (m, label) in enumerate(cards):
-        p.card(f"card{i}", 16 + i * 179, 66, 171, 80, FM, m, label, RED if "False" in m else NAVY)
-    p.chart("cmp", "clusteredColumnChart", 16, 156, 470, 262, column("ml_model_comparison", "algorithm", "Algorithm"),
+        p.card(f"card{i}", 16 + i * 179, 64, 171, 80, FM, m, label, RED if "False" in m else NAVY)
+    p.chart("cmp", "clusteredColumnChart", 16, 152, 470, 262, column("ml_model_comparison", "algorithm", "Algorithm"),
             [measure("ml_model_comparison", "Validation PR-AUC")], "Validation PR-AUC: default vs tuned",
             "axis starts at 0.99 to show differences", series=column("ml_model_comparison", "version", "Version"),
             extra={"valueAxis": [{"properties": {"start": lit(0.99), "end": lit(1.0)}}]})
-    p.table("cmp_table", 496, 156, 768, 262, [column("ml_model_comparison", "algorithm", "Algorithm"), column("ml_model_comparison", "version", "Version"),
+    p.table("cmp_table", 496, 152, 768, 262, [column("ml_model_comparison", "algorithm", "Algorithm"), column("ml_model_comparison", "version", "Version"),
                                               column("ml_model_comparison", "selected", "Selected"),
                                               column("ml_model_comparison", "val_precision", "Precision"), column("ml_model_comparison", "val_recall", "Recall"),
                                               column("ml_model_comparison", "val_F1", "F1"), column("ml_model_comparison", "val_ROC_AUC", "ROC-AUC"),
@@ -340,12 +365,12 @@ def page4():
         "Values": {"projections": [measure("ml_confusion_matrix", "Confusion Count")]}}},
         "objects": {"columnHeaders": [{"properties": {"fontColor": color("#FFFFFF"), "backColor": color(NAVY)}}]},
         "visualContainerObjects": container("Confusion matrix (test, final model)", "1,623 TP · 0 FP · 6 FN · 551,785 TN")}
-    p.add("confusion", 16, 428, 360, 260, v)
-    p.chart("shap", "clusteredBarChart", 386, 428, 470, 260, column("ml_shap_importance", "feature", "Feature"),
+    p.add("confusion", 16, 422, 360, 258, v)
+    p.chart("shap", "clusteredBarChart", 386, 422, 470, 258, column("ml_shap_importance", "feature", "Feature"),
             [measure("ml_shap_importance", "Mean |SHAP| (top 10)")], "Feature importance: global SHAP (top 10)",
             "mean |SHAP| in log-odds; explains the model, not causes", colors={"ml_shap_importance.Mean |SHAP| (top 10)": TEAL},
             sort=(measure("ml_shap_importance", "Mean |SHAP| (top 10)"), "Descending"))
-    p.table("cv", 866, 428, 398, 260, [column("ml_cross_validation", "algorithm", "Algorithm"), column("ml_cross_validation", "version", "Version"),
+    p.table("cv", 866, 422, 398, 258, [column("ml_cross_validation", "algorithm", "Algorithm"), column("ml_cross_validation", "version", "Version"),
                                        column("ml_cross_validation", "cv_PR_AUC_mean", "CV PR-AUC"),
                                        column("ml_cross_validation", "cv_PR_AUC_std", "± std")],
             "3-fold cross-validation (development sample)", "without balances, validation PR-AUC falls to 0.47")

@@ -3,10 +3,10 @@
   "name": "p3_transactions_amount_dist",
   "position": {
     "x": 436,
-    "y": 140,
+    "y": 144,
     "z": 1000,
     "width": 410,
-    "height": 270,
+    "height": 266,
     "tabOrder": 1000
   },
   "visual": {
@@ -92,6 +92,21 @@
         }
       ],
       "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#14A3A3'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "fill": {

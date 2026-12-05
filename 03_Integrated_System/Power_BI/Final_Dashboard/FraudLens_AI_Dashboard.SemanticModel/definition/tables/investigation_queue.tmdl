@@ -37,6 +37,7 @@ table 'investigation_queue'
 
 	column 'amount'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 36b39a2a-e7e9-5f87-bb2e-6970ef4c41f6
 		summarizeBy: none
 		sourceColumn: amount
@@ -45,6 +46,7 @@ table 'investigation_queue'
 
 	column 'oldbalanceOrg'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: ae2e882d-bb5d-5ad3-9f66-1e00cba862b7
 		summarizeBy: none
 		sourceColumn: oldbalanceOrg
@@ -53,6 +55,7 @@ table 'investigation_queue'
 
 	column 'newbalanceOrig'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: ccf33943-81f8-570c-aded-63867874185b
 		summarizeBy: none
 		sourceColumn: newbalanceOrig
@@ -61,6 +64,7 @@ table 'investigation_queue'
 
 	column 'oldbalanceDest'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 20b10f19-3fe1-571a-a734-9c396c81b73c
 		summarizeBy: none
 		sourceColumn: oldbalanceDest
@@ -69,6 +73,7 @@ table 'investigation_queue'
 
 	column 'newbalanceDest'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: b64b0e18-8b46-537a-85d0-77d35583b708
 		summarizeBy: none
 		sourceColumn: newbalanceDest
@@ -77,6 +82,7 @@ table 'investigation_queue'
 
 	column 'risk_score'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 268fe8eb-174f-5cc0-a4ed-d5b131224bc6
 		summarizeBy: none
 		sourceColumn: risk_score

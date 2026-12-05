@@ -3,10 +3,10 @@
   "name": "p1_executive_footer",
   "position": {
     "x": 0,
-    "y": 696,
+    "y": 684,
     "z": 10,
     "width": 1280,
-    "height": 24,
+    "height": 36,
     "tabOrder": 300
   },
   "visual": {
@@ -21,7 +21,7 @@
                   {
                     "value": "PaySim is a SYNTHETIC dataset (simulated mobile-money transactions, no real customers). Risk scores and alerts are model predictions for human review, not confirmed fraud. 'Fraud' counts use the simulator's isFraud label.",
                     "textStyle": {
-                      "fontSize": "8pt",
+                      "fontSize": "7.5pt",
                       "color": "#5A6478"
                     }
                   }

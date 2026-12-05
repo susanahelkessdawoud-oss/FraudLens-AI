@@ -3,10 +3,10 @@
   "name": "p3_transactions_trend",
   "position": {
     "x": 856,
-    "y": 140,
+    "y": 144,
     "z": 1100,
     "width": 408,
-    "height": 270,
+    "height": 266,
     "tabOrder": 1100
   },
   "visual": {
@@ -77,7 +77,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -92,6 +92,21 @@
         }
       ],
       "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0B1F3A'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "fill": {

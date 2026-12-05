@@ -49,6 +49,7 @@ table 'fraud_transactions'
 
 	column 'amount'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: ac241dcc-7aac-5d85-b98c-59720116a2aa
 		summarizeBy: none
 		sourceColumn: amount
@@ -66,6 +67,7 @@ table 'fraud_transactions'
 
 	column 'oldbalanceOrg'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: f19ce885-65a8-56fe-b5e8-82f7d3695aef
 		summarizeBy: none
 		sourceColumn: oldbalanceOrg
@@ -74,6 +76,7 @@ table 'fraud_transactions'
 
 	column 'newbalanceOrig'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 0c8db670-6c2e-5027-9394-05b3bf96d70f
 		summarizeBy: none
 		sourceColumn: newbalanceOrig
@@ -82,6 +85,7 @@ table 'fraud_transactions'
 
 	column 'oldbalanceDest'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 896d6647-1118-5f37-90ce-c2a12ebc70ba
 		summarizeBy: none
 		sourceColumn: oldbalanceDest
@@ -90,6 +94,7 @@ table 'fraud_transactions'
 
 	column 'newbalanceDest'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: caeac038-824b-5c19-a37a-994a98b6da3a
 		summarizeBy: none
 		sourceColumn: newbalanceDest
@@ -98,6 +103,7 @@ table 'fraud_transactions'
 
 	column 'orig_balance_diff'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 0800d7a1-0e64-5a4a-99d1-bbb169cd8db2
 		summarizeBy: none
 		sourceColumn: orig_balance_diff
@@ -106,6 +112,7 @@ table 'fraud_transactions'
 
 	column 'dest_balance_diff'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 271ad76d-b3a0-5621-aa8d-0768359d8dae
 		summarizeBy: none
 		sourceColumn: dest_balance_diff
@@ -114,6 +121,7 @@ table 'fraud_transactions'
 
 	column 'error_balance_orig'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: fe0753c8-fcf9-523e-9b91-0e3c79cfa45d
 		summarizeBy: none
 		sourceColumn: error_balance_orig
@@ -122,6 +130,7 @@ table 'fraud_transactions'
 
 	column 'error_balance_dest'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: e53e1243-aa20-58dd-8b6e-5a7a78529c32
 		summarizeBy: none
 		sourceColumn: error_balance_dest

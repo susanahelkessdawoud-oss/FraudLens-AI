@@ -3,10 +3,10 @@
   "name": "p3_transactions_sl_type",
   "position": {
     "x": 16,
-    "y": 66,
+    "y": 64,
     "z": 400,
     "width": 240,
-    "height": 64,
+    "height": 72,
     "tabOrder": 400
   },
   "visual": {

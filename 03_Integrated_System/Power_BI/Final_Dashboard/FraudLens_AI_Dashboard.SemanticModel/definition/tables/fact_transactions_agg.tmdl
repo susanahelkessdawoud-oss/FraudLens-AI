@@ -172,7 +172,7 @@ table 'fact_transactions_agg'
 
 	column 'txn_count'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: ab452b5b-ac03-5165-b8ff-1ec4fa63fdd7
 		summarizeBy: sum
 		sourceColumn: txn_count
@@ -181,6 +181,7 @@ table 'fact_transactions_agg'
 
 	column 'total_amount'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: f6a45137-4993-5a74-810b-8f57fd782b4f
 		summarizeBy: sum
 		sourceColumn: total_amount
@@ -189,6 +190,7 @@ table 'fact_transactions_agg'
 
 	column 'sum_oldbalanceOrg'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 181e4eef-c771-5bb1-8b24-c3ff0387d166
 		summarizeBy: sum
 		sourceColumn: sum_oldbalanceOrg
@@ -197,6 +199,7 @@ table 'fact_transactions_agg'
 
 	column 'sum_newbalanceOrig'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 161182a3-3e74-5b19-852f-f73a80ad769e
 		summarizeBy: sum
 		sourceColumn: sum_newbalanceOrig
@@ -205,6 +208,7 @@ table 'fact_transactions_agg'
 
 	column 'sum_oldbalanceDest'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 2ae613e0-a088-5f2e-9794-fa06d2bb2892
 		summarizeBy: sum
 		sourceColumn: sum_oldbalanceDest
@@ -213,6 +217,7 @@ table 'fact_transactions_agg'
 
 	column 'sum_newbalanceDest'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: e0e3d30e-be77-5c15-9f06-eee15446d9a7
 		summarizeBy: sum
 		sourceColumn: sum_newbalanceDest
@@ -221,7 +226,7 @@ table 'fact_transactions_agg'
 
 	column 'orig_emptied_count'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: bf69a17c-bac5-50d6-afd2-3b58f8c87237
 		summarizeBy: sum
 		sourceColumn: orig_emptied_count
@@ -230,7 +235,7 @@ table 'fact_transactions_agg'
 
 	column 'orig_error_count'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: e80bd924-1c69-5518-a86b-746efa682de3
 		summarizeBy: sum
 		sourceColumn: orig_error_count
@@ -239,7 +244,7 @@ table 'fact_transactions_agg'
 
 	column 'dest_zero_both_count'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 2c6c5d58-f161-5d99-af9f-ecfe25788b7b
 		summarizeBy: sum
 		sourceColumn: dest_zero_both_count

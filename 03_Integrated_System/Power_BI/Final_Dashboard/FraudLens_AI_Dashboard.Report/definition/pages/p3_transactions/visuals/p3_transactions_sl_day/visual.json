@@ -3,10 +3,10 @@
   "name": "p3_transactions_sl_day",
   "position": {
     "x": 516,
-    "y": 66,
+    "y": 64,
     "z": 600,
     "width": 420,
-    "height": 64,
+    "height": 72,
     "tabOrder": 600
   },
   "visual": {

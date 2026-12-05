@@ -58,6 +58,13 @@
                 }
               }
             },
+            "labelStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Category, percent of total'"
+                }
+              }
+            },
             "fontSize": {
               "expr": {
                 "Literal": {

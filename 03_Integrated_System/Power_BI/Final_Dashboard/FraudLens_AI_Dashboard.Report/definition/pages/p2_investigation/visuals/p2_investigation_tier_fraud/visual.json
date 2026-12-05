@@ -6,7 +6,7 @@
     "y": 266,
     "z": 1200,
     "width": 520,
-    "height": 132,
+    "height": 128,
     "tabOrder": 1200
   },
   "visual": {
@@ -92,6 +92,21 @@
         }
       ],
       "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D62839'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "fill": {

@@ -22,7 +22,7 @@ table 'balance_patterns'
 
 	column 'txn_count'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 95f3e934-4458-503d-93e0-79fd94478d6d
 		summarizeBy: none
 		sourceColumn: txn_count
@@ -31,6 +31,7 @@ table 'balance_patterns'
 
 	column 'avg_amount'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: d58db5ed-9361-50b4-bde1-a6a0d0294bcb
 		summarizeBy: none
 		sourceColumn: avg_amount
@@ -39,6 +40,7 @@ table 'balance_patterns'
 
 	column 'avg_oldbalanceOrg'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: fb241eba-ca81-5914-870c-22c13801164f
 		summarizeBy: none
 		sourceColumn: avg_oldbalanceOrg
@@ -47,6 +49,7 @@ table 'balance_patterns'
 
 	column 'avg_orig_balance_diff'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 7f7bb56b-2b50-514e-9bb2-69703c08a274
 		summarizeBy: none
 		sourceColumn: avg_orig_balance_diff
@@ -55,6 +58,7 @@ table 'balance_patterns'
 
 	column 'avg_dest_balance_diff'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: f244ce6a-7ecc-5c34-b7f5-e4eb266be6af
 		summarizeBy: none
 		sourceColumn: avg_dest_balance_diff
@@ -63,6 +67,7 @@ table 'balance_patterns'
 
 	column 'pct_orig_emptied'
 		dataType: double
+		formatString: 0.00
 		lineageTag: bf6cceb6-2204-5df3-8eb6-e6d42093fd55
 		summarizeBy: none
 		sourceColumn: pct_orig_emptied
@@ -71,6 +76,7 @@ table 'balance_patterns'
 
 	column 'pct_dest_zero_both'
 		dataType: double
+		formatString: 0.00
 		lineageTag: ad9237eb-d8ba-5c50-88fc-431cc0cb5af8
 		summarizeBy: none
 		sourceColumn: pct_dest_zero_both
@@ -79,6 +85,7 @@ table 'balance_patterns'
 
 	column 'pct_orig_error'
 		dataType: double
+		formatString: 0.00
 		lineageTag: 569d4257-5572-57eb-8e38-bfcc8f8c58fb
 		summarizeBy: none
 		sourceColumn: pct_orig_error
@@ -87,6 +94,7 @@ table 'balance_patterns'
 
 	column 'pct_dest_error'
 		dataType: double
+		formatString: 0.00
 		lineageTag: 09f69263-b422-5d5e-9310-cff765bece59
 		summarizeBy: none
 		sourceColumn: pct_dest_error

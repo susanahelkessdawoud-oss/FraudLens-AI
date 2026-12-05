@@ -22,14 +22,14 @@
                     "value": "FraudLens AI  ",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt",
+                      "fontSize": "15pt",
                       "color": "#FFFFFF"
                     }
                   },
                   {
                     "value": "|  Executive Overview",
                     "textStyle": {
-                      "fontSize": "14pt",
+                      "fontSize": "12pt",
                       "color": "#CFE3F7"
                     }
                   }
@@ -40,7 +40,7 @@
                   {
                     "value": "Big Data layer · all 6,362,620 PaySim transactions (pre-aggregated by Spark / reference pipeline)",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "8pt",
                       "color": "#9FC3E6"
                     }
                   }

@@ -3,7 +3,7 @@
   "name": "p2_investigation_risk_dist",
   "position": {
     "x": 16,
-    "y": 554,
+    "y": 546,
     "z": 1400,
     "width": 520,
     "height": 134,
@@ -92,6 +92,21 @@
         }
       ],
       "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F6FB2'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "fill": {

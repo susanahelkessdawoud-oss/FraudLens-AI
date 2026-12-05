@@ -3,7 +3,7 @@ table 'kpi_summary'
 
 	column 'total_transactions'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: bfa659d4-4768-56b1-9a86-9028f9bb46fd
 		summarizeBy: none
 		sourceColumn: total_transactions
@@ -12,6 +12,7 @@ table 'kpi_summary'
 
 	column 'total_amount'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 7eae6336-11c1-590b-9e88-fa9f8eac8b23
 		summarizeBy: none
 		sourceColumn: total_amount
@@ -20,6 +21,7 @@ table 'kpi_summary'
 
 	column 'avg_amount'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 0529d89f-16d3-5bad-9799-94ed816d225d
 		summarizeBy: none
 		sourceColumn: avg_amount
@@ -28,7 +30,7 @@ table 'kpi_summary'
 
 	column 'fraud_transactions'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 091a21b2-9202-5594-9745-2274a7747391
 		summarizeBy: none
 		sourceColumn: fraud_transactions
@@ -37,7 +39,7 @@ table 'kpi_summary'
 
 	column 'legit_transactions'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 6d8b5bea-55b8-5fe5-a859-8a845fd57b9f
 		summarizeBy: none
 		sourceColumn: legit_transactions
@@ -46,6 +48,7 @@ table 'kpi_summary'
 
 	column 'fraud_rate_pct'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: f4392d16-be93-5209-8eff-d90c50bd37ab
 		summarizeBy: none
 		sourceColumn: fraud_rate_pct
@@ -54,6 +57,7 @@ table 'kpi_summary'
 
 	column 'fraud_amount'
 		dataType: double
+		formatString: #,0.00
 		lineageTag: 9d95467f-18ae-5a15-b884-aa3c03acd816
 		summarizeBy: none
 		sourceColumn: fraud_amount
@@ -62,7 +66,7 @@ table 'kpi_summary'
 
 	column 'flagged_transactions'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 0ee6faf2-ee1f-56ce-9c66-1a5f0439e353
 		summarizeBy: none
 		sourceColumn: flagged_transactions

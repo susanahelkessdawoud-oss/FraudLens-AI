@@ -3,10 +3,10 @@
   "name": "p2_investigation_sl_type",
   "position": {
     "x": 214,
-    "y": 66,
+    "y": 64,
     "z": 500,
     "width": 190,
-    "height": 64,
+    "height": 72,
     "tabOrder": 500
   },
   "visual": {

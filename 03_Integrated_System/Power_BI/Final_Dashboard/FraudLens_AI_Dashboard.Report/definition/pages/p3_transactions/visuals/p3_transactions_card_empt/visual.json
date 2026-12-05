@@ -3,10 +3,10 @@
   "name": "p3_transactions_card_empt",
   "position": {
     "x": 1110,
-    "y": 66,
+    "y": 64,
     "z": 800,
     "width": 154,
-    "height": 64,
+    "height": 72,
     "tabOrder": 800
   },
   "visual": {
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "18D"
                 }
               }
             },
@@ -53,6 +53,13 @@
                       "Value": "'#F28C28'"
                     }
                   }
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }

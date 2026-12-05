@@ -3,7 +3,7 @@
   "name": "p4_ml_card6",
   "position": {
     "x": 1090,
-    "y": 66,
+    "y": 64,
     "z": 1000,
     "width": 171,
     "height": 80,
@@ -41,7 +41,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "18D"
                 }
               }
             },
@@ -53,6 +53,13 @@
                       "Value": "'#D62839'"
                     }
                   }
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }

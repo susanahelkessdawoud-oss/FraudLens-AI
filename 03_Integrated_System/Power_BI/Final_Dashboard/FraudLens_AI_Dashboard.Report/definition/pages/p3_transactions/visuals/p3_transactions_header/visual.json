@@ -22,14 +22,14 @@
                     "value": "FraudLens AI  ",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt",
+                      "fontSize": "15pt",
                       "color": "#FFFFFF"
                     }
                   },
                   {
                     "value": "|  Transaction Analysis",
                     "textStyle": {
-                      "fontSize": "14pt",
+                      "fontSize": "12pt",
                       "color": "#CFE3F7"
                     }
                   }
@@ -40,7 +40,7 @@
                   {
                     "value": "Big Data layer · volumes, amounts, balances and patterns (all transaction types)",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "8pt",
                       "color": "#9FC3E6"
                     }
                   }

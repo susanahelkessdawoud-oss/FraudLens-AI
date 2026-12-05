@@ -3,10 +3,10 @@
   "name": "p2_investigation_tiers",
   "position": {
     "x": 16,
-    "y": 140,
+    "y": 144,
     "z": 1100,
     "width": 520,
-    "height": 118,
+    "height": 114,
     "tabOrder": 1100
   },
   "visual": {

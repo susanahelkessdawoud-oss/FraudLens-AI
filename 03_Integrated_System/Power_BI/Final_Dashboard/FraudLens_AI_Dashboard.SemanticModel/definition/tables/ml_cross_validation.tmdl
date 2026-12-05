@@ -23,6 +23,7 @@ table 'ml_cross_validation'
 
 	column 'cv_PR_AUC_mean'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 050b11bb-4be3-5bf5-a149-cd2ddeafdbed
 		summarizeBy: none
 		sourceColumn: cv_PR_AUC_mean
@@ -31,6 +32,7 @@ table 'ml_cross_validation'
 
 	column 'cv_PR_AUC_std'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 6786558f-c17f-5652-95bf-0e2360f13e0a
 		summarizeBy: none
 		sourceColumn: cv_PR_AUC_std
@@ -39,6 +41,7 @@ table 'ml_cross_validation'
 
 	column 'cv_ROC_AUC_mean'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 0fd82b61-2677-5be7-a788-17622aa7ac93
 		summarizeBy: none
 		sourceColumn: cv_ROC_AUC_mean
@@ -47,6 +50,7 @@ table 'ml_cross_validation'
 
 	column 'mean_fit_s_per_fold'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 8c83fcab-f749-54f3-a85b-b456f470df03
 		summarizeBy: none
 		sourceColumn: mean_fit_s_per_fold
@@ -55,6 +59,7 @@ table 'ml_cross_validation'
 
 	column 'total_s'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 2db7f713-a912-5019-be22-cba972d22095
 		summarizeBy: none
 		sourceColumn: total_s

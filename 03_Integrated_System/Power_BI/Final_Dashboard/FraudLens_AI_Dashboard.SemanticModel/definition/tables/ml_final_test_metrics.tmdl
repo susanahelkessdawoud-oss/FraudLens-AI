@@ -63,6 +63,7 @@ table 'ml_final_test_metrics'
 
 	column 'accuracy'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: ca578510-eb76-5630-b01a-164f7ad885d3
 		summarizeBy: none
 		sourceColumn: accuracy
@@ -71,6 +72,7 @@ table 'ml_final_test_metrics'
 
 	column 'precision'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 3850c673-907d-5566-b84b-603cef6052bb
 		summarizeBy: none
 		sourceColumn: precision
@@ -79,6 +81,7 @@ table 'ml_final_test_metrics'
 
 	column 'recall'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 9502be5b-1105-590d-9732-02fb0bf897d3
 		summarizeBy: none
 		sourceColumn: recall
@@ -87,6 +90,7 @@ table 'ml_final_test_metrics'
 
 	column 'f1'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: dfb41990-3afb-526b-ad92-e5cb5f7c929f
 		summarizeBy: none
 		sourceColumn: f1
@@ -95,6 +99,7 @@ table 'ml_final_test_metrics'
 
 	column 'fpr'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 0cf25544-f388-5c25-92ac-8719a262dd28
 		summarizeBy: none
 		sourceColumn: fpr
@@ -103,6 +108,7 @@ table 'ml_final_test_metrics'
 
 	column 'roc_auc'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 2ddd062d-a770-5d00-8100-b72843cf0e1a
 		summarizeBy: none
 		sourceColumn: roc_auc
@@ -111,6 +117,7 @@ table 'ml_final_test_metrics'
 
 	column 'pr_auc'
 		dataType: double
+		formatString: 0.0000
 		lineageTag: f3c987e5-89cc-5cf7-abdc-3b4859dcd3cb
 		summarizeBy: none
 		sourceColumn: pr_auc
@@ -119,7 +126,7 @@ table 'ml_final_test_metrics'
 
 	column 'tp'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 6aadcc7f-3f32-5bf1-9566-b45b46dcbfbd
 		summarizeBy: none
 		sourceColumn: tp
@@ -128,7 +135,7 @@ table 'ml_final_test_metrics'
 
 	column 'fp'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 8ab62780-c4f4-57db-aa0a-517bd259eddb
 		summarizeBy: none
 		sourceColumn: fp
@@ -137,7 +144,7 @@ table 'ml_final_test_metrics'
 
 	column 'fn'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 69d08923-6181-5a61-a4a1-de4c12de489e
 		summarizeBy: none
 		sourceColumn: fn
@@ -146,7 +153,7 @@ table 'ml_final_test_metrics'
 
 	column 'tn'
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 6fe0b7fc-befb-5205-94e8-de493559d0a4
 		summarizeBy: none
 		sourceColumn: tn

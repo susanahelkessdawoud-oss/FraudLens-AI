@@ -22,14 +22,14 @@
                     "value": "FraudLens AI  ",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "18pt",
+                      "fontSize": "15pt",
                       "color": "#FFFFFF"
                     }
                   },
                   {
                     "value": "|  Fraud Investigation",
                     "textStyle": {
-                      "fontSize": "14pt",
+                      "fontSize": "12pt",
                       "color": "#CFE3F7"
                     }
                   }
@@ -40,7 +40,7 @@
                   {
                     "value": "ML layer · unseen test split (553,414 TRANSFER / CASH_OUT) + the investigation queue",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontSize": "8pt",
                       "color": "#9FC3E6"
                     }
                   }

@@ -3,10 +3,10 @@
   "name": "p1_executive_fraud_type",
   "position": {
     "x": 16,
-    "y": 440,
+    "y": 436,
     "z": 1100,
     "width": 616,
-    "height": 248,
+    "height": 244,
     "tabOrder": 1100
   },
   "visual": {
@@ -92,6 +92,21 @@
         }
       ],
       "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D62839'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "fill": {

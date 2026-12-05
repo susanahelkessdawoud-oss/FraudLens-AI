@@ -3,10 +3,10 @@
   "name": "p4_ml_shap",
   "position": {
     "x": 386,
-    "y": 428,
+    "y": 422,
     "z": 1400,
     "width": 470,
-    "height": 260,
+    "height": 258,
     "tabOrder": 1400
   },
   "visual": {
@@ -92,6 +92,21 @@
         }
       ],
       "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#14A3A3'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "fill": {
