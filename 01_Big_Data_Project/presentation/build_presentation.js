@@ -42,7 +42,7 @@ sec("Introduction");
 let s = add("DARK", "Introduction");
 s.addText("FraudLens AI: Big Data Fraud Analytics", { placeholder: "title" });
 s.addText("Turning Financial Data into Fraud Intelligence\nApache Spark · Machine Learning · Microsoft Power BI · 6,362,620 synthetic PaySim transactions", { placeholder: "body" });
-tb(s, "[Team members · Course · Date]", { x: 0.8, y: 6.3, w: 8, h: 0.4, fontSize: 14, color: "9FB3CF" });
+tb(s, "Team: Thomas Fekry (692400168) · Judy Melouk (692400103) · Susanah Elkess Dawoud (692400590)", { x: 0.8, y: 6.3, w: 11.8, h: 0.4, fontSize: 14, color: "9FB3CF" });
 s.addNotes("Welcome. Our project processes 6.36 million mobile-money transactions with Apache Spark, studies how fraud happens, trains machine-learning models to detect it, and presents everything in a Power BI dashboard. I will go through the problem, the data, the Spark pipeline, the analysis, the models and the dashboard.");
 
 // 2 Problem

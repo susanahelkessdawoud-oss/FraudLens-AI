@@ -64,7 +64,7 @@ def cover(kicker, title, subtitle, lead, note_html=""):
     return f"""<section class="cover"><div class="kicker">{kicker}</div><h1>{title}</h1><h2>{subtitle}</h2>
 <p style="font-size:11.5pt;max-width:150mm">{lead}</p>
 <table class="meta"><tr><td>Course</td><td>[Course name and code]</td></tr>
-<tr><td>Team</td><td>[Team member names and student IDs]</td></tr>
+<tr><td>Team</td><td>Thomas Fekry (692400168)<br>Judy Melouk (692400103)<br>Susanah Elkess Dawoud (692400590)</td></tr>
 <tr><td>Supervisor</td><td>[Instructor name]</td></tr><tr><td>Submission date</td><td>[Date]</td></tr></table>
 {note_html}</section>"""
 

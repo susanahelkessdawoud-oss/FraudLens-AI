@@ -88,7 +88,7 @@ def build():
  <p class="lead">Analysis of 6,362,620 mobile-money transactions (PaySim) with PySpark, Spark SQL and Spark MLlib, and an interactive Power BI dashboard.</p>
  <table class="meta">
   <tr><td>Course</td><td>[Course name and code]</td></tr>
-  <tr><td>Team</td><td>[Team member names and student IDs (5–7 members)]</td></tr>
+  <tr><td>Team</td><td>Thomas Fekry (692400168)<br>Judy Melouk (692400103)<br>Susanah Elkess Dawoud (692400590)</td></tr>
   <tr><td>Supervisor</td><td>[Instructor name]</td></tr>
   <tr><td>Submission date</td><td>[Date]</td></tr>
  </table>

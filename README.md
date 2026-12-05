@@ -199,6 +199,12 @@ University coursework for educational purposes. It is not a production fraud sys
 
 ## Team
 
-`[Team member names and student IDs]` · `[Course name and code]` · `[Supervisor]` · `[Submission date]`. These are placeholders to be completed by the team.
+| Name | Student ID |
+|---|---|
+| Thomas Fekry | 692400168 |
+| Judy Melouk | 692400103 |
+| Susanah Elkess Dawoud | 692400590 |
+
+`[Course name and code]` · `[Supervisor]` · `[Submission date]`: still to be completed by the team.
 
 *Software licence: not yet chosen (to be confirmed by the team). The PaySim dataset is governed by its own Kaggle licence.*

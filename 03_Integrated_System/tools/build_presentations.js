@@ -48,7 +48,7 @@ const T = F.test, tiers = Object.fromEntries(F.tiers.map(t => [t.tier, t]));
   pres.addSection({ title: "Problem" });
   s = H.add("DARK", "Problem"); s.addText("FraudLens AI", { placeholder: "title" });
   s.addText("Turning Financial Data into Fraud Intelligence\nMachine Learning project · Explainable Mobile-Money Fraud Investigation Assistant (Field 03 · ID 11)", { placeholder: "body" });
-  H.tb(s, "[Team members · Course · Date]", { x: 0.8, y: 6.3, w: 8, h: 0.4, fontSize: 14, color: "9FB3CF" });
+  H.tb(s, "Team: Thomas Fekry (692400168) · Judy Melouk (692400103) · Susanah Elkess Dawoud (692400590)", { x: 0.8, y: 6.3, w: 11.8, h: 0.4, fontSize: 14, color: "9FB3CF" });
   s.addNotes("Our ML project builds an investigation assistant on the PaySim data: it ranks suspicious transactions, explains each score with SHAP, and lets an investigator review, escalate and add notes.");
 
   s = H.add("CONTENT", "Problem"); s.addText("Problem, users and success criteria", { placeholder: "title" });
@@ -164,6 +164,7 @@ const T = F.test, tiers = Object.fromEntries(F.tiers.map(t => [t.tier, t]));
   pres.addSection({ title: "Idea" });
   s = H.add("DARK", "Idea"); s.addText("One integrated system", { placeholder: "title" });
   s.addText("FraudLens AI · Turning Financial Data into Fraud Intelligence\nBig Data (PySpark) + Machine Learning (scikit-learn, SHAP) + Streamlit + Power BI · Field 03 ID 11", { placeholder: "body" });
+  H.tb(s, "Team: Thomas Fekry (692400168) · Judy Melouk (692400103) · Susanah Elkess Dawoud (692400590)", { x: 0.8, y: 6.3, w: 11.8, h: 0.4, fontSize: 14, color: "9FB3CF" });
   s.addNotes("This short deck shows how our two course projects form one working fraud-investigation system.");
   s = H.add("CONTENT", "Idea"); s.addText("The idea: rank, explain, review", { placeholder: "title" });
   [["Rank", "score every TRANSFER / CASH_OUT, order the queue by risk"], ["Explain", "amount and sequence anomalies with exact SHAP reasons"], ["Review", "investigators mark reviewed, escalate, add notes"], ["Watch", "quantify false alarms and fraud recall on synthetic data"]].forEach(([h, t], i) => {
