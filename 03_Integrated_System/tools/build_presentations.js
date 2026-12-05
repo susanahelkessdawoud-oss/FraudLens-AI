@@ -21,7 +21,7 @@ function makeDeck() {
               { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.05, w: 11.7, h: 1.6, fontSize: 20, color: "CADCFC", valign: "top", margin: 0 }, text: "" } }] });
   pres.defineSlideMaster({ title: "CONTENT", background: { color: "FFFFFF" },
     objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.85, fontSize: 30, bold: true, color: C.text2, valign: "middle", align: "left", margin: 0 }, text: "" } },
-              { text: { text: "Payment Fraud Investigation Assistant · PaySim synthetic data", options: { x: 0.6, y: 7.0, w: 8, h: 0.3, fontSize: 10, color: "7A8494", margin: 0 } } }],
+              { text: { text: "FraudLens AI · Turning Financial Data into Fraud Intelligence · PaySim synthetic data", options: { x: 0.6, y: 7.0, w: 8, h: 0.3, fontSize: 10, color: "7A8494", margin: 0 } } }],
     slideNumber: { x: 12.2, y: 7.0, w: 0.5, h: 0.3, fontSize: 10, color: "7A8494", align: "right" } });
   const H = {
     pres, C,
@@ -46,8 +46,8 @@ const T = F.test, tiers = Object.fromEntries(F.tiers.map(t => [t.tier, t]));
 (async () => {
   let H = makeDeck(), pres = H.pres, s;
   pres.addSection({ title: "Problem" });
-  s = H.add("DARK", "Problem"); s.addText("Payment Fraud Investigation Assistant", { placeholder: "title" });
-  s.addText("Machine Learning project · Field 03 ID 11\nRank suspicious mobile-money transactions, explain them, support human review", { placeholder: "body" });
+  s = H.add("DARK", "Problem"); s.addText("FraudLens AI", { placeholder: "title" });
+  s.addText("Turning Financial Data into Fraud Intelligence\nMachine Learning project · Explainable Mobile-Money Fraud Investigation Assistant (Field 03 · ID 11)", { placeholder: "body" });
   H.tb(s, "[Team members · Course · Date]", { x: 0.8, y: 6.3, w: 8, h: 0.4, fontSize: 14, color: "9FB3CF" });
   s.addNotes("Our ML project builds an investigation assistant on the PaySim data: it ranks suspicious transactions, explains each score with SHAP, and lets an investigator review, escalate and add notes.");
 
@@ -117,7 +117,7 @@ const T = F.test, tiers = Object.fromEntries(F.tiers.map(t => [t.tier, t]));
   F.tiers.forEach(t => rows.push([t.tier, fmt(t.transactions), fmt(t.actual_fraud), fmt(t.false_alarms), (100 * t.cumulative_recall).toFixed(2) + "%"]));
   s.addTable(rows, { x: 0.6, y: 1.5, w: 7.4, colW: [1.4, 1.6, 1.4, 1.4, 1.6], fontSize: 14, rowH: 0.5, border: { type: "solid", pt: 0.5, color: "E3E8EF" } });
   H.bullets(s, ["Thresholds from VALIDATION evidence only", "High: ≥ decision threshold (≥ 95 % precision)",
-    "Medium watch list: band still above the base fraud rate", "Scores are risk scores, not calibrated probabilities"], { x: 8.3, y: 1.5, w: 4.4, h: 4.5, fontSize: 15 });
+    (F.medium_used ? "Medium watch list: validated lift ≥ 5×" : `Medium tier NOT used: on validation only ${F.tier_policy.reduce((a, b) => a + b.frauds, 0)} frauds fall below High (best band lift ${Math.max(...F.tier_policy.map(b => b.lift_vs_prevalence)).toFixed(1)}×, rule needs ≥ 5×)`), "Spare capacity → work down the ranked queue", "Scores are risk scores, not calibrated probabilities"], { x: 8.3, y: 1.5, w: 4.4, h: 4.5, fontSize: 15 });
   s.addNotes("This is the investigator's workload: how many cases to review per tier, how many frauds that catches, and how many false alarms it costs, all measured on the test split.");
 
   s = H.add("CONTENT", "Evaluation"); s.addText("Error analysis, reliability, honesty check", { placeholder: "title" });
@@ -147,8 +147,8 @@ const T = F.test, tiers = Object.fromEntries(F.tiers.map(t => [t.tier, t]));
   pres.addSection({ title: "Application" });
   s = H.add("CONTENT", "Application"); s.addText("Streamlit Investigation Assistant", { placeholder: "title" });
   [["Overview", "model card · test metrics · false alarms per tier · disclaimer"], ["Investigation Queue", `ranked unseen transactions (${fmt(F.queue.rows)}) · filters · details · SHAP reasons`],
-   ["Review panel", "Under review / No fraud found / Escalated · investigator · notes → review_log.csv"], ["Score new transactions", "form or CSV · validation of fields, types, ranges, missing values, unknown categories"],
-   ["Same pipeline", "loads fraud_pipeline.joblib · same feature code · schema asserted at start-up"], ["Tested", "8 invalid-input classes · app scores = notebook scores · every page smoke-tested"]].forEach(([h, t], i) => {
+   ["Review panel", "Under review / No fraud found / Escalated · investigator · notes → review_log.csv"], ["Score new transactions", "form or CSV · validated inputs · explicit destination-history source (unknown / file only / file + prior)"],
+   ["Same pipeline", "loads fraud_pipeline.joblib · same feature code · schema asserted at start-up"], ["Tested (pytest)", "invalid / empty / malformed inputs · app = notebook scores · pages smoke-tested with a stand-in (real-Streamlit tests pending)"]].forEach(([h, t], i) => {
     const x = 0.6 + (i % 3) * 4.1, y = 1.5 + Math.floor(i / 3) * 2.6; H.card(s, x, y, 3.85, 2.3); H.circle(s, x + 0.25, y + 0.25, 0.55, String(i + 1), i < 3 ? "00B894" : "257DE0");
     H.tb(s, h, { x: x + 0.95, y: y + 0.32, w: 2.8, h: 0.45, fontSize: 16, bold: true }); H.tb(s, t, { x: x + 0.25, y: y + 1.0, w: 3.4, h: 1.2, fontSize: 13, color: "4A5568" }); });
   s.addNotes("Live demo: open the queue, pick the top transaction, read its reasons, then escalate with a note. Then upload an invalid CSV to show the friendly validation messages. The app never says 'fraud'; it says 'flagged for review'.");
@@ -163,7 +163,7 @@ const T = F.test, tiers = Object.fromEntries(F.tiers.map(t => [t.tier, t]));
   H = makeDeck(); pres = H.pres;
   pres.addSection({ title: "Idea" });
   s = H.add("DARK", "Idea"); s.addText("One integrated system", { placeholder: "title" });
-  s.addText("Big Data (PySpark) + Machine Learning (scikit-learn, SHAP) + Streamlit + Power BI\nPayment Fraud Investigation Assistant · Field 03 ID 11", { placeholder: "body" });
+  s.addText("FraudLens AI · Turning Financial Data into Fraud Intelligence\nBig Data (PySpark) + Machine Learning (scikit-learn, SHAP) + Streamlit + Power BI · Field 03 ID 11", { placeholder: "body" });
   s.addNotes("This short deck shows how our two course projects form one working fraud-investigation system.");
   s = H.add("CONTENT", "Idea"); s.addText("The idea: rank, explain, review", { placeholder: "title" });
   [["Rank", "score every TRANSFER / CASH_OUT, order the queue by risk"], ["Explain", "amount and sequence anomalies with exact SHAP reasons"], ["Review", "investigators mark reviewed, escalate, add notes"], ["Watch", "quantify false alarms and fraud recall on synthetic data"]].forEach(([h, t], i) => {
@@ -180,7 +180,7 @@ const T = F.test, tiers = Object.fromEntries(F.tiers.map(t => [t.tier, t]));
     const x = 0.6 + i * 2.06; H.card(s, x, 1.7, 1.9, 1.8, i < 3 ? "E8F1FC" : (i < 5 ? "FFF1E9" : "E3F7F2"));
     H.tb(s, t, { x: x + 0.12, y: 1.85, w: 1.66, h: 1.5, fontSize: 13, bold: true, align: "center", valign: "middle" }); });
   H.bullets(s, ["Contracts C1–C10: input, processed, history, 20-feature schema, model I/O, risk score, reference, queue, review log, Power BI tables",
-    "History uses strictly earlier steps; Spark output verified against Python on 2,000 destinations",
+    "History uses strictly earlier steps (same-step rows excluded); the Spark export is checked against Python when it exists (pending first Colab run)",
     "App asserts the feature schema at start-up; app scores = notebook scores (difference < 1e-9)"], { x: 0.6, y: 4.0, w: 12.1, h: 2.8, fontSize: 15 });
   s.addNotes("The integration is enforced by contracts and checks, not just folders: the same formulas everywhere, verified hand-overs, and a schema assertion in the app.");
   pres.addSection({ title: "System" });
@@ -193,14 +193,14 @@ const T = F.test, tiers = Object.fromEntries(F.tiers.map(t => [t.tier, t]));
   s = H.add("CONTENT", "System"); s.addText("Final results (unseen test data)", { placeholder: "title" });
   H.stat(s, 0.6, 1.5, 3.9, T.recall.toFixed(4), "fraud recall", "00876C"); H.stat(s, 4.7, 1.5, 3.9, String(T.fp), "false alarms", "00876C"); H.stat(s, 8.8, 1.5, 3.9, T.pr_auc.toFixed(4), "PR-AUC (ranking quality)");
   H.bullets(s, [`Model: ${F.model}, selected on validation PR-AUC`, `High tier: ${fmt(tiers.High.transactions)} cases → ${(100 * tiers.High.cumulative_recall).toFixed(2)} % of fraud`,
-    `Medium watch list: ${fmt(tiers.Medium.transactions)} cases, ${tiers.Medium.actual_fraud} fraud`, `Without balances: PR-AUC ${F.ablation_pr_auc.toFixed(3)} → results are an upper bound`],
+    (F.medium_used ? `Medium watch list: ${fmt(tiers.Medium.transactions)} cases` : `No Medium tier: validation showed no band below High worth a watch list (${tiers.Low.actual_fraud} test frauds left in Low)`), `Without balances: PR-AUC ${F.ablation_pr_auc.toFixed(3)} → results are an upper bound`],
     { x: 0.6, y: 3.6, w: 12.1, h: 3.2, fontSize: 16 });
   s.addNotes("These numbers come straight from the saved model card and are identical in the app and in Power BI. We verified that automatically.");
   s = H.add("CONTENT", "System"); s.addText("What was verified, and the limits", { placeholder: "title" });
-  H.bullets(s, ["Power BI totals = Spark SQL (6,362,620 / 8,213); ML tables = model card", "App re-scores queue rows exactly like the notebook; SHAP adds up exactly",
-    "8 invalid-input classes rejected with friendly messages; every app page smoke-tested"], { x: 0.6, y: 1.5, w: 6.0, h: 4.5, fontSize: 15 });
+  H.bullets(s, ["Power BI totals = KPI table (6,362,620 / 8,213; reference run until Spark runs); ML tables = model card", "App re-scores queue rows exactly like the notebook; SHAP adds up exactly",
+    "Invalid, empty and malformed inputs rejected with friendly messages; pages smoke-tested with a Streamlit stand-in"], { x: 0.6, y: 1.5, w: 6.0, h: 4.5, fontSize: 15 });
   H.card(s, 6.9, 1.5, 5.8, 4.8, "FFF1E9");
-  H.bullets(s, ["Spark code: first execution is the Colab run (self-checking)", "Streamlit UI: logic fully tested; UI checked with a stand-in", ".pbix: built in Power BI Desktop from the provided guide", "PaySim is synthetic: results are an upper bound"],
+  H.bullets(s, ["Spark: NOT yet executed (no PySpark here); first run = Colab, self-checking", "Streamlit: logic tested; real-runtime tests written, pending a machine with Streamlit", ".pbix: PENDING, build in Power BI Desktop from the guide", "PaySim is synthetic: results are an upper bound"],
     { x: 7.15, y: 1.75, w: 5.3, h: 4.4, fontSize: 15 });
   s.addNotes("We are transparent about what was executed where. Every claim on the left is backed by an automated check.");
   s = H.add("DARK", "System"); s.addText("Conclusion", { placeholder: "title" });

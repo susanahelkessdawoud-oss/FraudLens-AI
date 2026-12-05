@@ -31,7 +31,7 @@ art = AL.load_artifacts()
 card = art["card"]
 kpi = pd.read_csv(DASH / "kpi_summary.csv").iloc[0]
 fact = pd.read_csv(DASH / "fact_transactions_agg.csv")
-res["Power BI fact total = Spark SQL KPI (6,362,620)"] = bool(int(fact.txn_count.sum()) == int(kpi.total_transactions) == 6362620)
+res["Power BI fact total = KPI table (6,362,620; pandas reference run until Spark runs)"] = bool(int(fact.txn_count.sum()) == int(kpi.total_transactions) == 6362620)
 res["Power BI fraud total = 8,213"] = bool(int(fact.loc[fact.isFraud == 1, "txn_count"].sum()) == 8213)
 ft = pd.read_csv(DASH / "ml_final_test_metrics.csv").iloc[0]
 res["Power BI ML test metrics = model card"] = bool(abs(ft.recall - card["test_metrics"]["recall"]) < 1e-12 and int(ft.fp) == card["test_metrics"]["fp"])
@@ -46,8 +46,7 @@ res["App tiers = queue tiers (all rows)"] = bool((sc.tier.values == q.tier.value
 res["Feature schema: app = saved model (19 shared features + amount z-score learned in the pipeline = 20 model inputs)"] = bool(list(art["schema"]["model_features"]) == list(AL.FE.FEATURES) and len(AL.FE.FEATURES) == 19)
 res["ML notebook execution"] = last_line("ml_notebook_execution.log")
 res["Integrated notebook execution"] = last_line("integrated_notebook_execution.log")
-res["Streamlit app tests"] = last_line("streamlit_app_tests.log")
-res["Big Data pytest (pyspark absent here)"] = last_line("big_data_pytest.log")
+res["pytest, all suites (skips = Spark / real Streamlit absent here)"] = last_line("pytest_all.log").strip("= ")
 res["Big Data notebook harness (non-Spark cells, full data)"] = last_line("big_data_notebook_harness.log")
 if len(sys.argv) > 1 and Path(sys.argv[1]).exists():
     z = zipfile.ZipFile(sys.argv[1])

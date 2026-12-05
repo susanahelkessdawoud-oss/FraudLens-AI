@@ -13,8 +13,8 @@ Pick **one** option:
 
 | Option | How | DataFolder value |
 |---|---|---|
-| **A. Google Drive for desktop** (recommended: Refresh picks up new Colab runs) | Install *Google Drive for desktop*, sign in; Drive appears as drive `G:` | `G:\My Drive\Payment_Fraud_Investigation_Assistant\04_Datasets_and_Artifacts\Dashboard_Data\` |
-| **B. Use the ZIP directly** | Extract `Payment_Fraud_Investigation_Assistant_COMPLETE.zip` on Windows (it already contains the tables), e.g. to `C:\PFIA\` | `C:\PFIA\Payment_Fraud_Investigation_Assistant\04_Datasets_and_Artifacts\Dashboard_Data\` |
+| **A. Google Drive for desktop** (recommended: Refresh picks up new Colab runs) | Install *Google Drive for desktop*, sign in; Drive appears as drive `G:` | `G:\My Drive\FraudLens_AI\04_Datasets_and_Artifacts\Dashboard_Data\` |
+| **B. Use the ZIP directly** | Extract `FraudLens_AI_FINAL_VERIFIED.zip` on Windows (it already contains the tables), e.g. to `C:\PFIA\` | `C:\PFIA\FraudLens_AI\04_Datasets_and_Artifacts\Dashboard_Data\` |
 
 Everything else you need is in `03_Integrated_System/Power_BI/` (this guide, DAX, theme, `power_query.m`, `expected_values.md`).
 
@@ -59,7 +59,7 @@ Create a `_Measures` table and add every measure from `dax_measures.md`. Set the
 | ML page | Cards equal the "Machine Learning page" section of `expected_values.md` (final model, test split) |
 | Predictions vs labels | Confusion-matrix rows are actual labels, columns are predictions; titles say so |
 
-Then **File › Save as** `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix`. Take one screenshot per page (Windows: `Win + Shift + S`) and save them as `05_Documentation_and_Demo/Screenshots/pbi_page1_executive.png` … `pbi_page4_ml.png`. These are the "screenshots of every dashboard page" deliverable.
+Then **File › Save as** `03_Integrated_System/Power_BI/FraudLens_AI_Dashboard.pbix`. Take one screenshot per page (Windows: `Win + Shift + S`) and save them as `05_Documentation_and_Demo/Screenshots/pbi_page1_executive.png` … `pbi_page4_ml.png`. These are the "screenshots of every dashboard page" deliverable.
 
 ## Refreshing after re-running Spark
 

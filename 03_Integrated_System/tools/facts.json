@@ -15,8 +15,13 @@
  "thresholds": {
   "decision_threshold": 0.9989564760081713,
   "high_threshold": 0.9989564760081713,
-  "medium_threshold": 0.005600086962914949,
-  "rule": "chosen on the VALIDATION split: decision=F1-optimal; High=max(decision, precision>=0.95); Medium=lowest score where the band below High keeps a fraud rate above the prevalence (lift > 1)",
+  "medium_threshold": null,
+  "medium_used": false,
+  "tiers": [
+   "High",
+   "Low"
+  ],
+  "rule": "chosen on the VALIDATION split: decision=F1-optimal; High=max(decision, precision>=0.95); Medium only if a band below High has lift >= 5x prevalence and >= 5 frauds -> no such band, Medium tier not used",
   "score_label": "risk score (uncalibrated; not a probability)"
  },
  "val_pr_auc": 0.9976947336830398,
@@ -29,7 +34,7 @@
    "val_precision": 0.9819,
    "FN": 8,
    "FP": 16,
-   "fit_s (1.94M rows)": 11.1
+   "fit_s (1.94M rows)": 11.3
   },
   {
    "algorithm": "Logistic Regression",
@@ -39,7 +44,7 @@
    "val_precision": 0.9819,
    "FN": 8,
    "FP": 16,
-   "fit_s (1.94M rows)": 11.4
+   "fit_s (1.94M rows)": 11.0
   },
   {
    "algorithm": "Random Forest",
@@ -49,7 +54,7 @@
    "val_precision": 1.0,
    "FN": 3,
    "FP": 0,
-   "fit_s (1.94M rows)": 170.7
+   "fit_s (1.94M rows)": 169.7
   },
   {
    "algorithm": "Random Forest",
@@ -59,7 +64,7 @@
    "val_precision": 1.0,
    "FN": 3,
    "FP": 0,
-   "fit_s (1.94M rows)": 162.1
+   "fit_s (1.94M rows)": 170.7
   },
   {
    "algorithm": "Hist Gradient Boosting",
@@ -69,7 +74,7 @@
    "val_precision": 1.0,
    "FN": 3,
    "FP": 0,
-   "fit_s (1.94M rows)": 14.6
+   "fit_s (1.94M rows)": 15.6
   },
   {
    "algorithm": "Hist Gradient Boosting",
@@ -79,7 +84,7 @@
    "val_precision": 1.0,
    "FN": 3,
    "FP": 0,
-   "fit_s (1.94M rows)": 17.5
+   "fit_s (1.94M rows)": 16.8
   }
  ],
  "cv_table": [
@@ -163,28 +168,55 @@
    "investigations_needed_cumulative": 1623
   },
   {
-   "tier": "Medium",
-   "score_range": "0.006 \u2013 0.999",
-   "transactions": 656,
-   "actual_fraud": 2,
-   "false_alarms": 654,
-   "precision_in_tier": 0.003,
-   "share_of_all_fraud": 0.0012,
-   "cumulative_recall": 0.9975,
-   "investigations_needed_cumulative": 2279
-  },
-  {
    "tier": "Low",
-   "score_range": "< 0.006",
-   "transactions": 551135,
-   "actual_fraud": 4,
+   "score_range": "< 0.999",
+   "transactions": 551791,
+   "actual_fraud": 6,
    "false_alarms": 0,
    "precision_in_tier": 0.0,
-   "share_of_all_fraud": 0.0025,
+   "share_of_all_fraud": 0.0037,
    "cumulative_recall": 1.0,
    "investigations_needed_cumulative": 553414
   }
  ],
+ "tier_policy": [
+  {
+   "validation score band": "[0.5, 0.9990)",
+   "transactions": 7,
+   "frauds": 0,
+   "fraud_rate": 0.0,
+   "lift_vs_prevalence": 0.0
+  },
+  {
+   "validation score band": "[0.1, 0.5000)",
+   "transactions": 51,
+   "frauds": 0,
+   "fraud_rate": 0.0,
+   "lift_vs_prevalence": 0.0
+  },
+  {
+   "validation score band": "[0.01, 0.1000)",
+   "transactions": 189,
+   "frauds": 1,
+   "fraud_rate": 0.0053,
+   "lift_vs_prevalence": 1.6698
+  },
+  {
+   "validation score band": "[0.001, 0.0100)",
+   "transactions": 2230,
+   "frauds": 0,
+   "fraud_rate": 0.0,
+   "lift_vs_prevalence": 0.0
+  },
+  {
+   "validation score band": "[0, 0.0010)",
+   "transactions": 273425,
+   "frauds": 2,
+   "fraud_rate": 0.0,
+   "lift_vs_prevalence": 0.0023
+  }
+ ],
+ "medium_used": false,
  "ablation_pr_auc": 0.4728222526616757,
  "ablation_recall": 0.443557582668187,
  "shap_top": [
@@ -228,9 +260,9 @@
   "fraud_amount": 12056415427.840002
  },
  "queue": {
-  "rows": 5279,
+  "rows": 5123,
   "high": 1623,
-  "medium": 656,
-  "low": 3000
+  "medium": 0,
+  "low": 3500
  }
 }

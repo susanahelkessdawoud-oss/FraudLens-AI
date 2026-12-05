@@ -13,7 +13,7 @@ from pathlib import Path
 IN_COLAB = "google.colab" in sys.modules
 if IN_COLAB:
     from google.colab import drive; drive.mount("/content/drive")
-    ROOT = Path("/content/drive/MyDrive/Payment_Fraud_Investigation_Assistant")
+    ROOT = Path("/content/drive/MyDrive/FraudLens_AI")
     os.system(f"{sys.executable} -m pip install -q 'scikit-learn==1.9.1'")
 else:
     ROOT = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "04_Datasets_and_Artifacts").exists())
@@ -23,12 +23,16 @@ from IPython.display import display
 import app_logic as AL                      # the SAME code the Streamlit app runs
 DASH = ROOT / "04_Datasets_and_Artifacts" / "Dashboard_Data"
 print("Project root:", ROOT)""")
-M(r"""## 1 · The data and its scale (from the Big Data project's Spark outputs)""")
+M(r"""## 1 · The data and its scale (from the Big Data project's outputs)""")
 P(r"""kpi = pd.read_csv(DASH / "kpi_summary.csv").iloc[0]
 types = pd.read_csv(DASH / "type_summary.csv")
-print(f"Transactions processed by Spark: {int(kpi.total_transactions):,} | fraud: {int(kpi.fraud_transactions):,} "
+print(f"Transactions in the Big Data outputs: {int(kpi.total_transactions):,} | fraud: {int(kpi.fraud_transactions):,} "
       f"({kpi.fraud_rate_pct:.4f} %) | total amount {kpi.total_amount/1e12:.3f} trillion")
 display(types[["type", "txn_count", "fraud_count", "fraud_rate_pct"]])
+runlog = ROOT / "01_Big_Data_Project" / "reports" / "colab_run_log.json"
+print("Provenance of these tables:", "written by the Spark notebook (Colab run log present)" if runlog.exists()
+      else "pandas REFERENCE pipeline (same definitions). The Spark notebook has not been run in this copy yet; "
+           "its Section 11 re-writes them and checks them against these values")
 hist_parquet = ROOT / "04_Datasets_and_Artifacts" / "Processed_Datasets" / "dest_step_history.parquet"
 print("Spark → ML hand-over file (dest_step_history.parquet):", "present ✅" if hist_parquet.exists()
       else "not yet produced here (run notebook 01 Section 11c in Colab); the ML notebook then computed the identical table with the shared feature module")""")

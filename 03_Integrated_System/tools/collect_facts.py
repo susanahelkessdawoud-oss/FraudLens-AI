@@ -23,6 +23,8 @@ facts = {
     "cv_table": cv[["algorithm", "version", "cv_PR_AUC_mean", "cv_PR_AUC_std"]].round(4).to_dict("records"),
     "with_without": fwn[["algorithm", "features", "val_PR_AUC", "FN", "FP"]].round(4).to_dict("records"),
     "tiers": tiers.round(4).fillna(0).to_dict("records"),
+    "tier_policy": pd.read_csv(T / "06_tier_policy_validation.csv").round(4).fillna(0).to_dict("records"),
+    "medium_used": bool(card["thresholds"].get("medium_used", True)),
     "ablation_pr_auc": float(abl.val_PR_AUC.iloc[1]), "ablation_recall": float(abl.val_recall.iloc[1]),
     "shap_top": glob_.head(8)[["feature", "mean_abs_SHAP"]].round(4).to_dict("records"),
     "kpi": {"rows": int(kpi.total_transactions), "fraud": int(kpi.fraud_transactions), "fraud_rate_pct": float(kpi.fraud_rate_pct),

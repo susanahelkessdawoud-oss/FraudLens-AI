@@ -59,8 +59,9 @@ Same-step transactions are excluded because their order within the hour is unkno
 | `risk_score` | uncalibrated model score; higher = more suspicious; **not a probability** |
 | `decision_threshold` | F1-optimal on validation → `predicted_suspicious = 1` |
 | `high_threshold` | max(decision threshold, lowest score with ≥ 95 % precision on validation) → tier **High** |
-| `medium_threshold` | lowest score such that the band [medium, high) still has a fraud rate above the average (lift > 1, validation) → tier **Medium** (watch list) |
-| tier **Low** | below medium; **Out of scope** = PAYMENT, CASH_IN, DEBIT (no fraud in training data; not scored) |
+| `medium_threshold`, `medium_used` | a Medium watch list exists only if a band below High has lift ≥ 5× the validation prevalence AND ≥ 5 validation frauds. In the current model no band qualifies: `medium_used = false`, `medium_threshold = null` |
+| `tiers` | tiers in use, in order (currently `["High", "Low"]`). Consumers (app, Power BI) read this list instead of assuming three tiers |
+| tier **Low** | below High (no alert); **Out of scope** = PAYMENT, CASH_IN, DEBIT (no fraud in training data; not scored) |
 
 ## C7 · Transaction reference
 
@@ -68,7 +69,7 @@ Same-step transactions are excluded because their order within the hour is unkno
 
 ## C8 · Investigation queue (ML → app)
 
-`04_Datasets_and_Artifacts/Processed_Datasets/investigation_queue.csv`: test-split transactions (unseen during training): every High/Medium transaction plus a random sample of 3,000 Low ones.
+`04_Datasets_and_Artifacts/Processed_Datasets/investigation_queue.csv`: test-split transactions (unseen during training): every alerted (High) transaction, the 500 highest-scoring non-alerted ones (capacity-based review), and a random sample of 3,000 other Low ones.
 Columns: `transaction_ref, step, type, amount, nameOrig, oldbalanceOrg, newbalanceOrig, nameDest, oldbalanceDest, newbalanceDest, risk_score, tier, predicted_suspicious, reason_1, reason_2, reason_3, isFraud`. `isFraud` is shown in the app only behind an "evaluation/demo only" toggle.
 Companion: `queue_destination_history.csv` (C3 rows for the queue's destinations), so the app can rebuild each queue row's features exactly.
 
