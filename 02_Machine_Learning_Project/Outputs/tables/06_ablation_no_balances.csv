@@ -1,0 +1,3 @@
+features,val_PR_AUC,val_recall,val_precision
+all 20 (selected model),0.9976947336830398,0.9965792474344356,1.0
+"no balance information (amount, type, hour, destination sequence, amount anomaly)",0.4728222526616757,0.443557582668187,0.5271002710027101

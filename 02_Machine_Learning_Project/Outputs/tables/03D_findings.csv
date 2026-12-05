@@ -1,0 +1,6 @@
+finding,evidence (training split),figure / analysis,relation to features & risks
+F1 Fraudsters drain the account,100.0% of transactions moving exactly the whole origin balance are fraud; they cover 97.7% of training fraud,"03B scatter, GroupBy","features amount_to_orig_balance, orig_emptied; risk: may be a simulator artifact → ablation in §06"
+F2 First-contact destinations are risky (sequence anomaly),63.4% of frauds go to a destination never seen before vs 15.1% of legitimate transactions; fraud rate 1.22% vs 0.127%,03B feature-vs-target,"new features dest_is_new, dest_steps_since_last, dest_prior_txn_count"
+F3 Night-time is anomalous,fraud rate at hours 1–6 = 27.87% vs 0.221% otherwise,03B hour plot,feature hour_of_day; risk: depends on simulator's activity profile
+F4 Balance inconsistencies separate the classes,90.6% of legitimate vs 0.6% of fraud show an origin balance inconsistency,"03B GroupBy, 02 cleaning",feature error_balance_orig; risk: documented PaySim quirk
+F5 Amount anomalies matter but overlap,"median fraud amount 447,010 vs legitimate 170,987; heavy overlap in 03A",03A histogram,learned amount_type_zscore; amount alone is insufficient

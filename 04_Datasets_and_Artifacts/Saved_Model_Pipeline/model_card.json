@@ -1,0 +1,32 @@
+{
+  "model": "Hist Gradient Boosting (default)",
+  "params": "library defaults + class_weight=balanced",
+  "trained_on": "train split, 1,940,219 TRANSFER/CASH_OUT rows",
+  "selection": "highest validation PR-AUC",
+  "test_metrics": {
+    "precision": 1.0,
+    "recall": 0.996316758747698,
+    "f1": 0.9981549815498155,
+    "fpr": 0.0,
+    "roc_auc": 0.9996972018147944,
+    "pr_auc": 0.9974263995793223,
+    "tp": 1623,
+    "fp": 0,
+    "fn": 6,
+    "tn": 551785
+  },
+  "validation_pr_auc": 0.9976947336830398,
+  "thresholds": {
+    "decision_threshold": 0.9989564760081713,
+    "high_threshold": 0.9989564760081713,
+    "medium_threshold": 0.005600086962914949,
+    "rule": "chosen on the VALIDATION split: decision=F1-optimal; High=max(decision, precision>=0.95); Medium=lowest score where the band below High keeps a fraud rate above the prevalence (lift > 1)",
+    "score_label": "risk score (uncalibrated; not a probability)"
+  },
+  "shap_output_space": "log-odds (raw score)",
+  "shap_expected_value": -7.256327753589125,
+  "sklearn_version": "1.9.1",
+  "python": "3.13.18",
+  "data": "PaySim synthetic (Kaggle ealaxi/paysim1)",
+  "warning": "Synthetic data; scores are not proof of fraud; human review required."
+}

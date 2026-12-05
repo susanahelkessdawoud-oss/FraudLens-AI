@@ -1,0 +1,4 @@
+tier,score_range,transactions,actual_fraud,false_alarms,precision_in_tier,share_of_all_fraud,cumulative_recall,investigations_needed_cumulative,tier_order
+High,≥ 0.999,1623,1623,0,1.0,0.996316758747698,0.996316758747698,1623,1
+Medium,0.006 – 0.999,656,2,654,0.003048780487804878,0.0012277470841006752,0.9975445058317987,2279,2
+Low,< 0.006,551135,4,0,7.257749916082267e-06,0.0024554941682013503,1.0,553414,3

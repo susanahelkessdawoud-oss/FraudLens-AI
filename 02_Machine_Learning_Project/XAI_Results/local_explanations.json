@@ -1,0 +1,113 @@
+{
+  "top_ranked_true_fraud": [
+    {
+      "feature": "newbalanceOrig",
+      "value": 0.0,
+      "shap": 7.776884995675533,
+      "direction": "raises risk",
+      "reason": "Origin balance after: 0"
+    },
+    {
+      "feature": "error_balance_orig",
+      "value": 0.0,
+      "shap": 6.78554774155892,
+      "direction": "raises risk",
+      "reason": "The origin's balances account exactly for the amount (no mismatch)"
+    },
+    {
+      "feature": "oldbalanceDest",
+      "value": 0.0,
+      "shap": 0.08141664981280651,
+      "direction": "raises risk",
+      "reason": "Destination balance before: 0"
+    },
+    {
+      "feature": "amount_to_orig_balance",
+      "value": 0.9999880964029473,
+      "shap": -0.03835913778775423,
+      "direction": "lowers risk",
+      "reason": "The amount equals the whole origin balance (account drained)"
+    },
+    {
+      "feature": "oldbalanceOrg",
+      "value": 84007.22,
+      "shap": -0.011649091109166591,
+      "direction": "lowers risk",
+      "reason": "Origin balance before: 84,007"
+    }
+  ],
+  "highest_scoring_legitimate": [
+    {
+      "feature": "oldbalanceDest",
+      "value": 0.0,
+      "shap": 3.0736748005666525,
+      "direction": "raises risk",
+      "reason": "Destination balance before: 0"
+    },
+    {
+      "feature": "amount_to_orig_balance",
+      "value": 232200.29,
+      "shap": 2.585633040966549,
+      "direction": "raises risk",
+      "reason": "The origin account showed a balance of 0 before the transaction"
+    },
+    {
+      "feature": "amount_type_zscore",
+      "value": 0.6280287306310031,
+      "shap": 0.774653490303477,
+      "direction": "raises risk",
+      "reason": "Amount anomaly: +0.63 standard deviations from typical CASH_OUT amounts"
+    },
+    {
+      "feature": "newbalanceOrig",
+      "value": 0.0,
+      "shap": 0.6813851311832199,
+      "direction": "raises risk",
+      "reason": "Origin balance after: 0"
+    },
+    {
+      "feature": "orig_emptied",
+      "value": 0.0,
+      "shap": 0.5867410735430115,
+      "direction": "raises risk",
+      "reason": "The origin account was not emptied"
+    }
+  ],
+  "missed_fraud": [
+    {
+      "feature": "oldbalanceDest",
+      "value": 2979.0,
+      "shap": 2.2321331148082626,
+      "direction": "raises risk",
+      "reason": "Destination balance before: 2,979"
+    },
+    {
+      "feature": "amount_to_orig_balance",
+      "value": 222048.71,
+      "shap": 1.9458102109571334,
+      "direction": "raises risk",
+      "reason": "The origin account showed a balance of 0 before the transaction"
+    },
+    {
+      "feature": "newbalanceOrig",
+      "value": 0.0,
+      "shap": 0.6813851311832199,
+      "direction": "raises risk",
+      "reason": "Origin balance after: 0"
+    },
+    {
+      "feature": "error_balance_orig",
+      "value": 222048.71,
+      "shap": -0.4221563002919471,
+      "direction": "lowers risk",
+      "reason": "The origin's balance change differs from the amount by 222,049"
+    },
+    {
+      "feature": "amount_type_zscore",
+      "value": 0.5865023510562596,
+      "shap": 0.3207304813544489,
+      "direction": "raises risk",
+      "reason": "Amount anomaly: +0.59 standard deviations from typical CASH_OUT amounts"
+    }
+  ]
+}

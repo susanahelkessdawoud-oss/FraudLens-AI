@@ -1,0 +1,6 @@
+type,txn_over_10x_type_avg,fraud_over_10x_type_avg,fraud_total
+CASH_IN,4,0,0
+CASH_OUT,955,915,4116
+DEBIT,373,0,0
+PAYMENT,141,0,0
+TRANSFER,6083,170,4097

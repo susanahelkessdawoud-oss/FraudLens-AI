@@ -1,0 +1,58 @@
+loaded 6,362,620 rows in 17s
+split sizes {'train': {0: 1934512, 1: 5707}, 'validation': {0: 275899, 1: 877}, 'test': {0: 551785, 1: 1629}} weights 169.98589451550728 0.5014750490046068
+[full] Logistic Regression: thr=0.99 val_AP=0.7113 train_AP=0.6989 test_AP=0.7015 test@thr={'threshold': 0.99, 'tp': 1191, 'fp': 826, 'tn': 550959, 'fn': 438, 'accuracy': 0.9977, 'precision': 0.5905, 'recall': 0.7311, 'f1': 0.6533, 'fpr': 0.0015} (8s)
+[full] Decision Tree: thr=0.99 val_AP=0.9954 train_AP=0.9998 test_AP=0.9968 test@thr={'threshold': 0.99, 'tp': 1623, 'fp': 4, 'tn': 551781, 'fn': 6, 'accuracy': 1.0, 'precision': 0.9975, 'recall': 0.9963, 'f1': 0.9969, 'fpr': 0.0} (23s)
+[full] Random Forest: thr=0.84 val_AP=0.9976 train_AP=1.0000 test_AP=0.9975 test@thr={'threshold': 0.84, 'tp': 1623, 'fp': 0, 'tn': 551785, 'fn': 6, 'accuracy': 1.0, 'precision': 1.0, 'recall': 0.9963, 'f1': 0.9982, 'fpr': 0.0} (42s)
+[full] Gradient Boosting: thr=0.82 val_AP=0.9917 train_AP=0.9933 test_AP=0.9944 test@thr={'threshold': 0.82, 'tp': 1623, 'fp': 11, 'tn': 551774, 'fn': 6, 'accuracy': 1.0, 'precision': 0.9933, 'recall': 0.9963, 'f1': 0.9948, 'fpr': 0.0} (18s)
+[no_balance] Logistic Regression: thr=0.95 val_AP=0.0226 train_AP=0.0196 test_AP=0.0198 test@thr={'threshold': 0.95, 'tp': 189, 'fp': 3468, 'tn': 548317, 'fn': 1440, 'accuracy': 0.9911, 'precision': 0.0517, 'recall': 0.116, 'f1': 0.0715, 'fpr': 0.0063} (1s)
+[no_balance] Decision Tree: thr=0.99 val_AP=0.3645 train_AP=0.3899 test_AP=0.3433 test@thr={'threshold': 0.99, 'tp': 520, 'fp': 416, 'tn': 551369, 'fn': 1109, 'accuracy': 0.9972, 'precision': 0.5556, 'recall': 0.3192, 'f1': 0.4055, 'fpr': 0.0008} (5s)
+[no_balance] Random Forest: thr=0.95 val_AP=0.3131 train_AP=0.4933 test_AP=0.2989 test@thr={'threshold': 0.95, 'tp': 520, 'fp': 795, 'tn': 550990, 'fn': 1109, 'accuracy': 0.9966, 'precision': 0.3954, 'recall': 0.3192, 'f1': 0.3533, 'fpr': 0.0014} (29s)
+[no_balance] Gradient Boosting: thr=0.98 val_AP=0.3399 train_AP=0.3425 test_AP=0.3199 test@thr={'threshold': 0.98, 'tp': 530, 'fp': 544, 'tn': 551241, 'fn': 1099, 'accuracy': 0.997, 'precision': 0.4935, 'recall': 0.3254, 'f1': 0.3922, 'fpr': 0.001} (9s)
+{
+  "best_model": "Random Forest",
+  "selection_metric": "validation PR-AUC (average precision)",
+  "threshold": 0.84,
+  "features": [
+    "amount",
+    "is_transfer",
+    "hour_of_day",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "orig_balance_diff",
+    "dest_balance_diff",
+    "error_balance_orig",
+    "error_balance_dest",
+    "orig_emptied",
+    "dest_zero_both",
+    "amount_to_orig_balance"
+  ],
+  "best_model_no_balance_features": "Decision Tree",
+  "threshold_no_balance": 0.99,
+  "no_balance_features": [
+    "amount",
+    "is_transfer",
+    "hour_of_day"
+  ],
+  "class_weights": {
+    "w_pos": 169.98589451550728,
+    "w_neg": 0.5014750490046068
+  },
+  "split_sizes": {
+    "train": {
+      "0": 1934512,
+      "1": 5707
+    },
+    "validation": {
+      "0": 275899,
+      "1": 877
+    },
+    "test": {
+      "0": 551785,
+      "1": 1629
+    }
+  },
+  "implementation": "scikit-learn reference run"
+}
+total 156s

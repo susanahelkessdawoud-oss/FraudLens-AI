@@ -1,0 +1,47 @@
+{
+  "best_model": "Random Forest",
+  "selection_metric": "validation PR-AUC (average precision)",
+  "threshold": 0.84,
+  "features": [
+    "amount",
+    "is_transfer",
+    "hour_of_day",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "orig_balance_diff",
+    "dest_balance_diff",
+    "error_balance_orig",
+    "error_balance_dest",
+    "orig_emptied",
+    "dest_zero_both",
+    "amount_to_orig_balance"
+  ],
+  "best_model_no_balance_features": "Decision Tree",
+  "threshold_no_balance": 0.99,
+  "no_balance_features": [
+    "amount",
+    "is_transfer",
+    "hour_of_day"
+  ],
+  "class_weights": {
+    "w_pos": 169.98589451550728,
+    "w_neg": 0.5014750490046068
+  },
+  "split_sizes": {
+    "train": {
+      "0": 1934512,
+      "1": 5707
+    },
+    "validation": {
+      "0": 275899,
+      "1": 877
+    },
+    "test": {
+      "0": 551785,
+      "1": 1629
+    }
+  },
+  "implementation": "scikit-learn reference run"
+}

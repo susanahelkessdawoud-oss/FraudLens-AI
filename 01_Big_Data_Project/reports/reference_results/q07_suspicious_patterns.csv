@@ -1,0 +1,8 @@
+pattern,matching_txns,matching_fraud,fraud_rate_pct,fraud_coverage_pct
+P1 Whole origin balance moved (amount = oldbalanceOrg > 0),8018,8018,100.000000,97.625715
+"P2 Origin account emptied (old > 0, new = 0)",1520581,8012,0.526904,97.552660
+P3 Customer destination shows no balance change,165781,4070,2.455046,49.555583
+P4 Origin balance error (|error| > 0.01),5081184,45,0.000886,0.547912
+P5 TRANSFER above 200K,409110,2740,0.669747,33.361744
+"P6 Amount at simulator cap (= 10,000,000)",3207,287,8.949174,3.494460
+P7 P1 AND P3 combined,3922,3922,100.000000,47.753561

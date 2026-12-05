@@ -1,0 +1,22 @@
+# Large / generated data: download per SETUP.md
+data/raw/*.csv
+data/raw/*.zip
+data/processed/transactions_clean.parquet/
+*.tmpdir/
+# Spark artefacts
+spark-warehouse/
+metastore_db/
+derby.log
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Large model binaries (re-create with the pipeline)
+models/spark/
+models/reference/random_forest_no_balance.joblib
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

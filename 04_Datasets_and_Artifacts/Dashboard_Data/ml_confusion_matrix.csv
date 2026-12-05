@@ -1,0 +1,5 @@
+actual_label,predicted_label,count
+Fraud,Fraud,1623
+Legitimate,Fraud,0
+Fraud,Legitimate,6
+Legitimate,Legitimate,551785

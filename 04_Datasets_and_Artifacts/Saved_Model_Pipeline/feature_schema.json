@@ -1,0 +1,71 @@
+{
+  "raw_input_columns": [
+    "step",
+    "type",
+    "amount",
+    "nameOrig",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "nameDest",
+    "oldbalanceDest",
+    "newbalanceDest"
+  ],
+  "scope_types": [
+    "TRANSFER",
+    "CASH_OUT"
+  ],
+  "all_types": [
+    "CASH_IN",
+    "CASH_OUT",
+    "DEBIT",
+    "PAYMENT",
+    "TRANSFER"
+  ],
+  "model_features": [
+    "amount",
+    "is_transfer",
+    "hour_of_day",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "orig_balance_diff",
+    "dest_balance_diff",
+    "error_balance_orig",
+    "error_balance_dest",
+    "orig_emptied",
+    "dest_zero_both",
+    "amount_to_orig_balance",
+    "dest_prior_txn_count",
+    "dest_is_new",
+    "dest_steps_since_last",
+    "dest_prior_amount_mean",
+    "amount_to_dest_prior_mean"
+  ],
+  "pipeline_adds": [
+    "amount_type_zscore"
+  ],
+  "feature_descriptions": {
+    "amount": "Transaction amount",
+    "is_transfer": "1 = TRANSFER, 0 = CASH_OUT",
+    "hour_of_day": "(step - 1) mod 24, simulated hour of the day",
+    "oldbalanceOrg": "Origin balance before the transaction",
+    "newbalanceOrig": "Origin balance after the transaction",
+    "oldbalanceDest": "Destination balance before the transaction",
+    "newbalanceDest": "Destination balance after the transaction",
+    "orig_balance_diff": "oldbalanceOrg - newbalanceOrig (money that left the origin)",
+    "dest_balance_diff": "newbalanceDest - oldbalanceDest (money that reached the destination)",
+    "error_balance_orig": "newbalanceOrig + amount - oldbalanceOrg (0 when the origin balances explain the amount)",
+    "error_balance_dest": "oldbalanceDest + amount - newbalanceDest",
+    "orig_emptied": "1 if the origin had money and was left at 0",
+    "dest_zero_both": "1 if the destination balance stayed 0 before and after although amount > 0",
+    "amount_to_orig_balance": "amount / (oldbalanceOrg + 1); about 1 when the whole balance is moved",
+    "dest_prior_txn_count": "Transactions the destination received in EARLIER steps",
+    "dest_is_new": "1 if the destination had never received a transaction before",
+    "dest_steps_since_last": "Steps since the destination last received money (9999 = never)",
+    "dest_prior_amount_mean": "Mean amount the destination received in earlier steps (0 = never)",
+    "amount_to_dest_prior_mean": "amount / (dest_prior_amount_mean + 1): size vs the destination's usual inflow",
+    "amount_type_zscore": "Z-score of log(amount) within its type, learned on the training data (amount anomaly)"
+  },
+  "no_history_steps_sentinel": 9999.0
+}
