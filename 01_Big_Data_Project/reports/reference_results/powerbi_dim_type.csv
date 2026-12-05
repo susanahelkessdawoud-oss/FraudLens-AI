@@ -1,0 +1,6 @@
+type,type_order,is_fraud_prone
+CASH_IN,1,0
+CASH_OUT,2,1
+DEBIT,3,0
+PAYMENT,4,0
+TRANSFER,5,1

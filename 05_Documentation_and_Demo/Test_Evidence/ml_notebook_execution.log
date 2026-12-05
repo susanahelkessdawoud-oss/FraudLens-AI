@@ -1,0 +1,32 @@
+cell  1 ok (   2.6s) import os, sys, time, json, glob, zipfile, shutil, warnings
+cell  2 ok (  14.9s) t0 = time.time()
+cell  3 ok (   9.2s) print("Random records (random_state=7):")
+cell  4 ok (   1.2s) tgt = df["isFraud"].value_counts().rename_axis("isFraud").to_frame("tr
+cell  5 ok (   8.0s) ids = pd.DataFrame({
+cell  6 ok (  18.9s) quality = {}
+cell  7 ok (   3.4s) # Outlier detection on amount: IQR rule and Z-score, overall and per t
+cell  8 ok (  17.4s) t0 = time.time()
+cell  9 ok (   1.5s) fig, ax = plt.subplots(1, 3, figsize=(17, 4))
+cell 10 ok (   2.5s) cols_c = ["amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest
+cell 11 ok (   1.1s) fig, ax = plt.subplots(1, 4, figsize=(18, 3.8))
+cell 12 ok (   1.7s) vif_cols = ["amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDe
+cell 13 ok (   0.1s) F1_ = 100 * E.groupby("dest_is_new").isFraud.mean()
+cell 14 ok (   1.5s) Xtr, ytr = X_all[split == "train"], y_all[split == "train"]
+cell 15 ok (  51.2s) cmp_rows = []
+cell 16 ok (  45.8s) from sklearn.model_selection import StratifiedKFold, cross_validate, R
+cell 17 ok ( 635.9s) SPACES = {
+cell 18 ok ( 391.0s) val_rows, FITTED = [], {}
+cell 19 ok (   0.3s) SEL = val_table.loc[val_table.val_PR_AUC.idxmax()]
+cell 20 ok (   1.3s) THR = MD.best_f1_threshold(yva, s_val)
+cell 21 ok (   0.6s) from sklearn.metrics import roc_curve, precision_recall_curve
+cell 22 ok (   0.0s) tier_te = MD.assign_tier(s_te, T_HIGH, T_MED)
+cell 23 ok (   0.9s) te_raw = scope[split == "test"].copy()
+cell 24 ok (   3.5s) from sklearn.calibration import calibration_curve
+cell 25 ok (  11.3s) # Honest check of the known PaySim artifact: retrain the selected algo
+cell 26 ok (  95.6s) explainer = XAI.TreeExplainer(final_pipe)
+cell 27 ok (   1.8s) mean_abs = SV.abs().mean().sort_values(ascending=True)
+cell 28 ok (   1.8s) def local_plot(row_pos, title, fname):
+cell 29 ok (   0.0s) import joblib, platform
+cell 30 ok ( 145.3s) # Investigation queue for the app: every High/Medium test transaction 
+cell 31 ok (   0.1s) # Power BI tables for the ML performance page (aggregated; no identifi
+wrote /home/claude/PFIA/02_Machine_Learning_Project/02_Machine_Learning.ipynb; total 1471s

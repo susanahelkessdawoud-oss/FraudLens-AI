@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,f1,fpr,roc_auc,pr_auc,tp,fp,fn,tn
+Hist Gradient Boosting (default) - TEST,0.9999891582070566,1.0,0.996316758747698,0.9981549815498155,0.0,0.9996972018147944,0.9974263995793223,1623,0,6,551785

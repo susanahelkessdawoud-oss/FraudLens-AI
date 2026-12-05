@@ -1,0 +1,9 @@
+cell  1 ok (   0.9s) import sys, json, os, tempfile
+cell  2 ok (   0.0s) kpi = pd.read_csv(DASH / "kpi_summary.csv").iloc[0]
+cell  3 ok (   0.1s) art = AL.load_artifacts()                  # also asserts: app feature
+cell  4 ok (   0.1s) new = pd.DataFrame([
+cell  5 ok (   0.1s) sv, Xt, reasons = AL.explain_rows(scored, art)
+cell  6 ok (   0.0s) q = art["queue"]
+cell  7 ok (   0.0s) AL.REVIEW_LOG = Path(tempfile.gettempdir()) / "demo_review_log.csv"   
+cell  8 ok (   0.4s) checks = []
+wrote /home/claude/PFIA/03_Integrated_System/03_Integrated_Pipeline_Demo.ipynb; total 2s

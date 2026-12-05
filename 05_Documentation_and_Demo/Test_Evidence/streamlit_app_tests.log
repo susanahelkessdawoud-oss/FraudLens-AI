@@ -1,0 +1,26 @@
+
+================ APP TEST SUMMARY ================
+PASS  artifacts load; app feature schema == saved model schema
+PASS  queue scores recomputed by the app == scores saved by the ML notebook (same pipeline + features)
+PASS  SHAP local accuracy in the app: base + sum(SHAP) == model output
+PASS  invalid input rejected with a friendly message: missing column
+PASS  invalid input rejected with a friendly message: negative amount
+PASS  invalid input rejected with a friendly message: non-numeric
+PASS  invalid input rejected with a friendly message: missing value
+PASS  invalid input rejected with a friendly message: unknown category
+PASS  invalid input rejected with a friendly message: step out of range
+PASS  invalid input rejected with a friendly message: implausible value
+PASS  invalid input rejected with a friendly message: empty
+PASS  mixed batch: invalid rows reported, valid rows still scored, out-of-scope type handled
+PASS  manual single transaction: new / known / unknown destination history all score
+PASS  review log: save, reload, latest status, unknown status rejected
+PASS  UI smoke: page Overview renders
+PASS  UI smoke: page Queue renders + explains + saves a decision
+PASS  UI smoke: page Score: single transaction (new destination)
+PASS  UI smoke: page Score: valid CSV upload
+PASS  UI smoke: page Score: invalid CSV → friendly error, no crash
+PASS  UI smoke: page Score: malformed file → friendly error, no crash
+PASS  UI smoke: page Model & Explainability renders
+PASS  UI smoke: page Review Log shows the saved decision
+PASS  UI smoke: review decision persisted by the Queue page
+23/23 passed  (UI layer exercised with a Streamlit stand-in: real Streamlit not installed here)

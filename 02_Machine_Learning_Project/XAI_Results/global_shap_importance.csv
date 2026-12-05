@@ -1,0 +1,21 @@
+feature,mean_abs_SHAP,rank,description
+newbalanceOrig,3.4066350293214875,1,Origin balance after the transaction
+error_balance_orig,3.2802675370983763,2,newbalanceOrig + amount - oldbalanceOrg (0 when the origin balances explain the amount)
+amount_to_dest_prior_mean,0.16002008068903045,3,amount / (dest_prior_amount_mean + 1): size vs the destination's usual inflow
+error_balance_dest,0.11927859535189947,4,oldbalanceDest + amount - newbalanceDest
+dest_zero_both,0.10310317654831169,5,1 if the destination balance stayed 0 before and after although amount > 0
+is_transfer,0.07613190857637314,6,"1 = TRANSFER, 0 = CASH_OUT"
+oldbalanceDest,0.07469407789550178,7,Destination balance before the transaction
+amount_to_orig_balance,0.05263578475481627,8,amount / (oldbalanceOrg + 1); about 1 when the whole balance is moved
+amount,0.049445026667970675,9,Transaction amount
+oldbalanceOrg,0.046706070576882565,10,Origin balance before the transaction
+hour_of_day,0.017081639171848725,11,"(step - 1) mod 24, simulated hour of the day"
+dest_steps_since_last,0.015143548819612404,12,Steps since the destination last received money (9999 = never)
+amount_type_zscore,0.012806287584637623,13,"Z-score of log(amount) within its type, learned on the training data (amount anomaly)"
+orig_emptied,0.008715468854029894,14,1 if the origin had money and was left at 0
+newbalanceDest,0.004995108455364017,15,Destination balance after the transaction
+dest_prior_txn_count,0.004684994962446286,16,Transactions the destination received in EARLIER steps
+dest_balance_diff,0.0036402743330509937,17,newbalanceDest - oldbalanceDest (money that reached the destination)
+dest_prior_amount_mean,0.002302337708116961,18,Mean amount the destination received in earlier steps (0 = never)
+orig_balance_diff,0.0003622499090497989,19,oldbalanceOrg - newbalanceOrig (money that left the origin)
+dest_is_new,0.0,20,1 if the destination had never received a transaction before

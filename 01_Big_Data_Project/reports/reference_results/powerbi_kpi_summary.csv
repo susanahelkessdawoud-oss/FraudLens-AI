@@ -1,0 +1,2 @@
+total_transactions,total_amount,avg_amount,fraud_transactions,legit_transactions,fraud_rate_pct,fraud_amount,flagged_transactions
+6362620,1144392944759.770020,179861.903549,8213,6354407,0.129082,12056415427.840002,16

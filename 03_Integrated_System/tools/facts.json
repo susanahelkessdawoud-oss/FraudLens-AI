@@ -1,0 +1,236 @@
+{
+ "model": "Hist Gradient Boosting (default)",
+ "test": {
+  "precision": 1.0,
+  "recall": 0.996316758747698,
+  "f1": 0.9981549815498155,
+  "fpr": 0.0,
+  "roc_auc": 0.9996972018147944,
+  "pr_auc": 0.9974263995793223,
+  "tp": 1623,
+  "fp": 0,
+  "fn": 6,
+  "tn": 551785
+ },
+ "thresholds": {
+  "decision_threshold": 0.9989564760081713,
+  "high_threshold": 0.9989564760081713,
+  "medium_threshold": 0.005600086962914949,
+  "rule": "chosen on the VALIDATION split: decision=F1-optimal; High=max(decision, precision>=0.95); Medium=lowest score where the band below High keeps a fraud rate above the prevalence (lift > 1)",
+  "score_label": "risk score (uncalibrated; not a probability)"
+ },
+ "val_pr_auc": 0.9976947336830398,
+ "val_table": [
+  {
+   "algorithm": "Logistic Regression",
+   "version": "default",
+   "val_PR_AUC": 0.9955,
+   "val_recall": 0.9909,
+   "val_precision": 0.9819,
+   "FN": 8,
+   "FP": 16,
+   "fit_s (1.94M rows)": 11.1
+  },
+  {
+   "algorithm": "Logistic Regression",
+   "version": "tuned",
+   "val_PR_AUC": 0.9955,
+   "val_recall": 0.9909,
+   "val_precision": 0.9819,
+   "FN": 8,
+   "FP": 16,
+   "fit_s (1.94M rows)": 11.4
+  },
+  {
+   "algorithm": "Random Forest",
+   "version": "default",
+   "val_PR_AUC": 0.9966,
+   "val_recall": 0.9966,
+   "val_precision": 1.0,
+   "FN": 3,
+   "FP": 0,
+   "fit_s (1.94M rows)": 170.7
+  },
+  {
+   "algorithm": "Random Forest",
+   "version": "tuned",
+   "val_PR_AUC": 0.9966,
+   "val_recall": 0.9966,
+   "val_precision": 1.0,
+   "FN": 3,
+   "FP": 0,
+   "fit_s (1.94M rows)": 162.1
+  },
+  {
+   "algorithm": "Hist Gradient Boosting",
+   "version": "default",
+   "val_PR_AUC": 0.9977,
+   "val_recall": 0.9966,
+   "val_precision": 1.0,
+   "FN": 3,
+   "FP": 0,
+   "fit_s (1.94M rows)": 14.6
+  },
+  {
+   "algorithm": "Hist Gradient Boosting",
+   "version": "tuned",
+   "val_PR_AUC": 0.9974,
+   "val_recall": 0.9966,
+   "val_precision": 1.0,
+   "FN": 3,
+   "FP": 0,
+   "fit_s (1.94M rows)": 17.5
+  }
+ ],
+ "cv_table": [
+  {
+   "algorithm": "Logistic Regression",
+   "version": "default",
+   "cv_PR_AUC_mean": 0.9926,
+   "cv_PR_AUC_std": 0.0039
+  },
+  {
+   "algorithm": "Random Forest",
+   "version": "default",
+   "cv_PR_AUC_mean": 0.9948,
+   "cv_PR_AUC_std": 0.0043
+  },
+  {
+   "algorithm": "Hist Gradient Boosting",
+   "version": "default",
+   "cv_PR_AUC_mean": 0.9945,
+   "cv_PR_AUC_std": 0.0052
+  },
+  {
+   "algorithm": "Logistic Regression",
+   "version": "tuned",
+   "cv_PR_AUC_mean": 0.9927,
+   "cv_PR_AUC_std": 0.0038
+  },
+  {
+   "algorithm": "Random Forest",
+   "version": "tuned",
+   "cv_PR_AUC_mean": 0.9957,
+   "cv_PR_AUC_std": 0.0033
+  },
+  {
+   "algorithm": "Hist Gradient Boosting",
+   "version": "tuned",
+   "cv_PR_AUC_mean": 0.9961,
+   "cv_PR_AUC_std": 0.0029
+  }
+ ],
+ "with_without": [
+  {
+   "algorithm": "Logistic Regression",
+   "features": "base only (14)",
+   "val_PR_AUC": 0.9877,
+   "FN": 21,
+   "FP": 51
+  },
+  {
+   "algorithm": "Logistic Regression",
+   "features": "base + new (20)",
+   "val_PR_AUC": 0.9955,
+   "FN": 8,
+   "FP": 16
+  },
+  {
+   "algorithm": "Hist Gradient Boosting",
+   "features": "base only (14)",
+   "val_PR_AUC": 0.9975,
+   "FN": 3,
+   "FP": 0
+  },
+  {
+   "algorithm": "Hist Gradient Boosting",
+   "features": "base + new (20)",
+   "val_PR_AUC": 0.9977,
+   "FN": 3,
+   "FP": 0
+  }
+ ],
+ "tiers": [
+  {
+   "tier": "High",
+   "score_range": "\u2265 0.999",
+   "transactions": 1623,
+   "actual_fraud": 1623,
+   "false_alarms": 0,
+   "precision_in_tier": 1.0,
+   "share_of_all_fraud": 0.9963,
+   "cumulative_recall": 0.9963,
+   "investigations_needed_cumulative": 1623
+  },
+  {
+   "tier": "Medium",
+   "score_range": "0.006 \u2013 0.999",
+   "transactions": 656,
+   "actual_fraud": 2,
+   "false_alarms": 654,
+   "precision_in_tier": 0.003,
+   "share_of_all_fraud": 0.0012,
+   "cumulative_recall": 0.9975,
+   "investigations_needed_cumulative": 2279
+  },
+  {
+   "tier": "Low",
+   "score_range": "< 0.006",
+   "transactions": 551135,
+   "actual_fraud": 4,
+   "false_alarms": 0,
+   "precision_in_tier": 0.0,
+   "share_of_all_fraud": 0.0025,
+   "cumulative_recall": 1.0,
+   "investigations_needed_cumulative": 553414
+  }
+ ],
+ "ablation_pr_auc": 0.4728222526616757,
+ "ablation_recall": 0.443557582668187,
+ "shap_top": [
+  {
+   "feature": "newbalanceOrig",
+   "mean_abs_SHAP": 3.4066
+  },
+  {
+   "feature": "error_balance_orig",
+   "mean_abs_SHAP": 3.2803
+  },
+  {
+   "feature": "amount_to_dest_prior_mean",
+   "mean_abs_SHAP": 0.16
+  },
+  {
+   "feature": "error_balance_dest",
+   "mean_abs_SHAP": 0.1193
+  },
+  {
+   "feature": "dest_zero_both",
+   "mean_abs_SHAP": 0.1031
+  },
+  {
+   "feature": "is_transfer",
+   "mean_abs_SHAP": 0.0761
+  },
+  {
+   "feature": "oldbalanceDest",
+   "mean_abs_SHAP": 0.0747
+  },
+  {
+   "feature": "amount_to_orig_balance",
+   "mean_abs_SHAP": 0.0526
+  }
+ ],
+ "kpi": {
+  "rows": 6362620,
+  "fraud": 8213,
+  "fraud_rate_pct": 0.129082,
+  "fraud_amount": 12056415427.840002
+ },
+ "queue": {
+  "rows": 5279,
+  "high": 1623,
+  "medium": 656,
+  "low": 3000
+ }
+}

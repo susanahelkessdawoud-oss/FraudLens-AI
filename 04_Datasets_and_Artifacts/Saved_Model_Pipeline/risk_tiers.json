@@ -1,0 +1,7 @@
+{
+  "decision_threshold": 0.9989564760081713,
+  "high_threshold": 0.9989564760081713,
+  "medium_threshold": 0.005600086962914949,
+  "rule": "chosen on the VALIDATION split: decision=F1-optimal; High=max(decision, precision>=0.95); Medium=lowest score where the band below High keeps a fraud rate above the prevalence (lift > 1)",
+  "score_label": "risk score (uncalibrated; not a probability)"
+}

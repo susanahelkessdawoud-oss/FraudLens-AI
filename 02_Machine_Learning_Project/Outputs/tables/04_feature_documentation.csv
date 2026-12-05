@@ -1,0 +1,26 @@
+feature,status,definition
+amount,kept (raw),Transaction amount
+is_transfer,modified/derived,"1 = TRANSFER, 0 = CASH_OUT"
+hour_of_day,modified/derived,"(step - 1) mod 24, simulated hour of the day"
+oldbalanceOrg,kept (raw),Origin balance before the transaction
+newbalanceOrig,kept (raw),Origin balance after the transaction
+oldbalanceDest,kept (raw),Destination balance before the transaction
+newbalanceDest,kept (raw),Destination balance after the transaction
+orig_balance_diff,modified/derived,oldbalanceOrg - newbalanceOrig (money that left the origin)
+dest_balance_diff,modified/derived,newbalanceDest - oldbalanceDest (money that reached the destination)
+error_balance_orig,modified/derived,newbalanceOrig + amount - oldbalanceOrg (0 when the origin balances explain the amount)
+error_balance_dest,modified/derived,oldbalanceDest + amount - newbalanceDest
+orig_emptied,modified/derived,1 if the origin had money and was left at 0
+dest_zero_both,modified/derived,1 if the destination balance stayed 0 before and after although amount > 0
+amount_to_orig_balance,modified/derived,amount / (oldbalanceOrg + 1); about 1 when the whole balance is moved
+dest_prior_txn_count,created,Transactions the destination received in EARLIER steps
+dest_is_new,created,1 if the destination had never received a transaction before
+dest_steps_since_last,created,Steps since the destination last received money (9999 = never)
+dest_prior_amount_mean,created,Mean amount the destination received in earlier steps (0 = never)
+amount_to_dest_prior_mean,created,amount / (dest_prior_amount_mean + 1): size vs the destination's usual inflow
+amount_type_zscore,created,"Z-score of log(amount) within its type, learned on the training data (amount anomaly)"
+nameOrig,removed,identifier (99.98 % unique); only used as split key
+nameDest,removed,identifier; only used to compute past destination history
+isFlaggedFraud,removed,output of the simulator's fraud rule → leakage
+step,removed,simulation calendar; replaced by hour_of_day and dest_steps_since_last
+type,modified,encoded as is_transfer (only two types in scope)

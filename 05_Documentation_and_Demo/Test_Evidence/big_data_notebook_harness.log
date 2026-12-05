@@ -1,0 +1,247 @@
+DEMO_MODE=False  FORCE_RERUN=False
+Java     : Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=40523 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+PySpark  : stub
+Python   : 3.13.18
+Extracting project bundle: /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant_COMPLETE.zip
+✅ Project folder on Drive : /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/01_Big_Data_Project
+✅ Fast local work folder  : /tmp/hsb/work
+Helpers ready. Previously completed sections: none
+Spark <spark> | master=<spark> | cores=2 | RAM=8.4 GB | driver memory=5 GB
+Spark UI link only available in Colab: No module named 'google.colab'
+▶ 2 Dataset Loading started 05:28:28
+Extracting PS_20174392719_1491204439457_log.csv from /tmp/hsb/drive_MyDrive/archive (3).zip
+✅ CSV ready at /tmp/hsb/work/raw/PS_20174392719_1491204439457_log.csv: 493,534,783 bytes (493.5 MB), original file size
+⏱ 2 Dataset Loading finished in 4.8s
+Input partitions (parallel tasks per pass): <spark>
+Cleaning and feature functions defined.
+12 Spark SQL queries defined.
+Plot helpers ready.
+Share of all transactions in steps 1-400: 91.0%
+Fraud per step: mean 11.1, min 0, max 40
+   hour_of_day  txn_count  fraud_count  fraud_rate_pct
+4            4       1641          366       22.303473
+3            3       1241          274       22.078969
+2            2       2007          326       16.243149
+5            5       3420          358       10.467836
+Sample: 8,213 fraud + 20,000 legitimate points
+                    corr with isFraud
+orig_balance_diff               0.475
+oldbalanceOrg                   0.348
+amount                          0.071
+error_balance_dest              0.070
+newbalanceOrig                  0.064
+hour_of_day                    -0.043
+dest_balance_diff               0.018
+error_balance_orig             -0.017
+oldbalanceDest                 -0.015
+newbalanceDest                 -0.009
+                                                      pattern  matching_txns  matching_fraud  fraud_rate_pct  fraud_coverage_pct
+0  P1 Whole origin balance moved (amount = oldbalanceOrg > 0)           8018            8018      100.000000           97.625715
+1                P2 Origin account emptied (old > 0, new = 0)        1520581            8012        0.526904           97.552660
+2             P3 Customer destination shows no balance change         165781            4070        2.455046           49.555583
+3                    P4 Origin balance error (|error| > 0.01)        5081184              45        0.000886            0.547912
+4                                      P5 TRANSFER above 200K         409110            2740        0.669747           33.361744
+5                   P6 Amount at simulator cap (= 10,000,000)           3207             287        8.949174            3.494460
+6                                       P7 P1 AND P3 combined           3922            3922      100.000000           47.753561
+▶ 8 Feature Engineering started 05:28:35
+train       1,940,219 rows  | fraud 5,707 (0.294 %)
+validation    276,776 rows  | fraud   877 (0.317 %)
+test          553,414 rows  | fraud 1,629 (0.294 %)
+Class weights (from TRAIN only): fraud = 169.99, legitimate = 0.5015
+✅ Splits are disjoint and complete: 2,770,409 TRANSFER/CASH_OUT rows
+✅ All 8,213 frauds are in the modelling table
+⏱ 8 Feature Engineering finished in 0.0s
+Models already trained and saved on Drive: none
+▶ 10 Model Evaluation started 05:28:35
+TEST results, ALL features, threshold tuned on validation:
+                 model  threshold  accuracy  precision  recall      f1  roc_auc  pr_auc    tp   fp   fn  train_pr_auc  validation_pr_auc
+0  Logistic Regression       0.99    0.9977     0.5905  0.7311  0.6533   0.9924  0.7015  1191  826  438        0.6989             0.7113
+1        Decision Tree       0.99    1.0000     0.9975  0.9963  0.9969   0.9988  0.9968  1623    4    6        0.9998             0.9954
+2        Random Forest       0.84    1.0000     1.0000  0.9963  0.9982   0.9992  0.9975  1623    0    6        1.0000             0.9976
+3    Gradient Boosting       0.82    1.0000     0.9933  0.9963  0.9948   0.9992  0.9944  1623   11    6        0.9933             0.9917
+TEST results, WITHOUT balance features:
+                 model  threshold  accuracy  precision  recall      f1  roc_auc  pr_auc   tp    fp    fn  train_pr_auc  validation_pr_auc
+0  Logistic Regression       0.95    0.9911     0.0517  0.1160  0.0715   0.7939  0.0198  189  3468  1440        0.0196             0.0226
+1        Decision Tree       0.99    0.9972     0.5556  0.3192  0.4055   0.8351  0.3433  520   416  1109        0.3899             0.3645
+2        Random Forest       0.95    0.9966     0.3954  0.3192  0.3533   0.8581  0.2989  520   795  1109        0.4933             0.3131
+3    Gradient Boosting       0.98    0.9970     0.4935  0.3254  0.3922   0.8817  0.3199  530   544  1099        0.3425             0.3399
+Same full-feature models at the default threshold 0.5:
+                 model  precision  recall      f1    tp     fp  fn
+0  Logistic Regression     0.0819  0.9687  0.1509  1578  17701  51
+2        Decision Tree     0.8865  0.9975  0.9388  1625    208   4
+4        Random Forest     0.9536  0.9969  0.9748  1624     79   5
+6    Gradient Boosting     0.8685  0.9975  0.9286  1625    246   4
+
+🏆 Selected model (highest VALIDATION PR-AUC): Random Forest: test precision 1.0000, recall 0.9963, F1 0.9982, PR-AUC 0.9975; caught 1,623 of 1,629 frauds, 0 false alarms
+⏱ 10 Model Evaluation finished in 0.0s
+Overfitting check (PR-AUC):
+                  model feature_set  train_pr_auc  pr_auc  gap (train - test)
+1   Logistic Regression        full        0.6989  0.7015             -0.0025
+3         Decision Tree        full        0.9998  0.9968              0.0030
+5         Random Forest        full        1.0000  0.9975              0.0025
+7     Gradient Boosting        full        0.9933  0.9944             -0.0011
+9   Logistic Regression  no_balance        0.0196  0.0198             -0.0002
+11        Decision Tree  no_balance        0.3899  0.3433              0.0466
+13        Random Forest  no_balance        0.4933  0.2989              0.1944
+15    Gradient Boosting  no_balance        0.3425  0.3199              0.0225
+▶ 11 Power BI Data Export started 05:28:35
+Exporting tables:
+  ✔ fact_transactions_agg
+  ✔ dim_time
+  ✔ dim_type
+  ✔ dim_amount_bucket
+  ✔ dim_fraud_status
+  ✔ fraud_transactions
+  ✔ kpi_summary
+  ✔ type_summary
+  ✔ time_summary
+  ✔ suspicious_patterns
+  ✔ dest_fraud_concentration
+  ✔ balance_patterns
+  ✔ model_metrics
+  ✔ confusion_matrix
+  ✔ feature_importance
+  ✔ model_curves
+  ✔ predictions_by_type
+Files in /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Dashboard_Data : ['balance_patterns.csv', 'confusion_matrix.csv', 'dest_fraud_concentration.csv', 'dim_amount_bucket.csv', 'dim_fraud_status.csv', 'dim_time.csv', 'dim_type.csv', 'fact_transactions_agg.csv', 'feature_importance.csv', 'fraud_transactions.csv', 'kpi_summary.csv', 'ml_confusion_matrix.csv', 'ml_cross_validation.csv', 'ml_final_test_metrics.csv', 'ml_model_comparison.csv', 'ml_risk_tiers.csv', 'ml_shap_importance.csv', 'ml_test_predictions_agg.csv', 'model_curves.csv', 'model_metrics.csv', 'predictions_by_type.csv', 'suspicious_patterns.csv', 'time_summary.csv', 'type_summary.csv']
+⏱ 11 Power BI Data Export finished in 0.0s
+▶ 11b Power BI import verification started 05:28:35
+✅ fact_transactions_agg: 11,720 rows, columns match the Power Query schema
+✅ dim_time: 743 rows, columns match the Power Query schema
+✅ dim_type: 5 rows, columns match the Power Query schema
+✅ dim_amount_bucket: 6 rows, columns match the Power Query schema
+✅ dim_fraud_status: 2 rows, columns match the Power Query schema
+✅ fraud_transactions: 8,213 rows, columns match the Power Query schema
+✅ suspicious_patterns: 7 rows, columns match the Power Query schema
+✅ balance_patterns: 7 rows, columns match the Power Query schema
+✅ model_metrics: 16 rows, columns match the Power Query schema
+✅ confusion_matrix: 32 rows, columns match the Power Query schema
+✅ feature_importance: 68 rows, columns match the Power Query schema
+✅ model_curves: 792 rows, columns match the Power Query schema
+✅ predictions_by_type: 6 rows, columns match the Power Query schema
+✅ relationship fact_transactions_agg[step] -> dim_time[step]: keys unique, every fact key found
+✅ relationship fact_transactions_agg[type] -> dim_type[type]: keys unique, every fact key found
+✅ relationship fact_transactions_agg[amount_bucket] -> dim_amount_bucket[amount_bucket]: keys unique, every fact key found
+✅ relationship fact_transactions_agg[isFraud] -> dim_fraud_status[isFraud]: keys unique, every fact key found
+✅ relationship fraud_transactions[step] -> dim_time[step]
+✅ Fact table total = 6,362,620 transactions (no rows lost)
+✅ Fraud = 8,213 in fact and detail tables
+✅ Fact total amount = Spark SQL KPI total amount
+
+Parquet copies: 0 files in /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Dashboard_Data/parquet
+⏱ 11b Power BI import verification finished in 0.0s
+# Expected values for the DAX measures (no filters)
+
+Generated in Colab from the Spark export. Power BI cards must show exactly these values.
+
+| Measure | Expected |
+|---|---|
+| Total Transactions | 6,362,620 |
+| Fraud Transactions | 8,213 |
+| Legitimate Transactions | 6,354,407 |
+| Fraud Rate | 0.1291 % |
+| Total Transaction Amount | 1,144,392,944,759.77 |
+| Average Transaction Amount | 179,861.90 |
+| Fraud Amount | 12,056,415,427.84 |
+| Fraud Amount Share | 1.0535 % |
+| Flagged Transactions | 16 |
+
+| type | Transactions | Fraud | Fraud Rate |
+|---|---|---|---|
+| CASH_IN | 1,399,284 | 0 | 0.0000 % |
+| CASH_OUT | 2,237,500 | 4,116 | 0.1840 % |
+| DEBIT | 41,432 | 0 | 0.0000 % |
+| PAYMENT | 2,151,495 | 0 | 0.0000 % |
+| TRANSFER | 532,909 | 4,097 | 0.7688 % |
+
+| model | feature_set | Precision | Recall | F1 | PR-AUC | FN | FP |
+|---|---|---|---|---|---|---|---|
+| Logistic Regression | full | 0.5905 | 0.7311 | 0.6533 | 0.7015 | 438 | 826 |
+| Decision Tree | full | 0.9975 | 0.9963 | 0.9969 | 0.9968 | 6 | 4 |
+| Random Forest | full | 1.0000 | 0.9963 | 0.9982 | 0.9975 | 6 | 0 |
+| Gradient Boosting | full | 0.9933 | 0.9963 | 0.9948 | 0.9944 | 6 | 11 |
+| Logistic Regression | no_balance | 0.0517 | 0.1160 | 0.0715 | 0.0198 | 1440 | 3468 |
+| Decision Tree | no_balance | 0.5556 | 0.3192 | 0.4055 | 0.3433 | 1109 | 416 |
+| Random Forest | no_balance | 0.3954 | 0.3192 | 0.3533 | 0.2989 | 1109 | 795 |
+| Gradient Boosting | no_balance | 0.4935 | 0.3254 | 0.3922 | 0.3199 | 1099 | 544 |
+
+wrote /tmp/hsb/drive_MyDrive/Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/dashboard/fraud_dashboard.html (1.01 MB, 11,720 fact rows)
+.......sssssssssss                                                       [100%]
+7 passed, 11 skipped in 0.34s
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+▶ 12 Final Results started 05:28:37
+                                     Result                     Value
+0                   Rows processed by Spark                         0
+1                                   Columns                       NaN
+2           Missing values / duplicate rows               None / None
+3                Rows discarded by cleaning                       NaN
+4                        Fraud transactions                         0
+5                                Fraud rate                    None %
+6                              Total amount                      0.00
+7                              Fraud amount                      0.00
+8      Rows used for ML (TRANSFER+CASH_OUT)                 2,770,409
+9            Best model (validation PR-AUC)             Random Forest
+10  Best model test precision / recall / F1  1.0000 / 0.9963 / 0.9982
+11         Best model test PR-AUC / ROC-AUC           0.9975 / 0.9992
+12    Frauds caught / missed / false alarms             1,623 / 6 / 0
+13      Best model without balance features             Decision Tree
+14            Spark / cores / driver memory        <spark> / 2 / 5 GB
+
+Output files on Google Drive:
+  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/data/processed    4 files      2.7 MB  clean Parquet + EDA aggregates
+  📁 Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Dashboard_Data   25 files      2.7 MB  Power BI tables (CSV + parquet/)
+  📁 Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Processed_Datasets    2 files      3.9 MB  dest_step_history.parquet → ML project
+  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/models/spark    0 files      0.0 MB  saved MLlib PipelineModels, results, model card
+  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/reports/figures   17 files      1.7 MB  EDA and ML figures
+  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/reports/spark_sql_results    0 files      0.0 MB  Spark SQL query results + queries.sql
+  📁 Payment_Fraud_Investigation_Assistant/03_Integrated_System/Power_BI    9 files      0.1 MB  Power BI guide, DAX, Power Query, expected values
+  📁 Payment_Fraud_Investigation_Assistant/01_Big_Data_Project/dashboard    3 files      1.0 MB  interactive HTML twin dashboard
+
+Run log (seconds per section):
+  2 Dataset Loading                             4.8s  (2026-12-05 05:28:33)
+  8 Feature Engineering                         0.0s  (2026-12-05 05:28:35)
+  10 Model Evaluation                           0.0s  (2026-12-05 05:28:35)
+  11 Power BI Data Export                       0.0s  (2026-12-05 05:28:35)
+  11b Power BI import verification              0.0s  (2026-12-05 05:28:35)
+⏱ 12 Final Results finished in 0.0s
+
+================ HARNESS SUMMARY ================
+cell  1  OK       DEMO_MODE   = False   # True during the live demonstration (after one 
+cell  2  OK       import os, sys, subprocess, time, json, shutil, glob, zipfile, platfor
+cell  3  OK       IN_COLAB = "google.colab" in sys.modules
+cell  4  OK       from contextlib import contextmanager
+cell  5  OK       from pyspark.sql import SparkSession, functions as F, Window
+cell  6  OK       try:
+cell  7  OK       with timed("2 Dataset Loading"):
+cell  8  OK       RAW_SCHEMA = StructType([
+cell  9  SKIPPED  Spark profiling actions
+cell 10  SKIPPED  Spark processing demo
+cell 11  OK       BALANCES = ["oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newb
+cell 12  SKIPPED  Spark Parquet write
+cell 13  OK       SUSPICIOUS_PATTERNS = [
+cell 14  SKIPPED  Spark SQL execution
+cell 15  SKIPPED  live Spark SQL demo
+cell 16  OK       import matplotlib.pyplot as plt, matplotlib.ticker as mt, numpy as np,
+cell 17  OK       # Figure 1: transaction types, fraud by type, fraud rate by type
+cell 18  OK       # Figure 2: amount distribution by class (log10 bins computed in Spark
+cell 19  OK       # Figure 3: volume and fraud over time (Spark SQL q03), two panels wit
+cell 20  OK       # Figure 4: hour-of-day pattern (Spark SQL q04)
+cell 21  OK       # Figure 5: balance behaviour of fraud vs legitimate (Spark groupBy)
+cell 22  OK       # Figure 6: amount vs origin balance (stratified sample computed by Sp
+cell 23  OK       # Figure 7: correlation matrix computed with Spark MLlib (TRANSFER + C
+cell 24  OK       # Figure 8: suspicious-pattern rules (q07) and fraud rate by amount bu
+cell 25  OK       FULL_FEATURES = ["amount", "is_transfer", "hour_of_day", "oldbalanceOr
+cell 26  OK       from pyspark.ml import Pipeline, PipelineModel
+cell 27  SKIPPED  MLlib training
+cell 28  OK       with timed("10 Model Evaluation"):
+cell 29  OK       # Overfitting check and figures
+cell 30  SKIPPED  reload + live scoring with Spark
+cell 31  OK       PBI = DASHBOARD_DATA; PBQ = os.path.join(DASHBOARD_DATA, "parquet")
+cell 32  OK       # Verify that every table will import into Power BI correctly (Power Q
+cell 33  OK       # Power Query script + expected DAX values for checking the report in 
+cell 34  OK       # Rebuild the interactive HTML twin dashboard and run the project's au
+cell 35  SKIPPED  11c Spark Window export of destination history
+cell 36  OK       with timed("12 Final Results"):
+FAILED: none
+HARNESS: 28 cells OK, 8 Spark-only cells skipped, FAILED: none

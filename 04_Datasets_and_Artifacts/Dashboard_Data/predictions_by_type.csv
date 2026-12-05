@@ -1,0 +1,7 @@
+type,actual,predicted,count,model
+CASH_OUT,0,0,446028,Random Forest
+CASH_OUT,1,0,5,Random Forest
+CASH_OUT,1,1,824,Random Forest
+TRANSFER,0,0,105757,Random Forest
+TRANSFER,1,0,1,Random Forest
+TRANSFER,1,1,799,Random Forest
