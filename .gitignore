@@ -1,0 +1,57 @@
+# ---------------------------------------------------------------- Python / tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+.env.*
+*.egg-info/
+node_modules/
+
+# ---------------------------------------------------------------- Raw data (never commit; see 04_Datasets_and_Artifacts/Dataset_Source_and_Attribution.md)
+01_Big_Data_Project/data/raw/*.csv
+01_Big_Data_Project/data/raw/*.zip
+PS_20174392719_1491204439457_log.csv
+*.zip
+
+# ---------------------------------------------------------------- Large / regenerated local outputs
+01_Big_Data_Project/data/processed/*.parquet/
+01_Big_Data_Project/models/spark/
+04_Datasets_and_Artifacts/Dashboard_Data/parquet/
+04_Datasets_and_Artifacts/Processed_Datasets/*.parquet
+01_Big_Data_Project/reports/final_report.html
+02_Machine_Learning_Project/*.html
+03_Integrated_System/*.html
+spark-warehouse/
+metastore_db/
+derby.log
+/work/
+/drive_MyDrive/
+
+# ---------------------------------------------------------------- Local app state
+03_Integrated_System/Streamlit_App/review_log.csv
+review_log.csv
+*.log
+!05_Documentation_and_Demo/Test_Evidence/*.log
+
+# ---------------------------------------------------------------- Power BI local caches (the .pbix itself SHOULD be committed once built)
+*.pbix.bak
+.pbi_cache/
+
+# ---------------------------------------------------------------- OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# ---------------------------------------------------------------- Secrets
+*.pem
+*.key
+credentials*.json
+kaggle.json
+secrets.toml
+.streamlit/secrets.toml
