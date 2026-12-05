@@ -1,8 +1,7 @@
-"""Payment Fraud Investigation Assistant: Streamlit app.
+"""FraudLens AI: Explainable Mobile-Money Fraud Investigation Assistant (Streamlit app).
 
 Run from the project root:   streamlit run 03_Integrated_System/Streamlit_App/app.py
 """
-import io
 
 import matplotlib
 matplotlib.use("Agg")
@@ -13,7 +12,7 @@ import streamlit as st
 
 import app_logic as AL
 
-st.set_page_config(page_title="Payment Fraud Investigation Assistant", page_icon="🔎", layout="wide")
+st.set_page_config(page_title="FraudLens AI · Fraud Investigation Assistant", page_icon="🔎", layout="wide")
 ORANGE, BLUE = "#f47230", "#257de0"
 TIER_ICON = {"High": "🔴 High", "Medium": "🟠 Medium", "Low": "🟢 Low", "Out of scope": "⚪ Out of scope"}
 
@@ -41,8 +40,8 @@ def show_reasons(reasons):
         st.markdown(f"{icon} **{r['reason']}**, {r['direction']} (SHAP {r['shap']:+.4f})")
 
 
-def explanation_block(art, scored_row_df, known_history=None, manual_history=None, key=""):
-    sv, Xt, reasons = AL.explain_rows(scored_row_df, art, known_history, manual_history)
+def explanation_block(art, scored_row_df, known_history=None, manual_history=None, key="", prior_history=None, context=None):
+    sv, Xt, reasons = AL.explain_rows(scored_row_df, art, known_history, manual_history, prior_history=prior_history, context=context)
     if sv is None:
         st.info("This transaction type is not scored by the model, so there is nothing to explain.")
         return
@@ -61,9 +60,10 @@ def explanation_block(art, scored_row_df, known_history=None, manual_history=Non
 
 # ------------------------------------------------------------------ pages
 def page_overview(art):
-    st.title("🔎 Payment Fraud Investigation Assistant")
-    st.markdown("**Field 03 · FinTech & Risk Analytics · ID 11**: rank suspicious mobile-money transactions for human "
-                "investigation, and explain amount and sequence anomalies in a transaction review panel.")
+    st.title("🔎 FraudLens AI")
+    st.markdown("#### Turning Financial Data into Fraud Intelligence")
+    st.markdown("**Explainable Mobile-Money Fraud Investigation Assistant** (Field 03 · ID 11): ranks suspicious mobile-money "
+                "transactions for human investigation and explains amount and sequence anomalies in a review panel.")
     st.warning(AL.DISCLAIMER)
     card, t = art["card"], art["tiers"]
     m = card["test_metrics"]
@@ -74,9 +74,17 @@ def page_overview(art):
     c[3].metric("PR-AUC (test)", f"{m['pr_auc']:.4f}")
     c[4].metric("Missed / false alarms", f"{m['fn']} / {m['fp']}")
     st.subheader("Risk tiers (thresholds chosen on validation data)")
-    st.markdown(f"* 🔴 **High**: risk score ≥ {t['high_threshold']:.4f} (≥ 95 % precision on validation)\n"
-                f"* 🟠 **Medium (watch list)**: ≥ {t['medium_threshold']:.4f}, a band still more likely to be fraud than average (validation)\n"
-                f"* 🟢 **Low**: below; model decision threshold {t['decision_threshold']:.3f}")
+    lines = [f"* 🔴 **High (alert)**: risk score ≥ {t['high_threshold']:.4f} (≥ 95 % precision on validation)"]
+    if "Medium" in AL.tier_names(t):
+        lines.append(f"* 🟠 **Medium (watch list)**: ≥ {t['medium_threshold']:.4f} (band with validated lift)")
+    else:
+        lines.append("* 🟠 **Medium**: not used. On validation, no score band below High was at least 5× more likely to be fraud "
+                     "than average with ≥ 5 frauds, so a watch list would be mostly false alarms. With spare capacity, work further "
+                     "down the ranked queue instead.")
+    lines.append(f"* 🟢 **Low (no alert)**: below; model decision threshold {t['decision_threshold']:.4f}")
+    st.markdown("\n".join(lines))
+    st.caption("Scope: only TRANSFER and CASH_OUT are scored. PAYMENT, CASH_IN and DEBIT contain no fraud examples in PaySim, so the "
+               "model cannot learn them; they are shown as 'Out of scope'.")
     tiers_path = AL.TABLES / "06_risk_tiers_test.csv"
     if tiers_path.exists():
         st.markdown("**False alarms and fraud recall per tier on the untouched test split**")
@@ -87,7 +95,8 @@ def page_overview(art):
                 "2. **Score New Transactions**: enter one transaction or upload a CSV. Inputs are validated, scored and explained.\n"
                 "3. **Review Log**: every decision with investigator, time and note.\n\n"
                 f"The queue holds {len(q):,} transactions from the untouched test split "
-                f"({(q.tier == 'High').sum()} High, {(q.tier == 'Medium').sum()} Medium, {(q.tier == 'Low').sum()} Low sample).")
+                f"({(q.tier == 'High').sum()} High" + (f", {(q.tier == 'Medium').sum()} Medium" if (q.tier == 'Medium').any() else "") +
+                f", {(q.tier == 'Low').sum()} Low: the 500 highest-scoring non-alerted ones plus a random sample).")
 
 
 def page_queue(art):
@@ -98,7 +107,8 @@ def page_queue(art):
     status = AL.latest_status(log)
     q["review_status"] = q.transaction_ref.map(status).fillna("New")
     f1, f2, f3, f4 = st.columns(4)
-    tiers_sel = f1.multiselect("Tier", ["High", "Medium", "Low"], default=["High", "Medium"])
+    names = AL.tier_names(art["tiers"])
+    tiers_sel = f1.multiselect("Tier", names, default=[n for n in names if n != "Low"])
     types_sel = f2.multiselect("Type", ["TRANSFER", "CASH_OUT"], default=["TRANSFER", "CASH_OUT"])
     status_sel = f3.multiselect("Review status", AL.REVIEW_STATUSES, default=AL.REVIEW_STATUSES)
     min_score = f4.slider("Minimum risk score", 0.0, 1.0, 0.0, 0.01)
@@ -157,15 +167,15 @@ TEMPLATE = pd.DataFrame([
      "nameDest": "M3000000001", "oldbalanceDest": 0.0, "newbalanceDest": 0.0}])
 
 
-def results_block(art, valid, problems, known_history=None, manual_history=None):
+def results_block(art, valid, problems, known_history=None, manual_history=None, prior_history=None):
     if problems:
         st.error(f"{len(problems)} input problem(s) found. Invalid rows were NOT scored:")
         st.dataframe(pd.DataFrame(problems), hide_index=True, use_container_width=True)
     if valid is None or valid.empty:
         return
-    scored = AL.score_transactions(valid, art, known_history, manual_history)
+    scored = AL.score_transactions(valid, art, known_history, manual_history, prior_history)
     st.success(f"Scored {scored.risk_score.notna().sum()} transaction(s); {int((scored.tier == 'Out of scope').sum())} out of scope.")
-    view = scored[["step", "type", "amount", "nameDest", "risk_score", "tier", "predicted_suspicious", "model_note"]].copy()
+    view = scored[["step", "type", "amount", "nameDest", "risk_score", "tier", "predicted_suspicious", "history_source", "model_note"]].copy()
     view["tier"] = view.tier.map(TIER_ICON)
     st.dataframe(view, hide_index=True, use_container_width=True)
     st.download_button("⬇️ Download scored transactions (CSV)", scored.to_csv(index=False).encode(), "scored_transactions.csv")
@@ -173,7 +183,8 @@ def results_block(art, valid, problems, known_history=None, manual_history=None)
     for idx in in_scope.index[:10]:
         r = in_scope.loc[idx]
         with st.expander(f"Explanation: {r.type} {r.amount:,.2f} → risk {r.risk_score:.4f} ({r.tier})", expanded=len(in_scope) == 1):
-            explanation_block(art, in_scope.loc[[idx]], known_history, manual_history, key=f"x{idx}")
+            explanation_block(art, in_scope.loc[[idx]], known_history, manual_history, key=f"x{idx}",
+                              prior_history=prior_history, context=valid)
 
 
 def page_score(art):
@@ -215,17 +226,32 @@ def page_score(art):
         st.markdown("Required columns: `" + "`, `".join(AL.REQUIRED) + "` · optional: `nameOrig`, `nameDest` "
                     "(the destination is used to compute history between rows of the same file).")
         st.download_button("⬇️ Download a template CSV", TEMPLATE.to_csv(index=False).encode(), "transactions_template.csv")
+        st.markdown("**Destination history** (sequence features). An uploaded file usually does not contain a destination's full "
+                    "past, so choose explicitly how history is handled:")
+        mode = st.radio("History source", list(AL.HISTORY_MODES), format_func=lambda k: AL.HISTORY_MODES[k], index=0, key="hist_mode")
+        prior = None
+        if mode == "batch":
+            st.warning("Partial history: a destination that appears for the first time in this file is treated as 'never seen before', "
+                       "which raises its risk score. Use this only if the file contains the complete history.")
+        if mode == "batch+prior":
+            hup = st.file_uploader("Prior-history summary (CSV): " + ", ".join(AL.PRIOR_HISTORY_COLUMNS), type=["csv"], key="prior")
+            if hup is None:
+                st.info("Upload the prior-history summary to continue.")
+                return
+            hdf, hprob = AL.read_uploaded_csv(hup.getvalue())
+            prior, hprob2 = AL.validate_prior_history(hdf) if hdf is not None else (None, [])
+            if hprob or hprob2:
+                st.error("The prior-history file has problems:")
+                st.dataframe(pd.DataFrame(hprob + hprob2), hide_index=True, use_container_width=True)
+                return
         up = st.file_uploader("Upload transactions (CSV)", type=["csv"])
         if up is not None:
-            try:
-                raw = pd.read_csv(io.BytesIO(up.getvalue()))
-            except Exception as e:  # malformed file → friendly message, no crash
-                st.error(f"Could not read the file as CSV ({type(e).__name__}). Please upload a comma-separated file with a header row.")
-                return
-            if len(raw) > 50_000:
-                st.error("Please upload at most 50,000 rows at a time."); return
+            raw, read_problems = AL.read_uploaded_csv(up.getvalue())     # empty / malformed / too large → friendly message
+            if read_problems:
+                st.error(read_problems[0]["message"]); return
             valid, problems = AL.validate_transactions(raw)
-            results_block(art, valid, problems)
+            manual = {"unknown": True} if mode == "unknown" else None
+            results_block(art, valid, problems, manual_history=manual, prior_history=prior)
 
 
 def page_model(art):
@@ -271,7 +297,8 @@ def main():
     except FileNotFoundError as e:
         st.error(f"Model artifacts not found ({e.filename}). Run 02_Machine_Learning.ipynb first (section 08 saves them).")
         st.stop()
-    st.sidebar.title("Fraud Investigation Assistant")
+    st.sidebar.title("🔎 FraudLens AI")
+    st.sidebar.caption("Turning Financial Data into Fraud Intelligence")
     page = st.sidebar.radio("Go to", list(PAGES))
     st.sidebar.caption(AL.DISCLAIMER)
     PAGES[page](art)

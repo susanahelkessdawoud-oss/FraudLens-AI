@@ -8,13 +8,20 @@ evaluation tables, Power BI export logic, import verification and summary on the
 Usage: python colab/test_notebook_harness.py <notebook.ipynb> <sandbox_dir>
 """
 import json, os, sys, types, traceback
+
+if __name__ != "__main__":          # collected by pytest: this file is a command-line harness, not a test module
+    import pytest
+    pytest.skip("notebook harness is a script: python colab/test_notebook_harness.py <notebook.ipynb> <sandbox_dir>",
+                allow_module_level=True)
+if len(sys.argv) != 3:
+    sys.exit("usage: python colab/test_notebook_harness.py <notebook.ipynb> <sandbox_dir>")
 import matplotlib
 matplotlib.use("Agg")
 import pandas as pd
 
 NB, SANDBOX = sys.argv[1], sys.argv[2]
-REF = os.path.join(SANDBOX, "drive_MyDrive", "Payment_Fraud_Investigation_Assistant", "01_Big_Data_Project")  # filled after the bundle is extracted
-DASH = os.path.join(SANDBOX, "drive_MyDrive", "Payment_Fraud_Investigation_Assistant", "04_Datasets_and_Artifacts", "Dashboard_Data")
+REF = os.path.join(SANDBOX, "drive_MyDrive", "FraudLens_AI", "01_Big_Data_Project")  # filled after the bundle is extracted
+DASH = os.path.join(SANDBOX, "drive_MyDrive", "FraudLens_AI", "04_Datasets_and_Artifacts", "Dashboard_Data")
 Q = {"pandas": [], "collect": [], "array": []}
 
 

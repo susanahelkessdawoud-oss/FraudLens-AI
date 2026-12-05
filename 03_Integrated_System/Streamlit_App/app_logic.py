@@ -1,4 +1,4 @@
-"""Investigation Assistant: application logic (no Streamlit imports, so it is unit-testable).
+"""FraudLens AI investigation assistant: application logic (no Streamlit imports, so it is unit-testable).
 
 Uses the SAME feature code (fraud_assistant.features) and the SAME saved pipeline as the ML notebook,
 so app inputs are transformed exactly like the training data.
@@ -6,6 +6,7 @@ so app inputs are transformed exactly like the training data.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -26,7 +27,8 @@ QUEUE_CSV = ART / "Processed_Datasets" / "investigation_queue.csv"
 QUEUE_HISTORY_CSV = ART / "Processed_Datasets" / "queue_destination_history.csv"
 TABLES = ROOT / "02_Machine_Learning_Project" / "Outputs" / "tables"
 XAI_DIR = ROOT / "02_Machine_Learning_Project" / "XAI_Results"
-REVIEW_LOG = APP_DIR / "review_log.csv"
+# Local review log (git-ignored). Override with the FRAUDLENS_REVIEW_LOG environment variable (used by the tests).
+REVIEW_LOG = Path(os.environ.get("FRAUDLENS_REVIEW_LOG", str(APP_DIR / "review_log.csv")))
 
 REQUIRED = ["step", "type", "amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest"]
 OPTIONAL = ["nameOrig", "nameDest"]
@@ -34,7 +36,80 @@ NUMERIC = ["amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newba
 MAX_VALUE = 1e11            # far above anything in PaySim (max amount ≈ 9.2e7, max balance ≈ 3.6e8)
 REVIEW_STATUSES = ["New", "Under review", "Reviewed – no fraud found", "Escalated"]
 DISCLAIMER = ("Risk scores are model outputs on SYNTHETIC PaySim data. A high score means 'worth investigating', "
-              "not 'confirmed fraud'. Scores are not calibrated probabilities.")
+              "not 'confirmed fraud': a human investigator must review every case. Scores are not calibrated probabilities.")
+MAX_UPLOAD_ROWS = 50_000
+PRIOR_HISTORY_COLUMNS = ["nameDest", "prior_txn_count", "prior_amount_sum", "last_step"]
+# How destination history (sequence features) is obtained for uploaded batches. Shown to the user; never silent.
+HISTORY_MODES = {
+    "unknown": "Unknown history (safest): sequence features are left to the model's training-fitted imputer",
+    "batch": "Only earlier rows of THIS file (partial): a destination's first appearance in the file counts as 'new'",
+    "batch+prior": "This file + a prior-history summary CSV you supply (nameDest, prior_txn_count, prior_amount_sum, last_step)",
+}
+HISTORY_NOTES = {
+    "unknown": "destination history unknown (imputed)",
+    "batch": "history from this file only: may be incomplete",
+    "batch+prior": "history = supplied prior summary + earlier rows of this file",
+    "manual": "history entered manually",
+    "known": "history from the PaySim dataset (earlier steps)",
+}
+
+
+def tier_names(tiers: dict) -> list:
+    """Tiers in use, from risk_tiers.json (the Medium tier is only used when validation justified it)."""
+    return list(tiers.get("tiers") or (["High", "Medium", "Low"] if tiers.get("medium_threshold") is not None else ["High", "Low"]))
+
+
+def assign_tiers(scores, tiers: dict) -> np.ndarray:
+    s = np.asarray(scores, dtype=float)
+    t_med = tiers.get("medium_threshold")
+    if t_med is None or not tiers.get("medium_used", True):
+        t_med = tiers["high_threshold"]
+    return np.where(s >= tiers["high_threshold"], "High", np.where(s >= t_med, "Medium", "Low"))
+
+
+def read_uploaded_csv(data: bytes):
+    """Reads an uploaded CSV. Returns (DataFrame or None, list of problems). Never raises on bad files."""
+    import io
+    if data is None or len(data) == 0 or not data.strip():
+        return None, [{"row": "-", "field": "-", "message": "The uploaded file is empty."}]
+    try:
+        df = pd.read_csv(io.BytesIO(data), dtype=str, keep_default_na=False, na_values=[""])
+    except UnicodeDecodeError:
+        return None, [{"row": "-", "field": "-", "message": "The file is not a UTF-8 text/CSV file. Export it again as 'CSV UTF-8'."}]
+    except (pd.errors.EmptyDataError, pd.errors.ParserError) as e:
+        return None, [{"row": "-", "field": "-", "message": f"The file could not be read as a comma-separated table ({type(e).__name__}). "
+                                                            "Check that it has one header row and the same number of columns on every line."}]
+    if df.empty:
+        return None, [{"row": "-", "field": "-", "message": "The file has a header row but no transactions."}]
+    if len(df) > MAX_UPLOAD_ROWS:
+        return None, [{"row": "-", "field": "-", "message": f"Please upload at most {MAX_UPLOAD_ROWS:,} rows at a time (got {len(df):,})."}]
+    return df, []
+
+
+def validate_prior_history(df: pd.DataFrame | None):
+    """Validates a prior-history summary (one row per destination). Returns (clean frame or None, problems)."""
+    if df is None:
+        return None, [{"row": "-", "field": "-", "message": "No prior-history file was provided."}]
+    df = df.copy(); df.columns = [str(c).strip() for c in df.columns]
+    miss = [c for c in PRIOR_HISTORY_COLUMNS if c not in df.columns]
+    if miss:
+        return None, [{"row": "-", "field": ", ".join(miss), "message": "Prior-history file is missing column(s): " + ", ".join(miss) + "."}]
+    problems = []
+    out = df[PRIOR_HISTORY_COLUMNS].copy()
+    for c in ["prior_txn_count", "prior_amount_sum", "last_step"]:
+        v = pd.to_numeric(out[c], errors="coerce")
+        bad = v.isna() & out[c].notna() & (out[c].astype(str).str.strip() != "")
+        for i in out.index[bad]:
+            problems.append({"row": int(i) + 1, "field": c, "message": f"'{c}' must be a number (got '{out.at[i, c]}')."})
+        neg = v < 0
+        for i in out.index[neg.fillna(False)]:
+            problems.append({"row": int(i) + 1, "field": c, "message": f"'{c}' cannot be negative."})
+        out[c] = v
+    out["prior_txn_count"] = out["prior_txn_count"].fillna(0)
+    out["prior_amount_sum"] = out["prior_amount_sum"].fillna(0)
+    if out["nameDest"].duplicated().any():
+        problems.append({"row": "-", "field": "nameDest", "message": "Each destination must appear only once in the prior-history file."})
+    return (None if problems else out), problems
 
 
 # ------------------------------------------------------------------ artifacts
@@ -106,9 +181,12 @@ def validate_transactions(df: pd.DataFrame):
 
 
 # ------------------------------------------------------------------ scoring
-def build_model_input(valid: pd.DataFrame, known_history: pd.DataFrame | None = None, manual_history: dict | None = None):
-    """Features with the shared code. Destination history = the batch itself (earlier steps), optionally combined
-    with known history (from the dataset) or a manually entered history for a single transaction."""
+def build_model_input(valid: pd.DataFrame, known_history: pd.DataFrame | None = None, manual_history: dict | None = None,
+                      prior_history: pd.DataFrame | None = None):
+    """Features with the shared code. Destination history comes from ONE explicit source:
+    * manual_history: a dict for a single transaction ({"unknown": True} = unknown → imputer);
+    * known_history: the (nameDest, step) table from the dataset (investigation queue);
+    * otherwise the batch itself (earlier steps only), optionally added to a per-destination prior summary."""
     rows = valid.copy()
     rows["nameDest"] = rows["nameDest"].where(rows["nameDest"].notna(), None)
     if manual_history is not None:
@@ -131,33 +209,54 @@ def build_model_input(valid: pd.DataFrame, known_history: pd.DataFrame | None = 
             for c in FE.HISTORY_COLUMNS:
                 table[c] = table[c + "_known"].combine_first(table[c])
             table = table[["nameDest", "step"] + FE.HISTORY_COLUMNS]
+        elif prior_history is not None:
+            # history before the file + earlier rows inside the file (same-step rows are never counted)
+            table = table.merge(prior_history, on="nameDest", how="left")
+            table["dest_prior_txn_count"] = table["dest_prior_txn_count"].fillna(0) + table["prior_txn_count"].fillna(0)
+            table["dest_prior_amount_sum"] = table["dest_prior_amount_sum"].fillna(0) + table["prior_amount_sum"].fillna(0)
+            table["dest_last_step"] = table["dest_last_step"].combine_first(table["last_step"])
+            table = table[["nameDest", "step"] + FE.HISTORY_COLUMNS]
         hist.loc[sub.index] = FE.attach_history(sub, table).values
     return FE.build_features(rows, hist)
 
 
-def score_transactions(valid: pd.DataFrame, art: dict, known_history=None, manual_history=None) -> pd.DataFrame:
+def history_mode_of(known_history=None, manual_history=None, prior_history=None) -> str:
+    if manual_history is not None:
+        return "unknown" if manual_history.get("unknown") else "manual"
+    if known_history is not None:
+        return "known"
+    return "batch+prior" if prior_history is not None else "batch"
+
+
+def score_transactions(valid: pd.DataFrame, art: dict, known_history=None, manual_history=None, prior_history=None) -> pd.DataFrame:
     out = valid.copy()
     in_scope = out["type"].isin(FE.SCOPE_TYPES)
     out["risk_score"] = np.nan
     out["tier"] = "Out of scope"
     out["predicted_suspicious"] = 0
     if in_scope.any():
-        X = build_model_input(out[in_scope], known_history, manual_history)
+        # history is built from the WHOLE batch (all types, earlier steps), exactly like training; then in-scope rows are scored
+        X = build_model_input(out, known_history, manual_history, prior_history).loc[out.index[in_scope]]
+        assert list(X.columns) == list(art["schema"]["model_features"]), "model input columns/order differ from the saved schema"
         s = art["pipe"].predict_proba(X)[:, 1]
         t = art["tiers"]
         out.loc[in_scope, "risk_score"] = s
-        out.loc[in_scope, "tier"] = np.where(s >= t["high_threshold"], "High", np.where(s >= t["medium_threshold"], "Medium", "Low"))
+        out.loc[in_scope, "tier"] = assign_tiers(s, t)
         out.loc[in_scope, "predicted_suspicious"] = (s >= t["decision_threshold"]).astype(int)
-    out["model_note"] = np.where(in_scope, "", "Not scored: no fraud of this type exists in the training data (PAYMENT/CASH_IN/DEBIT)")
+    out["model_note"] = np.where(in_scope, "", "Not scored: the dataset has no fraud examples of this type (PAYMENT/CASH_IN/DEBIT), so the model was not trained on it")
+    out["history_source"] = np.where(in_scope, HISTORY_NOTES[history_mode_of(known_history, manual_history, prior_history)], "")
     return out.sort_values("risk_score", ascending=False, na_position="last")
 
 
-def explain_rows(valid_scored: pd.DataFrame, art: dict, known_history=None, manual_history=None, k: int = 5):
-    """SHAP explanation per in-scope row: (shap_frame, transformed_features, reasons dict)."""
+def explain_rows(valid_scored: pd.DataFrame, art: dict, known_history=None, manual_history=None, k: int = 5, prior_history=None,
+                 context: pd.DataFrame | None = None):
+    """SHAP explanation per in-scope row: (shap_frame, transformed_features, reasons dict).
+    `context` = the whole batch the rows came from, so batch-based history is the same as when scoring."""
     rows = valid_scored[valid_scored["type"].isin(FE.SCOPE_TYPES)]
     if rows.empty:
         return None, None, {}
-    X = build_model_input(rows, known_history, manual_history)
+    base = context if context is not None else rows
+    X = build_model_input(base, known_history, manual_history, prior_history).loc[rows.index]
     ex = art["explainer"]
     Xt = ex.transform(X)
     sv = ex.shap_values(Xt, already_transformed=True)
