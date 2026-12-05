@@ -1,5 +1,0 @@
-sssssssssss.......                                                       [100%]
-=========================== short test summary info ============================
-SKIPPED [1] tests/test_spark_smoke.py:4: could not import 'pyspark': No module named 'pyspark'
-SKIPPED [11] tests/test_consistency.py:20: Spark pipeline not run yet
-7 passed, 12 skipped in 0.32s

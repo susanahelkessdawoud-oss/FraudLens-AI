@@ -4,16 +4,16 @@
 
 | Step | Action |
 |---|---|
-| 1 | Upload `Payment_Fraud_Investigation_Assistant_COMPLETE.zip` and the dataset ZIP (`archive (3).zip` from Kaggle *ealaxi/paysim1*) or the CSV to the **top level of My Drive** |
+| 1 | Upload `FraudLens_AI_FINAL_VERIFIED.zip` and the dataset ZIP (`archive (3).zip` from Kaggle *ealaxi/paysim1*) or the CSV to the **top level of My Drive** |
 | 2 | <https://colab.research.google.com> › **File › Upload notebook** › `01_Big_Data_Project/01_Big_Data_Analytics.ipynb` |
 | 3 | **Runtime › Change runtime type › CPU** (High-RAM if available) |
 | 4 | **Runtime › Run all**, allow Google Drive access |
 
-The notebook installs Java 17 (only if missing) and PySpark 3.5 (only if missing), mounts Drive, extracts the bundle and the dataset, and gives Spark about 60 % of the RAM (7–8 GB on standard Colab). Heavy work uses Colab's local disk (`/content/work`); results are copied to `My Drive/Payment_Fraud_Investigation_Assistant/`.
+The notebook installs Java 17 (only if missing) and PySpark 3.5 (only if missing), mounts Drive, extracts the bundle and the dataset, and gives Spark about 60 % of the RAM (7–8 GB on standard Colab). Heavy work uses Colab's local disk (`/content/work`); results are copied to `My Drive/FraudLens_AI/`.
 
 * **Run time:** about 1–1.5 h the first time (ML is 30–60 min of that); about 10–15 min afterwards with `DEMO_MODE = True`.
 * **Disconnected?** Choose Runtime › Run all again. The saved Parquet, each trained model and the exports are reused.
-* **Kaggle API alternative:** put your `kaggle.json` in `My Drive/Payment_Fraud_Investigation_Assistant/` and the notebook downloads the dataset itself.
+* **Kaggle API alternative:** put your `kaggle.json` in `My Drive/FraudLens_AI/` and the notebook downloads the dataset itself.
 * **Colab limits respected:** the full 6.36M rows are always used (asserted); only small aggregates are converted to pandas for plotting; caches are released when no longer needed.
 
 The rest of this file covers running on your own machine.

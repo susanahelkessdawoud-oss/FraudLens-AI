@@ -51,7 +51,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Big Data Financial Fraud Detection - Dashboard</title>
+<title>FraudLens AI - Big Data Dashboard (HTML twin)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--t1:#191919;--t2:#666;--line:#e3e6eb;--grid:#eceef2;
  --legit:#257de0;--fraud:#f47230;--m1:#257de0;--m2:#f47230;--m3:#00b894;--m4:#f2a600;--acc:#1757ac}
@@ -109,7 +109,7 @@ footer{font-size:11.5px;color:var(--t2);padding:0 28px 24px}
 </head>
 <body>
 <header>
- <h1>Big Data Financial Fraud Detection</h1>
+ <h1>FraudLens AI · Big Data Fraud Analytics</h1>
  <p>6,362,620 PaySim mobile-money transactions processed with Apache Spark (PySpark, Spark SQL, MLlib).
  This dashboard presents transaction volume, fraud patterns and machine-learning results.
  Filters apply to pages 1–3. Click a bar to cross-filter by transaction type. Hover over any mark for details.</p>

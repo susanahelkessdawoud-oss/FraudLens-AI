@@ -4,7 +4,8 @@ CELLS = []
 M = lambda s: CELLS.append(("markdown", s))  # noqa: E731
 P = lambda s: CELLS.append(("code", s))      # noqa: E731
 
-M(r"""# 🔍 Big Data Financial Fraud Detection: Google Colab edition
+M(r"""# 🔎 FraudLens AI: Big Data Analytics notebook (Google Colab)
+*Turning Financial Data into Fraud Intelligence* · Part 1 of the Explainable Mobile-Money Fraud Investigation Assistant
 ### Apache Spark (PySpark · Spark SQL · MLlib) → Machine Learning → Microsoft Power BI
 
 This notebook runs the **complete project on all 6,362,620 PaySim transactions**. Spark does all of the data processing; pandas is only used to **plot small Spark aggregates** and to **check exported files**.
@@ -26,12 +27,12 @@ This notebook runs the **complete project on all 6,362,620 PaySim transactions**
 
 ### Before you start (one time)
 1. Upload these two files to the **top level of "My Drive"** in Google Drive:
-   * `Payment_Fraud_Investigation_Assistant_COMPLETE.zip`: the integrated project (this notebook's code, docs, tests, Power BI assets, ML project).
+   * `FraudLens_AI_FINAL_VERIFIED.zip`: the integrated project (this notebook's code, docs, tests, Power BI assets, ML project).
    * The Kaggle dataset ZIP (for example `archive (3).zip`), **or** the CSV `PS_20174392719_1491204439457_log.csv`.
 2. In Colab, choose **Runtime › Change runtime type › CPU**. Spark does not use a GPU; High-RAM helps if you have it.
 3. Choose **Runtime › Run all**, and allow Google Drive access when asked.
 
-**Nothing to edit:** the notebook finds the files itself. Every result is saved to `My Drive/Payment_Fraud_Investigation_Assistant/` (Big Data outputs in `01_Big_Data_Project/`, Power BI tables in `04_Datasets_and_Artifacts/Dashboard_Data/`).
+**Nothing to edit:** the notebook finds the files itself. Every result is saved to `My Drive/FraudLens_AI/` (Big Data outputs in `01_Big_Data_Project/`, Power BI tables in `04_Datasets_and_Artifacts/Dashboard_Data/`).
 
 **If Colab disconnects:** run Section 1 again, then continue from the section where it stopped. Finished steps (Parquet, each trained model, exports) are saved to Drive and are **not** recomputed.""")
 
@@ -50,7 +51,7 @@ M(r"""### 1.1 Settings: the only cell you may want to change
 P(r"""DEMO_MODE   = False   # True during the live demonstration (after one complete run)
 FORCE_RERUN = False   # True = ignore saved outputs and recompute everything
 SEED        = 42
-PROJECT_NAME = "Payment_Fraud_Investigation_Assistant"   # integrated project folder on Drive
+PROJECT_NAME = "FraudLens_AI"   # integrated project folder on Drive
 CSV_NAME     = "PS_20174392719_1491204439457_log.csv"
 EXPECTED_ROWS, EXPECTED_BYTES = 6_362_620, 493_534_783
 print(f"DEMO_MODE={DEMO_MODE}  FORCE_RERUN={FORCE_RERUN}")""")
@@ -82,7 +83,7 @@ print("PySpark  :", pyspark.__version__)
 print("Python   :", platform.python_version())""")
 
 M(r"""### 1.3 Connect Google Drive and prepare the project folder
-The notebook searches My Drive for the project bundle and the dataset, so **no paths need editing**. All outputs go to `My Drive/Payment_Fraud_Investigation_Assistant/`. Heavy processing uses Colab's fast local disk (`/content/work`), and results are then copied to Drive.""")
+The notebook searches My Drive for the project bundle and the dataset, so **no paths need editing**. All outputs go to `My Drive/FraudLens_AI/`. Heavy processing uses Colab's fast local disk (`/content/work`), and results are then copied to Drive.""")
 P(r"""IN_COLAB = "google.colab" in sys.modules
 if IN_COLAB:
     from google.colab import drive

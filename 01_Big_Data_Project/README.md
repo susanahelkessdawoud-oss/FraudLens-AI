@@ -1,13 +1,13 @@
 # 01 · Big Data Project: Financial Fraud Analytics with Apache Spark
-### PySpark · Spark SQL · MLlib · Power BI. Part 1 of the *Payment Fraud Investigation Assistant*
+### PySpark · Spark SQL · MLlib · Power BI. Part 1 of **FraudLens AI** (Explainable Mobile-Money Fraud Investigation Assistant)
 
 End-to-end big-data analytics on **6,362,620 PaySim mobile-money transactions** (493.5 MB, synthetic). Spark ingests, validates and cleans the data, analyses fraud with Spark SQL and joins, and trains four MLlib baseline classifiers. It exports a star schema for the Power BI dashboard and (Section 11c) the destination-history table used by the Machine Learning project (`../02_Machine_Learning_Project`).
 
 ## ▶ Run it in Google Colab (primary environment)
 
-1. Upload **`Payment_Fraud_Investigation_Assistant_COMPLETE.zip`** and the **dataset ZIP** (Kaggle `archive (3).zip`, or the CSV) to the top level of **My Drive**.
+1. Upload **`FraudLens_AI_FINAL_VERIFIED.zip`** and the **dataset ZIP** (Kaggle `archive (3).zip`, or the CSV) to the top level of **My Drive**.
 2. Open <https://colab.research.google.com> › **File › Upload notebook** › **`01_Big_Data_Project/01_Big_Data_Analytics.ipynb`**.
-3. **Runtime › Run all** and allow Drive access. The notebook extracts the project to `My Drive/Payment_Fraud_Investigation_Assistant/`, installs Java/PySpark, and writes:
+3. **Runtime › Run all** and allow Drive access. The notebook extracts the project to `My Drive/FraudLens_AI/`, installs Java/PySpark, and writes:
    * Power BI tables → `04_Datasets_and_Artifacts/Dashboard_Data/`
    * `04_Datasets_and_Artifacts/Processed_Datasets/dest_step_history.parquet` (ML input, Section 11c)
    * Parquet, Spark SQL results, figures and models → `01_Big_Data_Project/…`

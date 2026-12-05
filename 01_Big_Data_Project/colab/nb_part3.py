@@ -208,7 +208,7 @@ M(r"""**Explaining the actual output:**
 # ------------------------------------------------------------------ SECTION 11
 M(r"""---
 # 11. Power BI Data Export
-**What this section does:** writes the **Power BI data model** produced by Spark to `My Drive/Payment_Fraud_Investigation_Assistant/04_Datasets_and_Artifacts/Dashboard_Data/`. Every table is written as one clean CSV, plus a Parquet copy in `Dashboard_Data/parquet/`. The section then **verifies that the files will import correctly** (types, keys, relationships, totals), writes `03_Integrated_System/Power_BI/power_query.m` and `expected_values.md`, rebuilds the HTML twin dashboard, and runs the project's automated tests.
+**What this section does:** writes the **Power BI data model** produced by Spark to `My Drive/FraudLens_AI/04_Datasets_and_Artifacts/Dashboard_Data/`. Every table is written as one clean CSV, plus a Parquet copy in `Dashboard_Data/parquet/`. The section then **verifies that the files will import correctly** (types, keys, relationships, totals), writes `03_Integrated_System/Power_BI/power_query.m` and `expected_values.md`, rebuilds the HTML twin dashboard, and runs the project's automated tests.
 
 **Why it is necessary:** Power BI Desktop runs on your Windows computer, not in Colab. Spark condenses 6.36M rows into a compact **star schema** (an 11,720-row fact table with additive measures plus dimensions), so every DAX total stays exact and the report stays fast.
 
@@ -366,7 +366,7 @@ M(r"""---
 
 **Expected output:** about 6.05M `(nameDest, step)` rows, and ✅ for the brute-force check on random destinations.""")
 P(r"""with timed("11c ML feature export"):
-    INTEGRATION_ROOT = os.path.dirname(PROJECT)                       # .../Payment_Fraud_Investigation_Assistant
+    INTEGRATION_ROOT = os.path.dirname(PROJECT)                       # .../FraudLens_AI
     HIST_OUT = os.path.join(INTEGRATION_ROOT, "04_Datasets_and_Artifacts", "Processed_Datasets", "dest_step_history.parquet")
     if done(HIST_OUT) and DEMO_MODE:
         print("Destination history already exported:", HIST_OUT)
@@ -386,13 +386,19 @@ P(r"""with timed("11c ML feature export"):
     n_hist = hist_check.count(); fact("dest_step_history_rows", n_hist)
     print(f"(nameDest, step) history rows: {n_hist:,}")
     # brute-force check on 3 random destinations: count transactions strictly before each step
-    sample_dests = [r["nameDest"] for r in df.select("nameDest").distinct().limit(200000).sample(False, 0.0001, SEED).limit(3).collect()]
+    # brute-force check: count, amount and last step from strictly earlier steps, for 5 destinations with several steps
+    multi = hist_check.groupBy("nameDest").count().filter("count >= 3")
+    sample_dests = [r["nameDest"] for r in multi.sample(False, 0.01, SEED).limit(5).collect()]
     for d in sample_dests:
         rows_ = df.filter(F.col("nameDest") == d).select("step", "amount").toPandas()
         got = hist_check.filter(F.col("nameDest") == d).toPandas().set_index("step")
         for st_ in got.index:
-            assert int(got.loc[st_, "dest_prior_txn_count"]) == int((rows_.step < st_).sum()), (d, st_)
-    check(len(sample_dests) > 0, f"History matches a brute-force count for destinations {sample_dests}")""")
+            past = rows_[rows_.step < st_]
+            assert int(got.loc[st_, "dest_prior_txn_count"]) == len(past), (d, st_, "count")
+            assert abs(float(got.loc[st_, "dest_prior_amount_sum"]) - float(past.amount.sum())) < 1e-6 * max(1.0, float(past.amount.sum())), (d, st_, "amount")
+            last_ = got.loc[st_, "dest_last_step"]
+            assert (pd.isna(last_) and past.empty) or (not past.empty and int(last_) == int(past.step.max())), (d, st_, "last step")
+    check(len(sample_dests) > 0, f"Spark history = brute-force (count, amount, last step; same-step rows excluded) for {sample_dests}")""")
 
 # ------------------------------------------------------------------ SECTION 12
 M(r"""---

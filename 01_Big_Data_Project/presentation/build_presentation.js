@@ -1,11 +1,11 @@
-// Builds presentation/Big_Data_Project_Presentation.pptx  (node build_presentation.js)
+// Builds 01_Big_Data_Project/Big_Data_Presentation.pptx  (node presentation/build_presentation.js <pptx-skill-dir>)
 const pptxgen = require("pptxgenjs");
 const fs = require("fs");
 const path = require("path");
 const SKILL = process.argv[2];
 const { applyTheme } = require(path.join(SKILL, "scripts/apply_theme.js"));
 const ROOT = path.resolve(__dirname, "..");
-const csv = f => { const [h, ...r] = fs.readFileSync(path.join(ROOT, "data/powerbi", f), "utf8").trim().split("\n");
+const csv = f => { const [h, ...r] = fs.readFileSync(path.join(ROOT, "..", "04_Datasets_and_Artifacts", "Dashboard_Data", f), "utf8").trim().split("\n");
   const H = h.split(","); return r.map(l => Object.fromEntries(l.split(",").map((v, i) => [H[i], isNaN(+v) ? v : +v]))); };
 const metrics = csv("model_metrics.csv"), types = csv("type_summary.csv"), kpi = csv("kpi_summary.csv")[0];
 const card = JSON.parse(fs.readFileSync(path.join(ROOT, fs.existsSync(path.join(ROOT, "models/spark/model_card.json")) ? "models/spark/model_card.json" : "models/reference/model_card.json")));
@@ -17,7 +17,7 @@ const THEME = { name: "Fraud Analytics", headFontFace: "Calibri", bodyFontFace: 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.title = "Big Data Financial Fraud Detection";
+pres.title = "FraudLens AI · Big Data Analytics";
 const C = pres.SchemeColor;
 
 pres.defineSlideMaster({ title: "DARK", background: { color: "0F2747" },
@@ -25,7 +25,7 @@ pres.defineSlideMaster({ title: "DARK", background: { color: "0F2747" },
             { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.05, w: 11.7, h: 1.4, fontSize: 20, color: "CADCFC", valign: "top", margin: 0 }, text: "" } }] });
 pres.defineSlideMaster({ title: "CONTENT", background: { color: "FFFFFF" },
   objects: [{ placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.85, fontSize: 32, bold: true, color: C.text2, valign: "middle", margin: 0 }, text: "" } },
-            { text: { text: "Big Data Financial Fraud Detection", options: { x: 0.6, y: 7.0, w: 6, h: 0.3, fontSize: 10, color: "7A8494", margin: 0 } } }],
+            { text: { text: "FraudLens AI · Big Data Analytics · PaySim synthetic data", options: { x: 0.6, y: 7.0, w: 6, h: 0.3, fontSize: 10, color: "7A8494", margin: 0 } } }],
   slideNumber: { x: 12.2, y: 7.0, w: 0.5, h: 0.3, fontSize: 10, color: "7A8494", align: "right" } });
 
 let n = 0;
@@ -40,8 +40,8 @@ const fig = f => path.join(ROOT, f);
 // 1 Title
 sec("Introduction");
 let s = add("DARK", "Introduction");
-s.addText("Big Data Financial Fraud Detection", { placeholder: "title" });
-s.addText("Apache Spark · Machine Learning · Microsoft Power BI\n6,362,620 mobile-money transactions (PaySim)", { placeholder: "body" });
+s.addText("FraudLens AI: Big Data Fraud Analytics", { placeholder: "title" });
+s.addText("Turning Financial Data into Fraud Intelligence\nApache Spark · Machine Learning · Microsoft Power BI · 6,362,620 synthetic PaySim transactions", { placeholder: "body" });
 tb(s, "[Team members · Course · Date]", { x: 0.8, y: 6.3, w: 8, h: 0.4, fontSize: 14, color: "9FB3CF" });
 s.addNotes("Welcome. Our project processes 6.36 million mobile-money transactions with Apache Spark, studies how fraud happens, trains machine-learning models to detect it, and presents everything in a Power BI dashboard. I will go through the problem, the data, the Spark pipeline, the analysis, the models and the dashboard.");
 
@@ -196,7 +196,7 @@ s.addNotes("With all features, the tree models are near perfect. The Random Fore
 sec("Dashboard");
 s = add("CONTENT", "Dashboard");
 s.addText("Interactive dashboard (Power BI design)", { placeholder: "title" });
-s.addImage({ path: fig("powerbi/screenshots/html_page1_executive_overview.png"), x: 0.6, y: 1.4, w: 7.6, h: 7.6 * 1497 / 2160 });
+s.addImage({ path: path.join(ROOT, "..", "05_Documentation_and_Demo", "Screenshots", "html_page1_executive_overview.png"), x: 0.6, y: 1.4, w: 7.6, h: 7.6 * 1497 / 2160 });
 tb(s, [["1 · Executive Overview", "KPIs, type mix, trends"], ["2 · Fraud Analysis", "by type, amount, hour, patterns"], ["3 · Transaction Analysis", "volume, amounts, balances"], ["4 · ML Performance", "metrics, confusion matrix, PR curves"]]
    .map(([a, t], i, A) => ({ text: a + ": " + t, options: { bullet: true, breakLine: i < A.length - 1 } })), { x: 8.6, y: 1.5, w: 4.1, h: 2.6, fontSize: 15, paraSpaceAfter: 8 });
 tb(s, [{ text: "Star schema: ", options: { bold: true } }, { text: "Spark aggregates 6.36M rows into an 11,720-row fact table; DAX sums stay exact under any filter.", options: { breakLine: true } },
@@ -222,7 +222,7 @@ s = add("CONTENT", "Conclusion");
 s.addText("Challenges and how we handled them", { placeholder: "title" });
 [["Extreme imbalance (0.13%)", "class weights, PR-AUC, validation-tuned thresholds"], ["Too-good-to-be-true results", "ablation without balance features; reported as upper bound"],
  ["6.36M rows in Power BI", "Spark pre-aggregation into an additive fact table"], ["Leakage risks", "IDs, flag and calendar excluded; deterministic account-based split"],
- ["Environment limits", "Spark code + equivalent reference run, cross-checked by tests"]].forEach(([h, t], i) => {
+ ["Execution status", "Spark code not yet run here (no PySpark); numbers from the equivalent pandas reference run; first Colab run self-checks them"]].forEach(([h, t], i) => {
   cardBox(s, 0.6, 1.45 + i * 1.08, 12.1, 0.92);
   tb(s, h, { x: 0.9, y: 1.45 + i * 1.08, w: 4.6, h: 0.92, valign: "middle", fontSize: 17, bold: true, color: "0F2747" });
   tb(s, t, { x: 5.6, y: 1.45 + i * 1.08, w: 6.9, h: 0.92, valign: "middle", fontSize: 16 }); });
@@ -234,4 +234,4 @@ s.addText("Conclusion and future work", { placeholder: "title" });
 s.addText("A complete, verified pipeline from a 493 MB CSV to an interactive dashboard: Spark processing, Spark SQL, MLlib models and Power BI.\nNext: multi-node cluster · Structured Streaming · cost-based thresholds · cross-validation · real or new simulated data", { placeholder: "body" });
 s.addNotes("To conclude: we built a complete, reproducible big-data pipeline and verified every number end to end. Future work: run on a real cluster, stream the hourly batches, choose thresholds by monetary cost, and validate on data the model has never seen. Thank you, we are happy to take questions.");
 
-pres.writeFile({ fileName: path.join(__dirname, "Big_Data_Project_Presentation.pptx") }).then(async f => { await applyTheme(f, THEME); console.log("wrote", f); });
+pres.writeFile({ fileName: path.join(ROOT, "Big_Data_Presentation.pptx") }).then(async f => { await applyTheme(f, THEME); console.log("wrote", f); });

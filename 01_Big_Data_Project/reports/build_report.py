@@ -82,9 +82,9 @@ def build():
     S = []  # sections
     S.append(f"""
 <section class="cover">
- <div class="kicker">Big Data Analytics · Course Project</div>
- <h1>Big Data Financial Fraud Detection System</h1>
- <h2>Using Apache Spark, Machine Learning, and Microsoft Power BI</h2>
+ <div class="kicker">Big Data Analytics · Course Project · FraudLens AI</div>
+ <h1>FraudLens AI: Big Data Financial Fraud Analytics</h1>
+ <h2>Turning Financial Data into Fraud Intelligence with Apache Spark, Machine Learning and Microsoft Power BI</h2>
  <p class="lead">Analysis of 6,362,620 mobile-money transactions (PaySim) with PySpark, Spark SQL and Spark MLlib, and an interactive Power BI dashboard.</p>
  <table class="meta">
   <tr><td>Course</td><td>[Course name and code]</td></tr>
@@ -289,7 +289,7 @@ figcaption{font-size:8.8pt;color:#555;margin-top:4px;text-align:left}
 ul,ol{margin:6px 0 6px 20px;padding:0}li{margin:2px 0}
 .refs li{margin-bottom:4px;font-size:9.4pt}
 """
-    html = f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Final Report</title><style>{css}</style></head><body>{''.join(S)}</body></html>"
+    html = f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>FraudLens AI Big Data Report</title><style>{css}</style></head><body>{''.join(S)}</body></html>"
     out_html = C.REPORTS_DIR / "final_report.html"
     out_html.write_text(html, encoding="utf-8")
     from playwright.sync_api import sync_playwright
@@ -303,7 +303,7 @@ ul,ol{margin:6px 0 6px 20px;padding:0}li{margin:2px 0}
         pg.pdf(path=str(C.ROOT / "Big_Data_Report.pdf"), format="A4", print_background=True,
                display_header_footer=True, header_template="<span></span>",
                footer_template="<div style='font-size:8px;color:#888;width:100%;text-align:center'>"
-                               "Big Data Financial Fraud Detection · page <span class='pageNumber'></span> of "
+                               "FraudLens AI · Big Data Report · page <span class='pageNumber'></span> of "
                                "<span class='totalPages'></span></div>",
                margin={"top": "16mm", "bottom": "16mm", "left": "16mm", "right": "16mm"})
         b.close()
