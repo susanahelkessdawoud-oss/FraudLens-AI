@@ -1,0 +1,168 @@
+table 'fraud_transactions'
+	lineageTag: f1f7c332-b8b0-56f5-9a8f-99266a3dc38b
+
+	column 'fraud_id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 37dc2483-7e33-5572-843c-2231cfb52cce
+		summarizeBy: none
+		sourceColumn: fraud_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'step'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 2448d265-0b87-5934-9017-5a27de57fd08
+		summarizeBy: none
+		sourceColumn: step
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'day'
+		dataType: int64
+		formatString: 0
+		lineageTag: 80a0a257-02b8-59f9-9c0c-36f84b06cf10
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'hour_of_day'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f2efce5-28a8-5929-b404-4a070352e122
+		summarizeBy: none
+		sourceColumn: hour_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'type'
+		dataType: string
+		isHidden
+		lineageTag: 420b9a81-b711-56a8-afb0-a8747a01ad6f
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'amount'
+		dataType: double
+		lineageTag: ac241dcc-7aac-5d85-b98c-59720116a2aa
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'amount_bucket'
+		dataType: string
+		isHidden
+		lineageTag: 15cfe563-4a3b-5a70-9042-cebb76e6a77e
+		summarizeBy: none
+		sourceColumn: amount_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'oldbalanceOrg'
+		dataType: double
+		lineageTag: f19ce885-65a8-56fe-b5e8-82f7d3695aef
+		summarizeBy: none
+		sourceColumn: oldbalanceOrg
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'newbalanceOrig'
+		dataType: double
+		lineageTag: 0c8db670-6c2e-5027-9394-05b3bf96d70f
+		summarizeBy: none
+		sourceColumn: newbalanceOrig
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'oldbalanceDest'
+		dataType: double
+		lineageTag: 896d6647-1118-5f37-90ce-c2a12ebc70ba
+		summarizeBy: none
+		sourceColumn: oldbalanceDest
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'newbalanceDest'
+		dataType: double
+		lineageTag: caeac038-824b-5c19-a37a-994a98b6da3a
+		summarizeBy: none
+		sourceColumn: newbalanceDest
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'orig_balance_diff'
+		dataType: double
+		lineageTag: 0800d7a1-0e64-5a4a-99d1-bbb169cd8db2
+		summarizeBy: none
+		sourceColumn: orig_balance_diff
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dest_balance_diff'
+		dataType: double
+		lineageTag: 271ad76d-b3a0-5621-aa8d-0768359d8dae
+		summarizeBy: none
+		sourceColumn: dest_balance_diff
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'error_balance_orig'
+		dataType: double
+		lineageTag: fe0753c8-fcf9-523e-9b91-0e3c79cfa45d
+		summarizeBy: none
+		sourceColumn: error_balance_orig
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'error_balance_dest'
+		dataType: double
+		lineageTag: e53e1243-aa20-58dd-8b6e-5a7a78529c32
+		summarizeBy: none
+		sourceColumn: error_balance_dest
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'orig_emptied'
+		dataType: int64
+		formatString: 0
+		lineageTag: 123eef58-a2f2-5d03-8fc3-d5a08e57a056
+		summarizeBy: none
+		sourceColumn: orig_emptied
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dest_zero_both'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7011bb7a-1d39-5286-a3e4-2bc72a6d33f3
+		summarizeBy: none
+		sourceColumn: dest_zero_both
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'isFlaggedFraud'
+		dataType: int64
+		formatString: 0
+		lineageTag: e7e15b56-5437-52b2-b794-421317b973a1
+		summarizeBy: none
+		sourceColumn: isFlaggedFraud
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'fraud_transactions' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\fraud_transactions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"fraud_id", Int64.Type}, {"step", Int64.Type}, {"day", Int64.Type}, {"hour_of_day", Int64.Type}, {"type", type text}, {"amount", type number}, {"amount_bucket", type text}, {"oldbalanceOrg", type number}, {"newbalanceOrig", type number}, {"oldbalanceDest", type number}, {"newbalanceDest", type number}, {"orig_balance_diff", type number}, {"dest_balance_diff", type number}, {"error_balance_orig", type number}, {"error_balance_dest", type number}, {"orig_emptied", Int64.Type}, {"dest_zero_both", Int64.Type}, {"isFlaggedFraud", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

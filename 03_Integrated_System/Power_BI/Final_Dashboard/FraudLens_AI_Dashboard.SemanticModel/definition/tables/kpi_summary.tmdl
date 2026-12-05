@@ -1,0 +1,82 @@
+table 'kpi_summary'
+	lineageTag: a299f74a-5958-5961-9f0f-fdcd4adadbc6
+
+	column 'total_transactions'
+		dataType: int64
+		formatString: 0
+		lineageTag: bfa659d4-4768-56b1-9a86-9028f9bb46fd
+		summarizeBy: none
+		sourceColumn: total_transactions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'total_amount'
+		dataType: double
+		lineageTag: 7eae6336-11c1-590b-9e88-fa9f8eac8b23
+		summarizeBy: none
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'avg_amount'
+		dataType: double
+		lineageTag: 0529d89f-16d3-5bad-9799-94ed816d225d
+		summarizeBy: none
+		sourceColumn: avg_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fraud_transactions'
+		dataType: int64
+		formatString: 0
+		lineageTag: 091a21b2-9202-5594-9745-2274a7747391
+		summarizeBy: none
+		sourceColumn: fraud_transactions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'legit_transactions'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6d8b5bea-55b8-5fe5-a859-8a845fd57b9f
+		summarizeBy: none
+		sourceColumn: legit_transactions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fraud_rate_pct'
+		dataType: double
+		lineageTag: f4392d16-be93-5209-8eff-d90c50bd37ab
+		summarizeBy: none
+		sourceColumn: fraud_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fraud_amount'
+		dataType: double
+		lineageTag: 9d95467f-18ae-5a15-b884-aa3c03acd816
+		summarizeBy: none
+		sourceColumn: fraud_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'flagged_transactions'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ee6faf2-ee1f-56ce-9c66-1a5f0439e353
+		summarizeBy: none
+		sourceColumn: flagged_transactions
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'kpi_summary' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\kpi_summary.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"total_transactions", Int64.Type}, {"total_amount", type number}, {"avg_amount", type number}, {"fraud_transactions", Int64.Type}, {"legit_transactions", Int64.Type}, {"fraud_rate_pct", type number}, {"fraud_amount", type number}, {"flagged_transactions", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

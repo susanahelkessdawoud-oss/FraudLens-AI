@@ -1,3 +1,5 @@
+> **Faster route (recommended):** a ready-made Power BI Project is in `Final_Dashboard/`. Open `FraudLens_AI_Dashboard.pbip`, click Refresh, save as PBIX (`Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md`). This page is the manual fallback.
+
 # Power BI guide: connect the Spark outputs and build the dashboard
 
 > **Status.** A `.pbix` file is **not** included: it can only be created in Power BI Desktop on Windows. Everything needed to build the report is here: the data tables, the Power Query scripts, the DAX measures, the theme, a layout spec, a working HTML reference dashboard and the expected KPI values. Building the report takes about 1–2 hours by following the steps below.

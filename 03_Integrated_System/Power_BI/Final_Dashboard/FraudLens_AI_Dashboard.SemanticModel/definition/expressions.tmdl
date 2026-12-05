@@ -1,0 +1,5 @@
+expression DataFolder = "C:\FraudLens_AI\04_Datasets_and_Artifacts" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 625ef379-5630-503c-af28-b1515858f106
+
+	annotation PBI_ResultType = Text
+

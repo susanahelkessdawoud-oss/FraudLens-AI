@@ -1,0 +1,43 @@
+table 'ml_shap_importance'
+	lineageTag: 22149715-36c6-5aee-b6b8-ef4d064561b0
+
+	measure 'Mean |SHAP| (top 10)' = IF ( MAX ( ml_shap_importance[rank] ) <= 10, SUM ( ml_shap_importance[mean_abs_SHAP] ) )
+		formatString: 0.000
+		lineageTag: 19643ef2-20a0-5512-b295-ef01f51695aa
+
+	column 'feature'
+		dataType: string
+		lineageTag: 26501757-6800-5f6a-a2a5-240e341e512b
+		summarizeBy: none
+		sourceColumn: feature
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'mean_abs_SHAP'
+		dataType: double
+		lineageTag: 2645dc73-c4da-5ea5-b3a7-698357286d6b
+		summarizeBy: none
+		sourceColumn: mean_abs_SHAP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'rank'
+		dataType: int64
+		formatString: 0
+		lineageTag: eefe98a1-d5b0-5957-b3c0-8378123f713a
+		summarizeBy: none
+		sourceColumn: rank
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ml_shap_importance' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\ml_shap_importance.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"feature", type text}, {"mean_abs_SHAP", type number}, {"rank", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

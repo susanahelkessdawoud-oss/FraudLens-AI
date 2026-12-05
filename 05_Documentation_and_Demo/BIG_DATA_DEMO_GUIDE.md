@@ -13,7 +13,7 @@ You show three things: **(1) Spark processing 6.36M rows in Google Colab, (2) th
 3. Keep `DEMO_MODE = False`, then choose **Runtime › Run all**. Allow Drive access.
 4. Wait until Section 12 shows the results table (Section 11c also exports `dest_step_history.parquet` for the ML project). Every check must show ✅. If Colab disconnects, run all again: finished steps are skipped automatically.
 5. **File › Save a copy in Drive.** This keeps the notebook *with all outputs* as evidence and as your backup. Rename the copy `DEMO_backup_with_outputs.ipynb`.
-6. Run the ML notebook once (see `ML_DEMO_GUIDE.md`), so that the `ml_*` Power BI tables exist. On Windows, build the Power BI report (`03_Integrated_System/Power_BI/powerbi_guide.md`), check the cards against `expected_values.md` in the same folder, and save it as `03_Integrated_System/Power_BI/FraudLens_AI_Dashboard.pbix`. Then take one screenshot per page into `05_Documentation_and_Demo/Screenshots/`.
+6. Run the ML notebook once (see `ML_DEMO_GUIDE.md`), so that the `ml_*` Power BI tables exist. On Windows, open `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` in Power BI Desktop, click Refresh and save it as `FraudLens_AI_Dashboard.pbix` (`03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md`).md` in the same folder, and save it as `03_Integrated_System/Power_BI/FraudLens_AI_Dashboard.pbix`. Then take one screenshot per page into `05_Documentation_and_Demo/Screenshots/`.
 7. Rehearse sections C and D below once with a timer.
 
 ## B. 30 minutes before the demo

@@ -1,0 +1,174 @@
+table 'investigation_queue'
+	lineageTag: bab39ab1-77fc-5305-8196-da7408cc7e93
+
+	measure 'Queue Transactions' = COUNTROWS ( investigation_queue )
+		formatString: #,0
+		lineageTag: ba1951b4-8e3c-5872-9549-8c31cdd458b5
+
+	measure 'Average Risk Score' = AVERAGE ( investigation_queue[risk_score] )
+		formatString: 0.0000
+		lineageTag: c8eea0fb-5970-50fd-af17-ef6d56e6de98
+
+	column 'transaction_ref'
+		dataType: string
+		lineageTag: 34bfd1fa-5feb-56a2-b970-249faf59ddfe
+		summarizeBy: none
+		sourceColumn: transaction_ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'step'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 110aa582-6d71-543b-9b78-b795931bb053
+		summarizeBy: none
+		sourceColumn: step
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'type'
+		dataType: string
+		lineageTag: a0f13b66-210f-5afe-9536-c3d3dae01dbb
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'amount'
+		dataType: double
+		lineageTag: 36b39a2a-e7e9-5f87-bb2e-6970ef4c41f6
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'oldbalanceOrg'
+		dataType: double
+		lineageTag: ae2e882d-bb5d-5ad3-9f66-1e00cba862b7
+		summarizeBy: none
+		sourceColumn: oldbalanceOrg
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'newbalanceOrig'
+		dataType: double
+		lineageTag: ccf33943-81f8-570c-aded-63867874185b
+		summarizeBy: none
+		sourceColumn: newbalanceOrig
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'oldbalanceDest'
+		dataType: double
+		lineageTag: 20b10f19-3fe1-571a-a734-9c396c81b73c
+		summarizeBy: none
+		sourceColumn: oldbalanceDest
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'newbalanceDest'
+		dataType: double
+		lineageTag: b64b0e18-8b46-537a-85d0-77d35583b708
+		summarizeBy: none
+		sourceColumn: newbalanceDest
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'risk_score'
+		dataType: double
+		lineageTag: 268fe8eb-174f-5cc0-a4ed-d5b131224bc6
+		summarizeBy: none
+		sourceColumn: risk_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'tier'
+		dataType: string
+		lineageTag: 4874b498-87f8-5594-8a5b-858dbcf48c56
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'predicted_suspicious'
+		dataType: int64
+		formatString: 0
+		lineageTag: 325bd0e3-47bb-5d66-a13c-f80beb3cc006
+		summarizeBy: none
+		sourceColumn: predicted_suspicious
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'reason_1'
+		dataType: string
+		lineageTag: a29f774a-78a0-5c5f-8df5-13bfcc451595
+		summarizeBy: none
+		sourceColumn: reason_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'reason_2'
+		dataType: string
+		lineageTag: 059e1a7f-db9a-5761-b890-bceee88bbd9c
+		summarizeBy: none
+		sourceColumn: reason_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'reason_3'
+		dataType: string
+		lineageTag: bc23b175-a22a-5c4a-abb2-7e4e48b9718d
+		summarizeBy: none
+		sourceColumn: reason_3
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'isFraud'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ce46cf1-1362-5789-ae6c-15400333abe5
+		summarizeBy: none
+		sourceColumn: isFraud
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'risk_band'
+		dataType: string
+		lineageTag: f942552b-e5af-5715-90ae-408a9eb7ca8b
+		summarizeBy: none
+		sourceColumn: risk_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'review_flag'
+		dataType: string
+		lineageTag: 95106967-842d-5496-b172-8565dc89e442
+		summarizeBy: none
+		sourceColumn: review_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'synthetic_label'
+		dataType: string
+		lineageTag: 7dd7ff71-0cf7-53b5-90ec-6af05dc05936
+		summarizeBy: none
+		sourceColumn: synthetic_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'investigation_queue' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Processed_Datasets\investigation_queue.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"transaction_ref", type text}, {"step", Int64.Type}, {"type", type text}, {"amount", type number}, {"nameOrig", type text}, {"oldbalanceOrg", type number}, {"newbalanceOrig", type number}, {"nameDest", type text}, {"oldbalanceDest", type number}, {"newbalanceDest", type number}, {"risk_score", type number}, {"tier", type text}, {"predicted_suspicious", Int64.Type}, {"reason_1", type text}, {"reason_2", type text}, {"reason_3", type text}, {"isFraud", Int64.Type}}, "en-US"),
+			    Removed = Table.RemoveColumns(Typed, {"nameOrig", "nameDest"}),
+			    Added0 = Table.AddColumn(Removed, "risk_band", each if [risk_score] >= 0.999 then "6. ≥ 0.999 (alert)" else if [risk_score] >= 0.5 then "5. 0.5 – 0.999" else if [risk_score] >= 0.1 then "4. 0.1 – 0.5" else if [risk_score] >= 0.01 then "3. 0.01 – 0.1" else if [risk_score] >= 0.001 then "2. 0.001 – 0.01" else "1. < 0.001", type text),
+			    Added1 = Table.AddColumn(Added0, "review_flag", each if [predicted_suspicious] = 1 then "Flagged for review" else "Not flagged", type text),
+			    Added2 = Table.AddColumn(Added1, "synthetic_label", each if [isFraud] = 1 then "Fraud (synthetic label)" else "Legitimate (synthetic label)", type text)
+			in
+			    Added2
+
+	annotation PBI_ResultType = Table

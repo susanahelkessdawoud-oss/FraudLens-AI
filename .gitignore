@@ -55,3 +55,7 @@ credentials*.json
 kaggle.json
 secrets.toml
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------- Power BI Project local files (Desktop creates them)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

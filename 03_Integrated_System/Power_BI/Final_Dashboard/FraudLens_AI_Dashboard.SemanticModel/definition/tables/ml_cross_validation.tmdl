@@ -1,0 +1,74 @@
+table 'ml_cross_validation'
+	lineageTag: 8f0ada9f-83e0-54a3-b5a6-6635c68afd0a
+
+	measure 'CV PR-AUC (mean)' = AVERAGE ( ml_cross_validation[cv_PR_AUC_mean] )
+		formatString: 0.0000
+		lineageTag: b54cb9e0-ed5c-5855-a7d7-b8325fabe8a3
+
+	column 'algorithm'
+		dataType: string
+		lineageTag: 0a558cd6-3900-5faa-9309-d0c3cc663e1c
+		summarizeBy: none
+		sourceColumn: algorithm
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'version'
+		dataType: string
+		lineageTag: b3d3d5cc-7b0a-579c-9962-c9d945e5acdb
+		summarizeBy: none
+		sourceColumn: version
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cv_PR_AUC_mean'
+		dataType: double
+		lineageTag: 050b11bb-4be3-5bf5-a149-cd2ddeafdbed
+		summarizeBy: none
+		sourceColumn: cv_PR_AUC_mean
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cv_PR_AUC_std'
+		dataType: double
+		lineageTag: 6786558f-c17f-5652-95bf-0e2360f13e0a
+		summarizeBy: none
+		sourceColumn: cv_PR_AUC_std
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cv_ROC_AUC_mean'
+		dataType: double
+		lineageTag: 0fd82b61-2677-5be7-a788-17622aa7ac93
+		summarizeBy: none
+		sourceColumn: cv_ROC_AUC_mean
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'mean_fit_s_per_fold'
+		dataType: double
+		lineageTag: 8c83fcab-f749-54f3-a85b-b456f470df03
+		summarizeBy: none
+		sourceColumn: mean_fit_s_per_fold
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'total_s'
+		dataType: double
+		lineageTag: 2db7f713-a912-5019-be22-cba972d22095
+		summarizeBy: none
+		sourceColumn: total_s
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ml_cross_validation' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\ml_cross_validation.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"algorithm", type text}, {"version", type text}, {"cv_PR_AUC_mean", type number}, {"cv_PR_AUC_std", type number}, {"cv_ROC_AUC_mean", type number}, {"mean_fit_s_per_fold", type number}, {"total_s", type number}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

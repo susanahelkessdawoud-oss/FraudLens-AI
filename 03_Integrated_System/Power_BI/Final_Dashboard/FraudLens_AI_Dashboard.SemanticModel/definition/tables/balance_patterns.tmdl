@@ -1,0 +1,106 @@
+table 'balance_patterns'
+	lineageTag: 7f6c5263-0407-5641-bae2-e0d5462bb7db
+
+	column 'type'
+		dataType: string
+		isHidden
+		lineageTag: 84503276-a835-55e1-98ce-dcfeff6cdcd3
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'isFraud'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 4cfff99c-164c-55d8-8a21-0bec84ad0504
+		summarizeBy: none
+		sourceColumn: isFraud
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'txn_count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 95f3e934-4458-503d-93e0-79fd94478d6d
+		summarizeBy: none
+		sourceColumn: txn_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'avg_amount'
+		dataType: double
+		lineageTag: d58db5ed-9361-50b4-bde1-a6a0d0294bcb
+		summarizeBy: none
+		sourceColumn: avg_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'avg_oldbalanceOrg'
+		dataType: double
+		lineageTag: fb241eba-ca81-5914-870c-22c13801164f
+		summarizeBy: none
+		sourceColumn: avg_oldbalanceOrg
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'avg_orig_balance_diff'
+		dataType: double
+		lineageTag: 7f7bb56b-2b50-514e-9bb2-69703c08a274
+		summarizeBy: none
+		sourceColumn: avg_orig_balance_diff
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'avg_dest_balance_diff'
+		dataType: double
+		lineageTag: f244ce6a-7ecc-5c34-b7f5-e4eb266be6af
+		summarizeBy: none
+		sourceColumn: avg_dest_balance_diff
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'pct_orig_emptied'
+		dataType: double
+		lineageTag: bf6cceb6-2204-5df3-8eb6-e6d42093fd55
+		summarizeBy: none
+		sourceColumn: pct_orig_emptied
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'pct_dest_zero_both'
+		dataType: double
+		lineageTag: ad9237eb-d8ba-5c50-88fc-431cc0cb5af8
+		summarizeBy: none
+		sourceColumn: pct_dest_zero_both
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'pct_orig_error'
+		dataType: double
+		lineageTag: 569d4257-5572-57eb-8e38-bfcc8f8c58fb
+		summarizeBy: none
+		sourceColumn: pct_orig_error
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'pct_dest_error'
+		dataType: double
+		lineageTag: 09f69263-b422-5d5e-9310-cff765bece59
+		summarizeBy: none
+		sourceColumn: pct_dest_error
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'balance_patterns' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\balance_patterns.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"type", type text}, {"isFraud", Int64.Type}, {"txn_count", Int64.Type}, {"avg_amount", type number}, {"avg_oldbalanceOrg", type number}, {"avg_orig_balance_diff", type number}, {"avg_dest_balance_diff", type number}, {"pct_orig_emptied", type number}, {"pct_dest_zero_both", type number}, {"pct_orig_error", type number}, {"pct_dest_error", type number}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

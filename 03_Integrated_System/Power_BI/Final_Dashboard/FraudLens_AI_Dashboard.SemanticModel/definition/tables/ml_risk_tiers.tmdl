@@ -1,0 +1,100 @@
+table 'ml_risk_tiers'
+	lineageTag: f1b50d3a-0e13-50b1-939c-497669baa744
+
+	column 'tier'
+		dataType: string
+		lineageTag: fcd85407-50a7-5892-8adf-2681c069b3cb
+		summarizeBy: none
+		sourceColumn: tier
+		sortByColumn: 'tier_order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'score_range'
+		dataType: string
+		lineageTag: cbf67fda-5511-564f-993f-c7af384dc598
+		summarizeBy: none
+		sourceColumn: score_range
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'transactions'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ae79f47-15d5-514d-97cc-d3db677497d4
+		summarizeBy: none
+		sourceColumn: transactions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'actual_fraud'
+		dataType: int64
+		formatString: 0
+		lineageTag: b3aaddf7-8c81-5440-880b-ff9089b653bf
+		summarizeBy: none
+		sourceColumn: actual_fraud
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'false_alarms'
+		dataType: int64
+		formatString: 0
+		lineageTag: 358acdb9-ae4c-54af-b81e-8cbd692d2dab
+		summarizeBy: none
+		sourceColumn: false_alarms
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'precision_in_tier'
+		dataType: double
+		lineageTag: b1f96c98-9cfc-56cd-bec7-adea6a9b0bdd
+		summarizeBy: none
+		sourceColumn: precision_in_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'share_of_all_fraud'
+		dataType: double
+		lineageTag: 19ef60b6-a0b9-5e66-9a2f-bfac2f060b3e
+		summarizeBy: none
+		sourceColumn: share_of_all_fraud
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cumulative_recall'
+		dataType: double
+		lineageTag: e7287014-40cf-5d50-b8a8-764c5ae4e476
+		summarizeBy: none
+		sourceColumn: cumulative_recall
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'investigations_needed_cumulative'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4811ec35-b68e-5496-9fc8-e770434ac34e
+		summarizeBy: none
+		sourceColumn: investigations_needed_cumulative
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'tier_order'
+		dataType: int64
+		formatString: 0
+		lineageTag: ae7b6dca-5058-5311-ac6f-219fb49d94a8
+		summarizeBy: none
+		sourceColumn: tier_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ml_risk_tiers' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\ml_risk_tiers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"tier", type text}, {"score_range", type text}, {"transactions", Int64.Type}, {"actual_fraud", Int64.Type}, {"false_alarms", Int64.Type}, {"precision_in_tier", type number}, {"share_of_all_fraud", type number}, {"cumulative_recall", type number}, {"investigations_needed_cumulative", Int64.Type}, {"tier_order", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

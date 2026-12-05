@@ -1,0 +1,121 @@
+table 'ml_test_predictions_agg'
+	lineageTag: d968c77d-eca1-5aae-9ac7-715650e2a851
+
+	measure 'Test Transactions' = SUM ( ml_test_predictions_agg[transactions] )
+		formatString: #,0
+		displayFolder: ML test split
+		lineageTag: accf35e9-f9e9-55a0-a2e0-3c208dd7b2f9
+
+	measure 'Test Actual Frauds' = SUM ( ml_test_predictions_agg[fraud] )
+		formatString: #,0
+		displayFolder: ML test split
+		lineageTag: d537bcd7-0d28-5ed2-beed-3555728c672d
+
+	measure 'High-Risk Alerts' = CALCULATE ( [Test Transactions], ml_test_predictions_agg[tier] = "High" )
+		formatString: #,0
+		displayFolder: ML test split
+		lineageTag: 8fd530ca-a829-5af6-99b6-8c7c4ddd4a52
+
+	measure 'Alerts Confirmed by Label (TP)' = CALCULATE ( [Test Transactions], ml_test_predictions_agg[outcome] = "TP" ) + 0
+		formatString: #,0
+		displayFolder: ML test split
+		lineageTag: ae6ef631-d796-545d-bc80-422c904c1e69
+
+	measure 'False Alarms (FP)' = CALCULATE ( [Test Transactions], ml_test_predictions_agg[outcome] = "FP" ) + 0
+		formatString: #,0
+		displayFolder: ML test split
+		lineageTag: 82e0e041-7fea-51ec-afca-c10318288d9e
+
+	measure 'Missed Frauds (FN)' = CALCULATE ( [Test Transactions], ml_test_predictions_agg[outcome] = "FN" ) + 0
+		formatString: #,0
+		displayFolder: ML test split
+		lineageTag: ddd17cf5-839e-5c65-98b5-5288f8044c63
+
+	measure 'Alert Precision' = DIVIDE ( [Alerts Confirmed by Label (TP)], [Alerts Confirmed by Label (TP)] + [False Alarms (FP)] )
+		formatString: 0.00%
+		displayFolder: ML test split
+		lineageTag: 4302fa92-2bae-5a23-b27e-fdcd28c8fcb8
+
+	measure 'Fraud Recall' = DIVIDE ( [Alerts Confirmed by Label (TP)], [Alerts Confirmed by Label (TP)] + [Missed Frauds (FN)] )
+		formatString: 0.00%
+		displayFolder: ML test split
+		lineageTag: 02e16590-6761-5d9e-8f34-ca704b5671fa
+
+	measure 'Alerted Amount' = CALCULATE ( SUM ( ml_test_predictions_agg[amount] ), ml_test_predictions_agg[tier] = "High" )
+		formatString: #,0
+		displayFolder: ML test split
+		lineageTag: dbb22728-86a5-59f7-a343-062abd5381fa
+
+	column 'step'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d79ed2fc-6eb5-5201-9636-93f877abdfd3
+		summarizeBy: none
+		sourceColumn: step
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'type'
+		dataType: string
+		isHidden
+		lineageTag: 5f18388d-4bde-5277-a7ba-7d5a4e4db75c
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'tier'
+		dataType: string
+		isHidden
+		lineageTag: 3c7af041-ae10-5c8f-9e3b-19a1d6f878df
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'outcome'
+		dataType: string
+		lineageTag: b8948b64-1f7c-5077-be5d-f60bd95b935e
+		summarizeBy: none
+		sourceColumn: outcome
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'transactions'
+		dataType: int64
+		formatString: 0
+		lineageTag: 17d43378-4c02-580c-bd0d-16f84d35e94e
+		summarizeBy: none
+		sourceColumn: transactions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'amount'
+		dataType: double
+		lineageTag: b46948f0-002d-549c-884c-f02ae65d2606
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fraud'
+		dataType: int64
+		formatString: 0
+		lineageTag: 89aa08a2-5d5a-530b-9d17-1d203bb463b5
+		summarizeBy: none
+		sourceColumn: fraud
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ml_test_predictions_agg' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\ml_test_predictions_agg.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"step", Int64.Type}, {"type", type text}, {"tier", type text}, {"outcome", type text}, {"transactions", Int64.Type}, {"amount", type number}, {"fraud", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

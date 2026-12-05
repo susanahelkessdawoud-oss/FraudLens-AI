@@ -1,0 +1,48 @@
+table 'dim_amount_bucket'
+	lineageTag: fe7e7bc3-7035-5904-b627-e1c2f0b3ed43
+
+	column 'amount_bucket'
+		dataType: string
+		lineageTag: 619e5459-c102-559b-8ec6-69fea21edd72
+		summarizeBy: none
+		sourceColumn: amount_bucket
+		sortByColumn: 'bucket_order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'bucket_order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 82075630-f5c1-51ad-a8a5-84dbe26f605d
+		summarizeBy: none
+		sourceColumn: bucket_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'lower_bound'
+		dataType: double
+		lineageTag: bdfa1a49-262c-5a47-ad6c-2c2c3ca3af19
+		summarizeBy: none
+		sourceColumn: lower_bound
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'upper_bound'
+		dataType: double
+		lineageTag: 872d0c35-ed07-5030-a479-708eebe5968f
+		summarizeBy: none
+		sourceColumn: upper_bound
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_amount_bucket' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\dim_amount_bucket.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"amount_bucket", type text}, {"bucket_order", Int64.Type}, {"lower_bound", type number}, {"upper_bound", type number}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

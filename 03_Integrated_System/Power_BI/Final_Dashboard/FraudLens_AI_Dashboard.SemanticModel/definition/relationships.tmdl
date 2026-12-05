@@ -1,0 +1,59 @@
+relationship c6be2e40-8c98-5a97-aa76-43c9eb2d73ac
+	fromColumn: 'fact_transactions_agg'.'step'
+	toColumn: 'dim_time'.'step'
+
+relationship fa0e4c44-2add-5eef-aaf7-1bb68d58724a
+	fromColumn: 'fact_transactions_agg'.'type'
+	toColumn: 'dim_type'.'type'
+
+relationship b0582169-5936-5288-abb6-7bf87bf7e967
+	fromColumn: 'fact_transactions_agg'.'amount_bucket'
+	toColumn: 'dim_amount_bucket'.'amount_bucket'
+
+relationship 93dff554-5b60-5d82-8ed0-15e22fa76922
+	fromColumn: 'fact_transactions_agg'.'isFraud'
+	toColumn: 'dim_fraud_status'.'isFraud'
+
+relationship f4530d08-5c4d-5144-8659-2cee538a8dcf
+	fromColumn: 'fraud_transactions'.'step'
+	toColumn: 'dim_time'.'step'
+
+relationship 2725af12-47b8-5a3d-9f42-f66fa384cbc6
+	fromColumn: 'fraud_transactions'.'type'
+	toColumn: 'dim_type'.'type'
+
+relationship 353f1a43-6352-5353-9b0d-dc48c4e20c06
+	fromColumn: 'fraud_transactions'.'amount_bucket'
+	toColumn: 'dim_amount_bucket'.'amount_bucket'
+
+relationship e725a0c7-6f6e-521c-8782-ce984a103fef
+	fromColumn: 'balance_patterns'.'type'
+	toColumn: 'dim_type'.'type'
+
+relationship d9142ae7-5966-5b70-814e-9f4e901afd18
+	fromColumn: 'balance_patterns'.'isFraud'
+	toColumn: 'dim_fraud_status'.'isFraud'
+
+relationship bb8b6a98-0bfd-5911-a84a-10fd0596dfd0
+	fromColumn: 'ml_test_predictions_agg'.'step'
+	toColumn: 'dim_time'.'step'
+
+relationship 896356e2-3c1f-52e6-b442-76d9464bb1ac
+	fromColumn: 'ml_test_predictions_agg'.'type'
+	toColumn: 'dim_type'.'type'
+
+relationship c07173ff-86aa-584c-804f-b57e4c9e8e06
+	fromColumn: 'ml_test_predictions_agg'.'tier'
+	toColumn: 'ml_risk_tiers'.'tier'
+
+relationship 7ed4fb62-cc4c-55f6-8cb9-6f88ccaa8f34
+	fromColumn: 'investigation_queue'.'step'
+	toColumn: 'dim_time'.'step'
+
+relationship ce48dd07-c656-552e-87ad-da9b36d93a37
+	fromColumn: 'investigation_queue'.'type'
+	toColumn: 'dim_type'.'type'
+
+relationship 39a38db8-662e-5010-9a5e-85c7e82dc44c
+	fromColumn: 'investigation_queue'.'tier'
+	toColumn: 'ml_risk_tiers'.'tier'

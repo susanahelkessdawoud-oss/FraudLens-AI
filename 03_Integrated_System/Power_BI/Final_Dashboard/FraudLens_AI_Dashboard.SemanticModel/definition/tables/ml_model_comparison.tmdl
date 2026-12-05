@@ -1,0 +1,170 @@
+table 'ml_model_comparison'
+	lineageTag: 24ff8a06-154c-5cc5-a928-b8761a1c8952
+
+	measure 'Validation PR-AUC' = AVERAGE ( ml_model_comparison[val_PR_AUC] )
+		formatString: 0.0000
+		displayFolder: Model comparison
+		lineageTag: ad69f77a-837c-59ac-9b46-9d462265853a
+
+	measure 'Validation ROC-AUC' = AVERAGE ( ml_model_comparison[val_ROC_AUC] )
+		formatString: 0.0000
+		displayFolder: Model comparison
+		lineageTag: 344feefa-1134-5de2-8e89-91af8cbbcc47
+
+	measure 'Validation Precision' = AVERAGE ( ml_model_comparison[val_precision] )
+		formatString: 0.0000
+		displayFolder: Model comparison
+		lineageTag: dd9c9c4e-87ee-5fbe-af99-2dbdcb8eceab
+
+	measure 'Validation Recall' = AVERAGE ( ml_model_comparison[val_recall] )
+		formatString: 0.0000
+		displayFolder: Model comparison
+		lineageTag: 5f4eeca8-f0b0-5b9c-8ac9-026794fd27f5
+
+	measure 'Validation F1' = AVERAGE ( ml_model_comparison[val_F1] )
+		formatString: 0.0000
+		displayFolder: Model comparison
+		lineageTag: 4f1a6bb4-51e1-503a-8d55-f23c7edab9e7
+
+	column 'algorithm'
+		dataType: string
+		lineageTag: 1125ec73-9794-556f-8e96-d21b3f69d9b0
+		summarizeBy: none
+		sourceColumn: algorithm
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'version'
+		dataType: string
+		lineageTag: 86676a8f-9218-574a-b2a1-119f8f559272
+		summarizeBy: none
+		sourceColumn: version
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'selected'
+		dataType: boolean
+		lineageTag: d2d87be2-1c93-5794-98a6-0394ceed483c
+		summarizeBy: none
+		sourceColumn: selected
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'val_PR_AUC'
+		dataType: double
+		lineageTag: 37dd0d8b-d1c0-5398-afe3-db5e0e8f46c4
+		summarizeBy: none
+		sourceColumn: val_PR_AUC
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'val_ROC_AUC'
+		dataType: double
+		lineageTag: 15a8c3c4-d729-55f1-a615-5903b3c702a7
+		summarizeBy: none
+		sourceColumn: val_ROC_AUC
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'threshold_F1_opt'
+		dataType: double
+		lineageTag: a1d400b7-3fa1-594f-9475-3bd3b21e1ee9
+		summarizeBy: none
+		sourceColumn: threshold_F1_opt
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'val_precision'
+		dataType: double
+		lineageTag: a16e005b-395a-5c69-b6b5-feef4be77006
+		summarizeBy: none
+		sourceColumn: val_precision
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'val_recall'
+		dataType: double
+		lineageTag: 2c95e862-668e-5b33-94fc-6776979b5d72
+		summarizeBy: none
+		sourceColumn: val_recall
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'val_F1'
+		dataType: double
+		lineageTag: 5904cd8a-c9d5-5197-bcfd-a81d964e791e
+		summarizeBy: none
+		sourceColumn: val_F1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'val_FPR'
+		dataType: double
+		lineageTag: ceaa65c8-4965-5a8f-98b0-b5af2e7a8786
+		summarizeBy: none
+		sourceColumn: val_FPR
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FN'
+		dataType: int64
+		formatString: 0
+		lineageTag: a1d64b18-36e6-524f-85a5-fda19aad540d
+		summarizeBy: none
+		sourceColumn: FN
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FP'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9bf7fa57-dbeb-500c-9a17-7154be1cc9ca
+		summarizeBy: none
+		sourceColumn: FP
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'recall_at_0_5'
+		dataType: double
+		lineageTag: cbc1c65e-7289-50cc-8019-b72cb44415c0
+		summarizeBy: none
+		sourceColumn: recall_at_0_5
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'precision_at_0_5'
+		dataType: double
+		lineageTag: d6a31ccb-e38e-52e5-8f61-41e59be5423c
+		summarizeBy: none
+		sourceColumn: precision_at_0_5
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fit_seconds_1_94M_rows'
+		dataType: double
+		lineageTag: 6af5d429-042b-5f13-af21-eddc97ac9703
+		summarizeBy: none
+		sourceColumn: fit_seconds_1_94M_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'score_ms_per_1k'
+		dataType: double
+		lineageTag: a6f5ce71-c353-5b72-90f0-9b8f48be0146
+		summarizeBy: none
+		sourceColumn: score_ms_per_1k
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ml_model_comparison' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\ml_model_comparison.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"algorithm", type text}, {"version", type text}, {"selected", type logical}, {"val_PR_AUC", type number}, {"val_ROC_AUC", type number}, {"threshold(F1-opt)", type number}, {"val_precision", type number}, {"val_recall", type number}, {"val_F1", type number}, {"val_FPR", type number}, {"FN", Int64.Type}, {"FP", Int64.Type}, {"recall@0.5", type number}, {"precision@0.5", type number}, {"fit_s (1.94M rows)", type number}, {"score_ms_per_1k", type number}}, "en-US"),
+			    Renamed = Table.RenameColumns(Typed, {{"threshold(F1-opt)", "threshold_F1_opt"}, {"recall@0.5", "recall_at_0_5"}, {"precision@0.5", "precision_at_0_5"}, {"fit_s (1.94M rows)", "fit_seconds_1_94M_rows"}})
+			in
+			    Renamed
+
+	annotation PBI_ResultType = Table

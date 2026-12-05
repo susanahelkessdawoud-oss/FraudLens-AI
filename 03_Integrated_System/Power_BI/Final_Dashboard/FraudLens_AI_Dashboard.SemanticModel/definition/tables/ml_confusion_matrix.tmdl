@@ -1,0 +1,65 @@
+table 'ml_confusion_matrix'
+	lineageTag: d0be406d-7d21-5552-9cac-a0f301d4addc
+
+	measure 'Confusion Count' = SUM ( ml_confusion_matrix[count] )
+		formatString: #,0
+		lineageTag: f1fdb1c2-56ad-51b3-b919-ba4402f4acca
+
+	column 'actual_label'
+		dataType: string
+		lineageTag: 2c2371c6-13a5-55c1-85cd-b784fd112821
+		summarizeBy: none
+		sourceColumn: actual_label
+		sortByColumn: 'actual_order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'predicted_label'
+		dataType: string
+		lineageTag: 508feb69-b1e9-5cc5-a2aa-9cdb7029940f
+		summarizeBy: none
+		sourceColumn: predicted_label
+		sortByColumn: 'predicted_order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a2549b2-33dc-51bd-bd4e-1d89f783d119
+		summarizeBy: none
+		sourceColumn: count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'actual_order'
+		dataType: int64
+		formatString: 0
+		lineageTag: da10da11-9a60-5c1e-8410-0ef09ac3e54b
+		summarizeBy: none
+		sourceColumn: actual_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'predicted_order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 69b5ce44-deef-56b0-9ce6-f3413c0de995
+		summarizeBy: none
+		sourceColumn: predicted_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ml_confusion_matrix' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\ml_confusion_matrix.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"actual_label", type text}, {"predicted_label", type text}, {"count", Int64.Type}}, "en-US"),
+			    Added0 = Table.AddColumn(Typed, "actual_order", each if [actual_label] = "Fraud" then 1 else 2, Int64.Type),
+			    Added1 = Table.AddColumn(Added0, "predicted_order", each if [predicted_label] = "Fraud" then 1 else 2, Int64.Type)
+			in
+			    Added1
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,259 @@
+table 'fact_transactions_agg'
+	lineageTag: bd37436f-6503-591b-8dd1-ad78eaeeb8db
+
+	measure 'Total Transactions' = SUM ( fact_transactions_agg[txn_count] )
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: 4f8fe966-9480-5ef3-bc73-3c297f169109
+
+	measure 'Fraud Transactions' = CALCULATE ( [Total Transactions], fact_transactions_agg[isFraud] = 1 )
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: d2756240-cbf5-5c55-8cd6-5b4b18e323b6
+
+	measure 'Legitimate Transactions' = CALCULATE ( [Total Transactions], fact_transactions_agg[isFraud] = 0 )
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: b49dd3ca-0dfe-5376-a3cc-cb6cb1a0fe84
+
+	measure 'Fraud Rate' = DIVIDE ( [Fraud Transactions], [Total Transactions] )
+		formatString: 0.0000%
+		displayFolder: 1 Core KPIs
+		lineageTag: 1cf26841-973f-58f3-8e76-837f73c54529
+
+	measure 'Total Transaction Amount' = SUM ( fact_transactions_agg[total_amount] )
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: bf0e0a51-f33a-5539-946d-dda226da33fd
+
+	measure 'Fraud Amount' = CALCULATE ( [Total Transaction Amount], fact_transactions_agg[isFraud] = 1 )
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: 5f8c2b9f-bbf3-5059-9d00-30a1417847c8
+
+	measure 'Legitimate Amount' = CALCULATE ( [Total Transaction Amount], fact_transactions_agg[isFraud] = 0 )
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: 6ad76ff3-49f6-5961-941e-744b2b586ead
+
+	measure 'Fraud Amount Share' = DIVIDE ( [Fraud Amount], [Total Transaction Amount] )
+		formatString: 0.00%
+		displayFolder: 1 Core KPIs
+		lineageTag: 2e964eb5-4a36-53ab-ab15-05b11c32366d
+
+	measure 'Average Transaction Amount' = DIVIDE ( [Total Transaction Amount], [Total Transactions] )
+		formatString: #,0.00
+		displayFolder: 1 Core KPIs
+		lineageTag: cbb96155-c443-5921-9507-c83179da03ae
+
+	measure 'Average Fraud Amount' = DIVIDE ( [Fraud Amount], [Fraud Transactions] )
+		formatString: #,0.00
+		displayFolder: 1 Core KPIs
+		lineageTag: 9dc1fd0c-7211-5674-bb27-e7bc055f7c25
+
+	measure 'Rule-Flagged Frauds' = CALCULATE ( [Total Transactions], fact_transactions_agg[isFraud] = 1, fact_transactions_agg[isFlaggedFraud] = 1 )
+		formatString: #,0
+		displayFolder: 2 Existing rule
+		lineageTag: 41c99c72-ec17-5c75-b676-33c0a72c50cd
+
+	measure 'Rule Recall' = DIVIDE ( [Rule-Flagged Frauds], [Fraud Transactions] )
+		formatString: 0.00%
+		displayFolder: 2 Existing rule
+		lineageTag: 4925faac-2b8f-53a9-9acc-c11c5bf9dd4c
+
+	measure 'Origin Emptied Rate' = DIVIDE ( SUM ( fact_transactions_agg[orig_emptied_count] ), [Total Transactions] )
+		formatString: 0.00%
+		displayFolder: 3 Balance analysis
+		lineageTag: 479f072b-872a-505f-8e7f-326484bdfeda
+
+	measure 'Origin Emptied Rate (Fraud)' = CALCULATE ( [Origin Emptied Rate], fact_transactions_agg[isFraud] = 1 )
+		formatString: 0.00%
+		displayFolder: 3 Balance analysis
+		lineageTag: e93f51bd-bbdf-53ac-bc21-c310f11f64f1
+
+	measure 'Origin Emptied Rate (Legitimate)' = CALCULATE ( [Origin Emptied Rate], fact_transactions_agg[isFraud] = 0 )
+		formatString: 0.00%
+		displayFolder: 3 Balance analysis
+		lineageTag: 00ef24f6-a4e2-548f-a168-45f50e93ee6c
+
+	measure 'Destination Zero-Balance Rate' = DIVIDE ( SUM ( fact_transactions_agg[dest_zero_both_count] ), [Total Transactions] )
+		formatString: 0.00%
+		displayFolder: 3 Balance analysis
+		lineageTag: 730618aa-3214-54d5-a5af-8a357dd82dec
+
+	measure 'Origin Balance Error Rate' = DIVIDE ( SUM ( fact_transactions_agg[orig_error_count] ), [Total Transactions] )
+		formatString: 0.00%
+		displayFolder: 3 Balance analysis
+		lineageTag: 951f6c2e-df38-580d-ac96-0e0eab388657
+
+	measure 'Average Origin Balance Before' = DIVIDE ( SUM ( fact_transactions_agg[sum_oldbalanceOrg] ), [Total Transactions] )
+		formatString: #,0
+		displayFolder: 3 Balance analysis
+		lineageTag: 9b4f9eb5-b2aa-52bd-997a-1e0861b12040
+
+	measure 'Average Origin Balance After' = DIVIDE ( SUM ( fact_transactions_agg[sum_newbalanceOrig] ), [Total Transactions] )
+		formatString: #,0
+		displayFolder: 3 Balance analysis
+		lineageTag: c9a063ad-fd99-5022-978d-6c9d361a8293
+
+	measure 'Average Destination Balance Before' = DIVIDE ( SUM ( fact_transactions_agg[sum_oldbalanceDest] ), [Total Transactions] )
+		formatString: #,0
+		displayFolder: 3 Balance analysis
+		lineageTag: d7e42471-2ea6-591d-8982-a7b6dc2bcc1a
+
+	measure 'Average Destination Balance After' = DIVIDE ( SUM ( fact_transactions_agg[sum_newbalanceDest] ), [Total Transactions] )
+		formatString: #,0
+		displayFolder: 3 Balance analysis
+		lineageTag: c0d27820-d6a6-5400-a97f-d9c055dc7bec
+
+	measure 'Fraud Records (detail table)' = COUNTROWS ( fraud_transactions )
+		formatString: #,0
+		displayFolder: 9 Validation
+		lineageTag: 40b23509-fa65-531a-a61b-d637c44fb6a2
+
+	measure 'KPI Check' = VAR t = CALCULATE ( [Total Transactions], REMOVEFILTERS () ) VAR f = CALCULATE ( [Fraud Transactions], REMOVEFILTERS () ) RETURN IF ( t = MAX ( kpi_summary[total_transactions] ) && f = MAX ( kpi_summary[fraud_transactions] ) && f = CALCULATE ( [Fraud Records (detail table)], REMOVEFILTERS () ), "✔ Totals match the exported KPI table", "✖ Totals differ from the KPI table: check the data folder" )
+		displayFolder: 9 Validation
+		lineageTag: a472f77c-3b40-5d83-bd84-44161c2796bf
+
+	column 'step'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 6c6907f1-1819-5938-b749-5e76a504148c
+		summarizeBy: none
+		sourceColumn: step
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'type'
+		dataType: string
+		isHidden
+		lineageTag: cc3b7d34-ebe4-5603-b531-010ecf3d529a
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'isFraud'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: a7b77fbd-a38e-59bb-9b3f-68d350aefb01
+		summarizeBy: none
+		sourceColumn: isFraud
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'isFlaggedFraud'
+		dataType: int64
+		formatString: 0
+		lineageTag: 562eb5eb-ea7e-5354-a2aa-d10c21ebba65
+		summarizeBy: none
+		sourceColumn: isFlaggedFraud
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'amount_bucket'
+		dataType: string
+		isHidden
+		lineageTag: dd875eb3-f90d-54de-81a8-d2f3e4fbcf95
+		summarizeBy: none
+		sourceColumn: amount_bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dest_type'
+		dataType: string
+		lineageTag: 085a4dba-f9d0-5dc3-b68e-0732c1ce4aa4
+		summarizeBy: none
+		sourceColumn: dest_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'txn_count'
+		dataType: int64
+		formatString: 0
+		lineageTag: ab452b5b-ac03-5165-b8ff-1ec4fa63fdd7
+		summarizeBy: sum
+		sourceColumn: txn_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'total_amount'
+		dataType: double
+		lineageTag: f6a45137-4993-5a74-810b-8f57fd782b4f
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'sum_oldbalanceOrg'
+		dataType: double
+		lineageTag: 181e4eef-c771-5bb1-8b24-c3ff0387d166
+		summarizeBy: sum
+		sourceColumn: sum_oldbalanceOrg
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'sum_newbalanceOrig'
+		dataType: double
+		lineageTag: 161182a3-3e74-5b19-852f-f73a80ad769e
+		summarizeBy: sum
+		sourceColumn: sum_newbalanceOrig
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'sum_oldbalanceDest'
+		dataType: double
+		lineageTag: 2ae613e0-a088-5f2e-9794-fa06d2bb2892
+		summarizeBy: sum
+		sourceColumn: sum_oldbalanceDest
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'sum_newbalanceDest'
+		dataType: double
+		lineageTag: e0e3d30e-be77-5c15-9f06-eee15446d9a7
+		summarizeBy: sum
+		sourceColumn: sum_newbalanceDest
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'orig_emptied_count'
+		dataType: int64
+		formatString: 0
+		lineageTag: bf69a17c-bac5-50d6-afd2-3b58f8c87237
+		summarizeBy: sum
+		sourceColumn: orig_emptied_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'orig_error_count'
+		dataType: int64
+		formatString: 0
+		lineageTag: e80bd924-1c69-5518-a86b-746efa682de3
+		summarizeBy: sum
+		sourceColumn: orig_error_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dest_zero_both_count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c6c5d58-f161-5d99-af9f-ecfe25788b7b
+		summarizeBy: sum
+		sourceColumn: dest_zero_both_count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'fact_transactions_agg' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\fact_transactions_agg.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"step", Int64.Type}, {"type", type text}, {"isFraud", Int64.Type}, {"isFlaggedFraud", Int64.Type}, {"amount_bucket", type text}, {"dest_type", type text}, {"txn_count", Int64.Type}, {"total_amount", type number}, {"sum_oldbalanceOrg", type number}, {"sum_newbalanceOrig", type number}, {"sum_oldbalanceDest", type number}, {"sum_newbalanceDest", type number}, {"orig_emptied_count", Int64.Type}, {"orig_error_count", Int64.Type}, {"dest_zero_both_count", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

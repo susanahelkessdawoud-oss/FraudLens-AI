@@ -1,0 +1,31 @@
+table 'dim_fraud_status'
+	lineageTag: b5944019-1f61-5b75-87f5-132af35eedbf
+
+	column 'isFraud'
+		dataType: int64
+		formatString: 0
+		lineageTag: bdfefd7c-4544-5f53-b472-7d7c7e8b4f0e
+		summarizeBy: none
+		sourceColumn: isFraud
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fraud_status'
+		dataType: string
+		lineageTag: 28e3d712-911e-5540-95ba-7b92fd202ee9
+		summarizeBy: none
+		sourceColumn: fraud_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_fraud_status' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\dim_fraud_status.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"isFraud", Int64.Type}, {"fraud_status", type text}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

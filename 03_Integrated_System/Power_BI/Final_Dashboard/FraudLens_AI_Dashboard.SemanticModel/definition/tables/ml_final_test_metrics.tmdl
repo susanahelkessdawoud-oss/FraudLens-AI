@@ -1,0 +1,166 @@
+table 'ml_final_test_metrics'
+	lineageTag: c8b65bb3-07ba-5d64-8c92-885b78baedf5
+
+	measure 'Test Precision (recorded)' = MAX ( ml_final_test_metrics[precision] )
+		formatString: 0.0000
+		displayFolder: Final model (recorded)
+		lineageTag: 57c29235-3468-541e-a95e-0b26a6a24aec
+
+	measure 'Test Recall (recorded)' = MAX ( ml_final_test_metrics[recall] )
+		formatString: 0.0000
+		displayFolder: Final model (recorded)
+		lineageTag: c2cb55ff-c69c-571c-a82f-f39764ab50a4
+
+	measure 'Test F1 (recorded)' = MAX ( ml_final_test_metrics[f1] )
+		formatString: 0.0000
+		displayFolder: Final model (recorded)
+		lineageTag: 8ec7e85f-e945-5d46-a951-51eb6ff61ca6
+
+	measure 'Test ROC-AUC (recorded)' = MAX ( ml_final_test_metrics[roc_auc] )
+		formatString: 0.0000
+		displayFolder: Final model (recorded)
+		lineageTag: 4990870f-2dad-59fa-8c23-102841ce069a
+
+	measure 'Test PR-AUC (recorded)' = MAX ( ml_final_test_metrics[pr_auc] )
+		formatString: 0.0000
+		displayFolder: Final model (recorded)
+		lineageTag: 4e1915c4-a3c5-5d00-a56c-92a0bac5e6ec
+
+	measure 'Test Accuracy (recorded)' = MAX ( ml_final_test_metrics[accuracy] )
+		formatString: 0.0000
+		displayFolder: Final model (recorded)
+		lineageTag: e657374e-c9e5-540c-b39d-171d50cc6a95
+
+	measure 'Test False Positives (recorded)' = MAX ( ml_final_test_metrics[fp] )
+		formatString: #,0
+		displayFolder: Final model (recorded)
+		lineageTag: 8b04c13b-2069-5207-b0dc-7543b490aaca
+
+	measure 'Test False Negatives (recorded)' = MAX ( ml_final_test_metrics[fn] )
+		formatString: #,0
+		displayFolder: Final model (recorded)
+		lineageTag: 95117aaf-d271-5170-8f33-774321fbfe42
+
+	measure 'Final Model Name' = MAX ( ml_final_test_metrics[model] )
+		displayFolder: Final model (recorded)
+		lineageTag: 38176f07-6fec-5110-b3f5-1a1c4d484e02
+
+	column 'model'
+		dataType: string
+		lineageTag: 51efb730-aec2-519d-9845-e74cc9d056a6
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'split'
+		dataType: string
+		lineageTag: d26d644d-acfd-5291-9e41-f23564b64cd8
+		summarizeBy: none
+		sourceColumn: split
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'accuracy'
+		dataType: double
+		lineageTag: ca578510-eb76-5630-b01a-164f7ad885d3
+		summarizeBy: none
+		sourceColumn: accuracy
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'precision'
+		dataType: double
+		lineageTag: 3850c673-907d-5566-b84b-603cef6052bb
+		summarizeBy: none
+		sourceColumn: precision
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'recall'
+		dataType: double
+		lineageTag: 9502be5b-1105-590d-9732-02fb0bf897d3
+		summarizeBy: none
+		sourceColumn: recall
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'f1'
+		dataType: double
+		lineageTag: dfb41990-3afb-526b-ad92-e5cb5f7c929f
+		summarizeBy: none
+		sourceColumn: f1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fpr'
+		dataType: double
+		lineageTag: 0cf25544-f388-5c25-92ac-8719a262dd28
+		summarizeBy: none
+		sourceColumn: fpr
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'roc_auc'
+		dataType: double
+		lineageTag: 2ddd062d-a770-5d00-8100-b72843cf0e1a
+		summarizeBy: none
+		sourceColumn: roc_auc
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'pr_auc'
+		dataType: double
+		lineageTag: f3c987e5-89cc-5cf7-abdc-3b4859dcd3cb
+		summarizeBy: none
+		sourceColumn: pr_auc
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'tp'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6aadcc7f-3f32-5bf1-9566-b45b46dcbfbd
+		summarizeBy: none
+		sourceColumn: tp
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fp'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8ab62780-c4f4-57db-aa0a-517bd259eddb
+		summarizeBy: none
+		sourceColumn: fp
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fn'
+		dataType: int64
+		formatString: 0
+		lineageTag: 69d08923-6181-5a61-a4a1-de4c12de489e
+		summarizeBy: none
+		sourceColumn: fn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'tn'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6fe0b7fc-befb-5205-94e8-de493559d0a4
+		summarizeBy: none
+		sourceColumn: tn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ml_final_test_metrics' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\ml_final_test_metrics.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"model", type text}, {"split", type text}, {"accuracy", type number}, {"precision", type number}, {"recall", type number}, {"f1", type number}, {"fpr", type number}, {"roc_auc", type number}, {"pr_auc", type number}, {"tp", Int64.Type}, {"fp", Int64.Type}, {"fn", Int64.Type}, {"tn", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

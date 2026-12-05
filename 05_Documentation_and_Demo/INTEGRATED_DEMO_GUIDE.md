@@ -7,7 +7,7 @@
 1. The Big Data notebook has been run once in Colab. This produced `04_Datasets_and_Artifacts/Dashboard_Data/*.csv` and `Processed_Datasets/dest_step_history.parquet` on your Drive.
 2. The ML notebook has been run (the shipped copy is already executed). This produced `Saved_Model_Pipeline/` and the `ml_*` Power BI tables.
 3. Python environment installed (`pip install -r 05_Documentation_and_Demo/requirements.txt`).
-4. Power BI report built on Windows and saved as `03_Integrated_System/Power_BI/FraudLens_AI_Dashboard.pbix` (`powerbi_guide.md`), then **Refresh** clicked once.
+4. Power BI: `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` opened in Power BI Desktop, refreshed and saved as `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbix` (`POWER_BI_EXECUTION_GUIDE.md`).
 
 ## B. Open these windows before you start
 

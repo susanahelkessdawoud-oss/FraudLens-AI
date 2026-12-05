@@ -18,7 +18,7 @@ FraudLens AI processes 6.36 million **synthetic** PaySim mobile-money transactio
 |---|---|
 | ✅ **Implemented and tested** (in this repository's build environment) | ML notebook executed end to end; 3 algorithms with CV and tuning; test evaluation; validation-based risk tiers; exact TreeSHAP (local accuracy < 1e-8, brute-force cross-check); saved pipeline reloads with identical scores; Streamlit app **logic** (pytest: validation, history modes, notebook-to-app score equality on all 5,123 queue rows, review log); integrated demo notebook; Power BI data tables and their consistency checks |
 | 🟡 **Implemented, not yet executed** | **All PySpark stages** (ingestion, cleaning, Spark SQL, joins, Window functions, Parquet, MLlib, Power BI export, the §11c Spark → ML history export). PySpark/Java could not be installed here. The code is statically checked, its non-Spark cells were run on the full data, and its numbers come from an equivalent **pandas reference pipeline**; the first Colab run self-checks against them. **Streamlit UI in a real runtime:** tests are written (`test_app_ui_real.py`) and skip without Streamlit. Official `shap` package cross-check: runs automatically in Colab |
-| ⏳ **Pending deliverables** | Native Power BI **`.pbix`** (needs Power BI Desktop on Windows; full build kit included); Power BI and Streamlit screenshots; team names on covers |
+| ⏳ **Pending deliverables** | Native Power BI **`.pbix`**: the ready-to-open Power BI Project (`.pbip`) is included, and you save it as `.pbix` in Power BI Desktop; Power BI and Streamlit screenshots; team names on covers |
 
 Details, commands and evidence: [`05_Documentation_and_Demo/FINAL_VERIFICATION_CHECKLIST.md`](05_Documentation_and_Demo/FINAL_VERIFICATION_CHECKLIST.md) and [`AUDIT_REPORT.md`](05_Documentation_and_Demo/AUDIT_REPORT.md).
 
@@ -104,7 +104,18 @@ Scores are labelled **risk scores (not probabilities)**, and every page states t
 
 ## Power BI dashboard
 
-Four pages: **Executive Overview**, **Fraud Analysis** (incl. false alarms by tier), **Transaction Analysis**, **Machine Learning Performance**. The build kit in [`03_Integrated_System/Power_BI/`](03_Integrated_System/Power_BI) contains the guide, the Power Query M script for 20 tables, the data model and relationships, the DAX measures, the page-by-page design, the theme and the expected KPI values. **Status: the native `.pbix` is pending** (it can only be built in Power BI Desktop on Windows). A tested HTML twin of the Big Data pages is included:
+A ready-to-open **Power BI Project** is in [`03_Integrated_System/Power_BI/Final_Dashboard/`](03_Integrated_System/Power_BI/Final_Dashboard): `FraudLens_AI_Dashboard.pbip`, with the semantic model in TMDL (16 tables from the exported CSVs, 15 many-to-one relationships, 51 DAX measures) and the report in PBIR (4 pages, 55 visuals, FraudLens AI navy/blue/teal theme).
+
+| Page | Content |
+|---|---|
+| Executive Overview | total transactions, fraud transactions, fraud rate, fraud amount, rule-flagged frauds; fraud vs legitimate; fraud trend by simulated day; fraud by type; type distribution |
+| Fraud Investigation | risk-tier and type slicers; alerts, TP, false alarms, missed frauds, recall; tier table; fraud by tier; fraud amount by size; risk-score distribution; ranked investigation queue with the main SHAP reason |
+| Transaction Analysis | type / fraud-status / day slicers; volume by type; amount distribution; daily trend; origin-emptied rate fraud vs legitimate; balance-pattern table |
+| Machine Learning Performance | recorded test precision, recall, F1, ROC-AUC, PR-AUC, FP, FN; validation PR-AUC default vs tuned; comparison table of the 3 algorithms; confusion matrix; SHAP top 10; cross-validation |
+
+**How to open it:** extract the project to `C:\FraudLens_AI`, open `FraudLens_AI_Dashboard.pbip` in Power BI Desktop, click **Refresh**, then **File › Save as › FraudLens_AI_Dashboard.pbix**. Step by step (preview settings, parameter, verification, refresh later): [`POWER_BI_EXECUTION_GUIDE.md`](03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md).
+
+**Status:** the project files are generated and validated by script ([`KPI_VALIDATION_REPORT.md`](03_Integrated_System/Power_BI/Final_Dashboard/KPI_VALIDATION_REPORT.md): 130/130 checks; all 44 KPIs equal the recorded project results). Opening them in Power BI Desktop, the `.pbix` file and the Power BI screenshots are **pending** (Desktop is not available in the build environment). A tested HTML twin of the Big Data pages is included:
 
 ![HTML twin dashboard, page 1](05_Documentation_and_Demo/Screenshots/html_page1_executive_overview.png)
 
@@ -146,7 +157,7 @@ pip install -r 05_Documentation_and_Demo\requirements.txt
 | 2 · ML notebook | Colab or local Jupyter | `02_Machine_Learning_Project/02_Machine_Learning.ipynb` → Run all (about 25 min). The shipped copy is already executed |
 | 3 · Integrated demo | local | `03_Integrated_System/03_Integrated_Pipeline_Demo.ipynb` → Run all (about 1 min) |
 | 4 · App | local | `streamlit run 03_Integrated_System/Streamlit_App/app.py` |
-| 5 · Power BI | Windows | follow `03_Integrated_System/Power_BI/powerbi_guide.md`, check the cards against `expected_values.md` |
+| 5 · Power BI | Windows | open `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` → Refresh → Save as `.pbix` (`POWER_BI_EXECUTION_GUIDE.md`) |
 
 Step-by-step instructions: [`EXECUTION_GUIDE.md`](05_Documentation_and_Demo/EXECUTION_GUIDE.md). Demo scripts: [Big Data](05_Documentation_and_Demo/BIG_DATA_DEMO_GUIDE.md) · [ML](05_Documentation_and_Demo/ML_DEMO_GUIDE.md) · [Integrated](05_Documentation_and_Demo/INTEGRATED_DEMO_GUIDE.md).
 

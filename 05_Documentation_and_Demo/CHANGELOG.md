@@ -1,5 +1,12 @@
 # Change log
 
+## Power BI dashboard (2026-12-05)
+* New `03_Integrated_System/Power_BI/Final_Dashboard/`: **FraudLens_AI_Dashboard.pbip**, a Power BI Project with a TMDL semantic model (16 tables imported from the existing CSV exports through one `DataFolder` parameter; 15 many-to-one single-direction relationships; 51 DAX measures, incl. a `KPI Check`) and a PBIR report (4 pages, 55 visuals, page navigator, slicers, navy/blue/teal theme, synthetic-data disclaimer on every page).
+* Generated from one spec (`tools/pbip_spec.py`, `tools/build_pbip.py`) and validated by `tools/validate_pbip.py`: 130/130 checks; 44 KPIs equal the recorded project results (`KPI_VALIDATION_REPORT.md`).
+* Readable copies: `PowerQuery_M_Scripts.m`, `DAX_Measures.dax`, `DATA_MODEL.md`, `FraudLens_AI_Theme.json`; beginner guide `POWER_BI_EXECUTION_GUIDE.md`.
+* Account identifiers are removed from the investigation queue in Power Query. No data, metric or model result was changed.
+* Not executed here: opening in Power BI Desktop, `.pbix`, Power BI screenshots (Desktop unavailable in the build environment).
+
 ## FraudLens AI audit (2026-12-05), branch `fraudlens-ai-audit`
 
 Baseline: `Payment_Fraud_Investigation_Assistant_COMPLETE.zip`, kept unchanged on branch `main`. Reasons and evidence for each change: `AUDIT_REPORT.md`.

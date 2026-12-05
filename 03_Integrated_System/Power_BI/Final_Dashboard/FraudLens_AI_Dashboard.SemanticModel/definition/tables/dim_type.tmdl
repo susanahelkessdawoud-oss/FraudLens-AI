@@ -1,0 +1,41 @@
+table 'dim_type'
+	lineageTag: 11b0072c-475d-51c8-a63c-08a5dbeed6b7
+
+	column 'type'
+		dataType: string
+		lineageTag: 84d8a09b-34e8-5686-859e-220e6c890354
+		summarizeBy: none
+		sourceColumn: type
+		sortByColumn: 'type_order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'type_order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 91f85320-d8ad-50b2-a238-b59e6ff24617
+		summarizeBy: none
+		sourceColumn: type_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'is_fraud_prone'
+		dataType: int64
+		formatString: 0
+		lineageTag: 57aef1c1-76d4-59fd-9cf7-5c4414635918
+		summarizeBy: none
+		sourceColumn: is_fraud_prone
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'dim_type' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\dim_type.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"type", type text}, {"type_order", Int64.Type}, {"is_fraud_prone", Int64.Type}}, "en-US")
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table
