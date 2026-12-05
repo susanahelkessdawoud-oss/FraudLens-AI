@@ -1,6 +1,6 @@
 // Power Query (M) for every table. In Power BI Desktop:
 // 1) Home > Transform data > New Parameter: name = DataFolder, type = Text,
-//    value = full path of 04_Datasets_and_Artifacts\Dashboard_Data WITH a trailing backslash, e.g. G:\My Drive\Payment_Fraud_Investigation_Assistant\04_Datasets_and_Artifacts\Dashboard_Data\
+//    value = full path of 04_Datasets_and_Artifacts\Dashboard_Data WITH a trailing backslash, e.g. G:\My Drive\FraudLens_AI\04_Datasets_and_Artifacts\Dashboard_Data\
 // 2) Home > New Source > Blank Query > Advanced Editor, paste ONE block below,
 //    then rename the query to the name in the comment above the block.
 // Types are set with culture "en-US" so decimals parse correctly on any Windows locale.

@@ -9,7 +9,7 @@ The working HTML version of this design is `01_Big_Data_Project/dashboard/fraud_
 
 | Element | Specification |
 |---|---|
-| Title bar | Rectangle, fill `#0f2747`, height 60 px. Text box: "Big Data Financial Fraud Detection". Page subtitle on the right. |
+| Title bar | Rectangle, fill `#0f2747`, height 60 px. Text box: "FraudLens AI · Turning Financial Data into Fraud Intelligence". Page subtitle on the right. |
 | Navigation | 4 buttons (Insert › Buttons › Navigator › Page navigator), top right of the title bar |
 | Slicer row (pages 1–3) | `dim_time[day]` (between slider), `dim_time[hour_of_day]` (between slider), `dim_type[type]` (tile buttons, multi-select), `dim_fraud_status[fraud_status]` (dropdown). Sync them across pages 1–3: View › Sync slicers. |
 | Description | Page 1 only: one-line text box under the title, "6.36M PaySim mobile-money transactions processed with PySpark; fraud patterns and ML results". |

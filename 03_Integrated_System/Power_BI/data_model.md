@@ -44,7 +44,7 @@ The raw 6.36M-row table is **not** loaded into Power BI. Spark pre-aggregates it
 | `ml_cross_validation` | 3-fold CV results (mean ± std) on the development sample |
 | `ml_final_test_metrics` | one row: final model on test (accuracy, precision, recall, F1, FPR, ROC-AUC, PR-AUC, TP/FP/FN/TN) |
 | `ml_confusion_matrix` | actual × predicted counts (test) |
-| `ml_risk_tiers` | High / Medium / Low: transactions, actual fraud, **false alarms**, precision, cumulative recall |
+| `ml_risk_tiers` | tiers in use (High / Low; Medium only if validation justified it): transactions, actual fraud, **false alarms**, precision, cumulative recall |
 | `ml_shap_importance` | global mean \|SHAP\| per feature |
 | `ml_test_predictions_agg` | step × type × tier × outcome (TP/FP/FN/TN): transactions, amount, fraud, used for trends and false-alarm analysis |
 

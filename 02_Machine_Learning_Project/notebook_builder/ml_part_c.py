@@ -6,8 +6,8 @@ M(r"""---
 ### Thresholds and risk tiers are chosen on VALIDATION evidence
 * **Decision threshold** = the F1-optimal threshold on validation.
 * **High tier**: score ≥ the higher of the decision threshold and the lowest threshold with **≥ 95 % precision on validation** (alerts that are almost always real).
-* **Medium tier (watch list)**: the band just below High, extended down to the lowest score at which the band is still **more likely to be fraud than an average in-scope transaction, measured on validation** (lift > 1). It collects borderline cases that deserve a human look.
-  *Evidence behind this choice:* a fixed recall target leaves Medium empty, because the model already exceeds 99 % recall at the decision threshold. A stricter lift ≥ 2 was also tried, and no band below the threshold reaches it (the best is about 1.6×). The scores are almost perfectly bimodal, so the natural "above the base rate" criterion is used.
+* **Medium tier (watch list): pre-registered rule.** It is used only if validation shows a band just below High that is **at least 5× more likely to be fraud than an average in-scope transaction** (lift ≥ 5) **and holds at least 5 validation frauds**. Otherwise the Medium tier is **not used**, and investigators with spare capacity simply work further down the ranked queue (a capacity-based "top-K" policy needs no extra threshold).
+  *Why this rule:* an earlier version used lift > 1, which produced a "watch list" of about 650 test cases containing 2 frauds (0.3 % precision): operationally useless. A watch list must at least concentrate fraud several times above the base rate. The table below shows the validation evidence for every band under the High threshold.
 * **Low tier**: everything below.
 
 Then the **untouched test split is used once** to report final numbers.
@@ -15,11 +15,26 @@ Then the **untouched test split is used once** to report final numbers.
 **Score interpretation:** the model outputs a *risk score* between 0 and 1. With class weighting it is **not a calibrated probability**. Reliability is checked below, and the app labels it "risk score", never "probability of fraud".""")
 P(r"""THR = MD.best_f1_threshold(yva, s_val)
 T_HIGH = max(MD.threshold_for_precision(yva, s_val, 0.95), THR)
-T_MED = MD.threshold_for_band_lift(yva, s_val, upper=T_HIGH, min_lift=1.0)
-band = (s_val >= T_MED) & (s_val < T_HIGH)
-print(f"Validation evidence: Medium band holds {band.sum():,} transactions with {yva[band].sum()} fraud "
-      f"(rate {yva[band].mean():.4%} vs prevalence {yva.mean():.4%} → lift {yva[band].mean()/yva.mean():.1f}×)")
-print(f"Decision threshold (F1-opt on validation): {THR:.4f} | High tier ≥ {T_HIGH:.4f} | Medium tier ≥ {T_MED:.4f}")
+MEDIUM_MIN_LIFT, MEDIUM_MIN_FRAUDS = 5.0, 5          # pre-registered watch-list rule (validation only)
+T_MED = MD.threshold_for_band_lift(yva, s_val, upper=T_HIGH, min_lift=MEDIUM_MIN_LIFT, min_frauds=MEDIUM_MIN_FRAUDS)
+MEDIUM_USED = T_MED < T_HIGH
+TIERS = ["High", "Medium", "Low"] if MEDIUM_USED else ["High", "Low"]
+# Validation evidence for every band under the High threshold (no test data involved)
+prev_ = yva.mean(); cuts_ = [T_HIGH] + [c for c in [0.5, 0.1, 0.01, 0.001] if c < T_HIGH] + [0.0]
+band_rows = []
+for hi_, lo_ in zip(cuts_[:-1], cuts_[1:]):
+    m_ = (s_val >= lo_) & (s_val < hi_)
+    band_rows.append({"validation score band": f"[{lo_:g}, {hi_:.4f})", "transactions": int(m_.sum()), "frauds": int(yva[m_].sum()),
+                      "fraud_rate": yva[m_].mean() if m_.any() else np.nan, "lift_vs_prevalence": (yva[m_].mean() / prev_) if m_.any() else np.nan})
+band_tab = pd.DataFrame(band_rows); savetab(band_tab, "06_tier_policy_validation.csv"); display(band_tab.round(5))
+print(f"Validation prevalence (in scope): {prev_:.4%}. Rule: Medium needs lift ≥ {MEDIUM_MIN_LIFT:g}× and ≥ {MEDIUM_MIN_FRAUDS} frauds.")
+if MEDIUM_USED:
+    band = (s_val >= T_MED) & (s_val < T_HIGH)
+    print(f"→ Medium tier USED: band holds {band.sum():,} validation transactions with {yva[band].sum()} fraud (lift {yva[band].mean()/prev_:.1f}×)")
+else:
+    print("→ No band below High meets the rule, so the Medium tier is NOT USED. Tiers: High (alert) and Low (no alert); "
+          "the queue stays ranked, so extra capacity goes to the next-highest scores.")
+print(f"Decision threshold (F1-opt on validation): {THR:.4f} | High tier ≥ {T_HIGH:.4f}" + (f" | Medium tier ≥ {T_MED:.4f}" if MEDIUM_USED else ""))
 t0 = time.time(); s_te = final_pipe.predict_proba(Xte)[:, 1]; print(f"Scored {len(yte):,} test rows in {time.time()-t0:.1f}s")
 TEST = MD.metrics(yte, s_te, THR)
 summary = pd.DataFrame([{k: TEST[k] for k in ["accuracy", "precision", "recall", "f1", "fpr", "roc_auc", "pr_auc", "tp", "fp", "fn", "tn"]}],
@@ -45,7 +60,7 @@ savefig(fig, "06_confusion_roc_pr.png")""")
 M(r"""### Risk tiers and false alarms (the *Watch* item: "quantify false alarms and fraud recall")""")
 P(r"""tier_te = MD.assign_tier(s_te, T_HIGH, T_MED)
 rows = []
-for t in ["High", "Medium", "Low"]:
+for t in TIERS:
     m_ = tier_te == t
     rows.append({"tier": t, "score_range": f"≥ {T_HIGH:.3f}" if t == "High" else (f"{T_MED:.3f} – {T_HIGH:.3f}" if t == "Medium" else f"< {T_MED:.3f}"),
                  "transactions": int(m_.sum()), "actual_fraud": int(yte[m_].sum()), "false_alarms": int((yte[m_] == 0).sum()) if t != "Low" else 0,   # Low is not alerted → no alarms
@@ -55,10 +70,11 @@ tiers = pd.DataFrame(rows)
 tiers["cumulative_recall"] = tiers.share_of_all_fraud.cumsum()
 tiers["investigations_needed_cumulative"] = tiers.transactions.cumsum()
 savetab(tiers, "06_risk_tiers_test.csv"); display(tiers.round(4))
-print("false_alarms = legitimate transactions that the tier puts in front of an investigator (High = alert, Medium = watch list); the Low tier raises no alert.")
+print("false_alarms = legitimate transactions that the tier puts in front of an investigator (High = alert" + (", Medium = watch list" if MEDIUM_USED else "") + "); the Low tier raises no alert.")
 print(f"High-tier precision on test: {tiers.loc[0, 'precision_in_tier']:.4f} (criterion ≥ 0.90 → {'met' if tiers.loc[0, 'precision_in_tier'] >= 0.90 else 'NOT met'})")
-print(f"Reviewing High + Medium ({tiers.loc[1, 'investigations_needed_cumulative']:,} of {len(yte):,} test transactions, "
-      f"{100*tiers.loc[1, 'investigations_needed_cumulative']/len(yte):.3f} %) catches {100*tiers.loc[1, 'cumulative_recall']:.2f} % of fraud")""")
+k_ = len(TIERS) - 2   # last alerted tier
+print(f"Reviewing all alerted tiers ({tiers.loc[k_, 'investigations_needed_cumulative']:,} of {len(yte):,} test transactions, "
+      f"{100*tiers.loc[k_, 'investigations_needed_cumulative']/len(yte):.3f} %) catches {100*tiers.loc[k_, 'cumulative_recall']:.2f} % of fraud")""")
 M(r"""### Error analysis: what does the model miss, and what does it wrongly flag?""")
 P(r"""te_raw = scope[split == "test"].copy()
 te_raw["score"] = s_te; te_raw["pred"] = (s_te >= THR).astype(int); te_raw["tier"] = tier_te
@@ -212,8 +228,11 @@ schema = {"raw_input_columns": FE.RAW_COLUMNS, "scope_types": FE.SCOPE_TYPES, "a
           "model_features": list(Xtr.columns), "pipeline_adds": ["amount_type_zscore"],
           "feature_descriptions": FE.FEATURE_DESCRIPTIONS, "no_history_steps_sentinel": FE.NO_HISTORY_STEPS}
 json.dump(schema, open(MODEL_DIR / "feature_schema.json", "w"), indent=2)
-tiers_cfg = {"decision_threshold": THR, "high_threshold": T_HIGH, "medium_threshold": T_MED,
-             "rule": "chosen on the VALIDATION split: decision=F1-optimal; High=max(decision, precision>=0.95); Medium=lowest score where the band below High keeps a fraud rate above the prevalence (lift > 1)",
+tiers_cfg = {"decision_threshold": THR, "high_threshold": T_HIGH, "medium_threshold": (T_MED if MEDIUM_USED else None),
+             "medium_used": bool(MEDIUM_USED), "tiers": TIERS,
+             "rule": ("chosen on the VALIDATION split: decision=F1-optimal; High=max(decision, precision>=0.95); "
+                      f"Medium only if a band below High has lift >= {MEDIUM_MIN_LIFT:g}x prevalence and >= {MEDIUM_MIN_FRAUDS} frauds"
+                      + ("" if MEDIUM_USED else " -> no such band, Medium tier not used")),
              "score_label": "risk score (uncalibrated; not a probability)"}
 json.dump(tiers_cfg, open(MODEL_DIR / "risk_tiers.json", "w"), indent=2)
 card = {"model": f"{FINAL_ALG} ({FINAL_VERSION})", "params": BEST_PARAMS[FINAL_ALG] if FINAL_VERSION == "tuned" else "library defaults + class_weight=balanced",
@@ -227,11 +246,14 @@ reloaded = joblib.load(MODEL_PATH)
 same = np.allclose(reloaded.predict_proba(Xte.iloc[:5000])[:, 1], s_te[:5000])
 print(f"Saved {MODEL_PATH.name} ({MODEL_PATH.stat().st_size/1e6:.2f} MB); reload gives identical scores: {same}")
 assert same""")
-P(r"""# Investigation queue for the app: every High/Medium test transaction + a random sample of Low ones (test split = unseen data)
+P(r"""# Investigation queue for the app (test split = unseen data): every alerted test transaction, the 500 highest-scoring
+# non-alerted ones (capacity-based review) and a random sample of 3,000 other Low ones
 q = scope[split == "test"].copy()
 q["risk_score"] = s_te; q["tier"] = tier_te; q["predicted_suspicious"] = (s_te >= THR).astype(int)
-low_sample = q[q.tier == "Low"].sample(3000, random_state=SEED)
-queue = pd.concat([q[q.tier != "Low"], low_sample]).sort_values("risk_score", ascending=False)
+low_all = q[q.tier == "Low"]
+low_top = low_all.nlargest(500, "risk_score")            # next-highest scores: where spare investigator capacity goes
+low_sample = low_all.drop(low_top.index).sample(3000, random_state=SEED)   # plus a random sample for contrast
+queue = pd.concat([q[q.tier != "Low"], low_top, low_sample]).sort_values("risk_score", ascending=False)
 queue["transaction_ref"] = ["TX-" + str(int(s)).zfill(3) + "-" + str(i).zfill(7) for s, i in zip(queue.step, queue.row_id)]
 t0 = time.time()
 qX = Xte.loc[queue.index]; qS = explainer.shap_values(qX); qT = explainer.transform(qX)
@@ -254,7 +276,7 @@ cv_table.to_csv(DASH / "ml_cross_validation.csv", index=False)
 pd.DataFrame([{"model": f"{FINAL_ALG} ({FINAL_VERSION})", "split": "test", **{k: TEST[k] for k in ["accuracy", "precision", "recall", "f1", "fpr", "roc_auc", "pr_auc", "tp", "fp", "fn", "tn"]}}]).to_csv(DASH / "ml_final_test_metrics.csv", index=False)
 pd.DataFrame([("Fraud", "Fraud", TEST["tp"]), ("Legitimate", "Fraud", TEST["fp"]), ("Fraud", "Legitimate", TEST["fn"]), ("Legitimate", "Legitimate", TEST["tn"])],
              columns=["actual_label", "predicted_label", "count"]).to_csv(DASH / "ml_confusion_matrix.csv", index=False)
-tiers.assign(tier_order=[1, 2, 3]).to_csv(DASH / "ml_risk_tiers.csv", index=False)
+tiers.assign(tier_order=list(range(1, len(tiers) + 1))).to_csv(DASH / "ml_risk_tiers.csv", index=False)
 glob_.reset_index(names="feature")[["feature", "mean_abs_SHAP", "rank"]].to_csv(DASH / "ml_shap_importance.csv", index=False)
 te_raw.groupby(["step", "type", "tier", "outcome"], observed=True).agg(transactions=("amount", "size"), amount=("amount", "sum"), fraud=("isFraud", "sum")).reset_index() \
       .to_csv(DASH / "ml_test_predictions_agg.csv", index=False)

@@ -2,7 +2,8 @@ CELLS = []
 M = lambda s: CELLS.append(("markdown", s))  # noqa: E731
 P = lambda s: CELLS.append(("code", s))      # noqa: E731
 
-M(r"""# 💳 Payment Fraud Investigation Assistant: Machine Learning Notebook
+M(r"""# 🔎 FraudLens AI: Machine Learning Notebook
+*Turning Financial Data into Fraud Intelligence* · Explainable Mobile-Money Fraud Investigation Assistant (Field 03 · ID 11: Payment Fraud Investigation Assistant)
 **Field 03 · FinTech & Risk Analytics · ID 11.** *"Rank suspicious mobile-money transactions for human investigation. Explain amount and sequence anomalies; transaction review panel."* Dataset: **PaySim synthetic transactions**. Watch: *synthetic data; quantify false alarms and fraud recall.*
 
 This notebook covers all eight sections of the ML project specification:
@@ -21,7 +22,7 @@ This notebook covers all eight sections of the ML project specification:
 **Integration with the Big Data project:** the data comes from the same PaySim file processed by the PySpark pipeline in `01_Big_Data_Project`. When the Spark notebook has exported the ML feature table (`04_Datasets_and_Artifacts/Processed_Datasets/ml_features.parquet`), this notebook loads it. Otherwise it builds the identical features from the raw CSV with the shared module `fraud_assistant.features`. The saved pipeline feeds the Streamlit app and the Power BI ML page.""")
 
 M(r"""## 00 · Setup
-Works in **Google Colab** (mounts Drive, finds `Payment_Fraud_Investigation_Assistant/`) and **locally** (finds the project root automatically). No paths to edit.""")
+Works in **Google Colab** (mounts Drive, finds `FraudLens_AI/`) and **locally** (finds the project root automatically). No paths to edit.""")
 P(r"""import os, sys, time, json, glob, zipfile, shutil, warnings
 from pathlib import Path
 warnings.filterwarnings("ignore")
@@ -30,10 +31,10 @@ if IN_COLAB:
     from google.colab import drive
     drive.mount("/content/drive")
     DRIVE = Path("/content/drive/MyDrive")
-    ROOT = DRIVE / "Payment_Fraud_Investigation_Assistant"
+    ROOT = DRIVE / "FraudLens_AI"
     if not ROOT.exists():
-        zips = sorted(DRIVE.glob("Payment_Fraud_Investigation_Assistant*.zip"))
-        assert zips, "Upload Payment_Fraud_Investigation_Assistant_COMPLETE.zip to the top level of My Drive"
+        zips = sorted(DRIVE.glob("FraudLens_AI*.zip"))
+        assert zips, "Upload FraudLens_AI_FINAL_VERIFIED.zip to the top level of My Drive"
         with zipfile.ZipFile(zips[0]) as z: z.extractall(DRIVE)
     # the saved pipeline was built with scikit-learn 1.9.1; use the same version for identical results
     os.system(f"{sys.executable} -m pip install -q 'scikit-learn==1.9.1' shap")
@@ -70,7 +71,7 @@ M(r"""---
 Mobile-money operators process millions of transactions per day. Fraudsters take over customer accounts, **transfer** the balance to another account and **cash it out**. Fraud is extremely rare (about 1 in 775 transactions), so investigators cannot review everything, and fixed rules either miss fraud or raise floods of false alarms.
 
 ### Intended users and how the system is used
-* **Fraud investigators / analysts** at a mobile-money operator. They open the **Investigation Assistant** (Streamlit). It shows a **ranked queue** of transactions with a **risk score**, a **risk tier** and **plain-language reasons** (SHAP). They inspect details, then mark a transaction *reviewed*, *escalate* it, and add notes.
+* **Fraud investigators / analysts** at a mobile-money operator. They open the **FraudLens AI investigation app** (Streamlit). It shows a **ranked queue** of transactions with a **risk score**, a **risk tier** and **plain-language reasons** (SHAP). They inspect details, then mark a transaction *reviewed*, *escalate* it, and add notes.
 * **Risk managers** use the **Power BI** dashboard for aggregated monitoring: fraud KPIs, false-alarm volumes per tier, model performance.
 
 ### Why machine learning
@@ -80,7 +81,7 @@ Fraud is a non-linear combination of signals: amount vs balance, balance inconsi
 | Objective | Output | Success criterion (checked on the untouched test split) |
 |---|---|---|
 | Detect fraud | risk score per transaction + decision | **Fraud recall ≥ 0.95** at the decision threshold chosen on validation |
-| Keep false alarms manageable | risk tiers High / Medium / Low | **High-tier precision ≥ 0.90**, with false alarms per tier reported (*Watch* item) |
+| Keep false alarms manageable | risk tiers High / Low (+ Medium only if validation justifies it) | **High-tier precision ≥ 0.90**, with false alarms per tier reported (*Watch* item) |
 | Rank for investigation | ordered queue | **PR-AUC ≥ 0.90** (ranking quality under imbalance) |
 | Explain every alert | SHAP reasons | local accuracy: base + Σ SHAP = model score for every explained row |
 | Usable application | Streamlit app | validates input, never crashes on bad input, uses the same feature schema |

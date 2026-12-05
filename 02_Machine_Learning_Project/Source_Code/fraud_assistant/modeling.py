@@ -107,17 +107,18 @@ def threshold_for_precision(y, score, target_precision) -> float:
     return float(s[ok.max()]) if len(ok) else float(s[0])
 
 
-def threshold_for_band_lift(y, score, upper, min_lift=2.0) -> float:
+def threshold_for_band_lift(y, score, upper, min_lift=2.0, min_frauds=1) -> float:
     """Lowest threshold t such that the band [t, upper) on (validation) data still has a fraud rate of at least
-    min_lift x the overall prevalence, i.e. transactions in the band are at least `min_lift` times more likely to be
-    fraud than an average transaction. Returns `upper` if no such band exists (empty Medium tier)."""
+    min_lift x the overall prevalence AND contains at least `min_frauds` frauds, i.e. transactions in the band are at
+    least `min_lift` times more likely to be fraud than an average transaction, on enough evidence.
+    Returns `upper` if no such band exists (the Medium tier is then not used)."""
     y = np.asarray(y); score = np.asarray(score)
     m = score < upper
     s, yy = score[m], y[m]
     order = np.argsort(-s); s, yy = s[order], yy[order]
     n = np.arange(1, len(s) + 1); f = np.cumsum(yy)
     last = np.r_[s[1:] != s[:-1], True]
-    ok = np.where((f / n >= min_lift * y.mean()) & (f > 0) & last)[0]
+    ok = np.where((f / n >= min_lift * y.mean()) & (f >= max(min_frauds, 1)) & last)[0]
     return float(s[ok.max()]) if len(ok) else float(upper)
 
 
@@ -131,5 +132,7 @@ def metrics(y, score, thr) -> dict:
 
 
 def assign_tier(score, t_high, t_medium):
+    """High if score >= t_high; Medium if t_medium <= score < t_high; Low otherwise.
+    When the Medium tier is not used, pass t_medium = t_high (then only High and Low are produced)."""
     score = np.asarray(score)
     return np.where(score >= t_high, "High", np.where(score >= t_medium, "Medium", "Low"))

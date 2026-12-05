@@ -56,5 +56,4 @@ Model: **Hist Gradient Boosting (default)**
 | tier | transactions | actual fraud | false alarms | cumulative recall |
 |---|---|---|---|---|
 | High | 1,623 | 1,623 | 0 | 0.9963 |
-| Medium | 656 | 2 | 654 | 0.9975 |
-| Low | 551,135 | 4 | 0 | 1.0000 |
+| Low | 551,791 | 6 | 0 | 1.0000 |
