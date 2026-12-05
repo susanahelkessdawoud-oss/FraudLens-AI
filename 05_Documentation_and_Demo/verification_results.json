@@ -9,8 +9,5 @@
  "ML notebook execution": "wrote /home/claude/FraudLens-AI/02_Machine_Learning_Project/02_Machine_Learning.ipynb; total 1479s",
  "Integrated notebook execution": "wrote /home/claude/FraudLens-AI/03_Integrated_System/03_Integrated_Pipeline_Demo.ipynb; total 1s",
  "pytest, all suites (skips = Spark / real Streamlit absent here)": "56 passed, 14 skipped in 3.37s",
- "Big Data notebook harness (non-Spark cells, full data)": "HARNESS (run against FraudLens_AI_FINAL_VERIFIED.zip in a simulated My Drive): 28 cells OK, 8 Spark-only cells skipped, FAILED: none",
- "ZIP integrity (testzip)": "OK",
- "ZIP contains no raw dataset / caches": true,
- "ZIP member count": 274
+ "Big Data notebook harness (non-Spark cells, full data)": "HARNESS (run against FraudLens_AI_FINAL_VERIFIED.zip in a simulated My Drive): 28 cells OK, 8 Spark-only cells skipped, FAILED: none"
 }

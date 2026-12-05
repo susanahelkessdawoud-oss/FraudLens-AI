@@ -1,4 +1,6 @@
-> **Faster route (recommended):** a ready-made Power BI Project is in `Final_Dashboard/`. Open `FraudLens_AI_Dashboard.pbip`, click Refresh, save as PBIX (`Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md`). This page is the manual fallback.
+> **Finished report (recommended):** `Payment_Fraud_Dashboard.pbix` in this folder, tested in Power BI Desktop. Its source and guide are in `Final_Dashboard/` (`POWER_BI_EXECUTION_GUIDE.md`). This page is the manual fallback.
+
+> **Superseded (5 Dec 2026).** This file belongs to the earlier *build-it-by-hand* kit. The finished, tested report is `Payment_Fraud_Dashboard.pbix` in this folder; its model, DAX, design and checks are in `Final_Dashboard/` (`DATA_MODEL.md`, `DAX_Measures.dax`, `PowerQuery_M_Scripts.m`, `DASHBOARD_DESIGN.md`, `POWER_BI_TEST_REPORT.md`). It is kept for reference (the Colab notebook still rewrites `power_query.m` and `expected_values.md`).
 
 # Power BI guide: connect the Spark outputs and build the dashboard
 
@@ -61,7 +63,7 @@ Create a `_Measures` table and add every measure from `dax_measures.md`. Set the
 | ML page | Cards equal the "Machine Learning page" section of `expected_values.md` (final model, test split) |
 | Predictions vs labels | Confusion-matrix rows are actual labels, columns are predictions; titles say so |
 
-Then **File › Save as** `03_Integrated_System/Power_BI/FraudLens_AI_Dashboard.pbix`. Take one screenshot per page (Windows: `Win + Shift + S`) and save them as `05_Documentation_and_Demo/Screenshots/pbi_page1_executive.png` … `pbi_page4_ml.png`. These are the "screenshots of every dashboard page" deliverable.
+Then **File › Save as** a new `.pbix` (the tested report is already `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix`). Take one screenshot per page (Windows: `Win + Shift + S`).
 
 ## Refreshing after re-running Spark
 

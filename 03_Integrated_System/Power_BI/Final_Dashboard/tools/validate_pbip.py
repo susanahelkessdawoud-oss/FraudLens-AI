@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent
 ROOT = OUT.parents[2]
 DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "04_Datasets_and_Artifacts"
-SM, RP = OUT / "FraudLens_AI_Dashboard.SemanticModel", OUT / "FraudLens_AI_Dashboard.Report"
+SM, RP = OUT / "Payment_Fraud_Dashboard.SemanticModel", OUT / "Payment_Fraud_Dashboard.Report"
 results = []          # (section, check, ok, detail)
 
 
@@ -36,7 +36,7 @@ def check(section, name, ok, detail=""):
 
 
 # ------------------------------------------------------------------ A. structure
-required = [OUT / "FraudLens_AI_Dashboard.pbip", RP / "definition.pbir", RP / "definition" / "version.json", RP / "definition" / "report.json",
+required = [OUT / "Payment_Fraud_Dashboard.pbip", RP / "definition.pbir", RP / "definition" / "version.json", RP / "definition" / "report.json",
             RP / "definition" / "pages" / "pages.json", SM / "definition.pbism", SM / "definition" / "model.tmdl",
             SM / "definition" / "database.tmdl", SM / "definition" / "relationships.tmdl", SM / "definition" / "expressions.tmdl",
             RP / "StaticResources" / "RegisteredResources" / "FraudLens_AI_Theme.json"]
@@ -254,16 +254,18 @@ kpi_row("1", "card", "Total Transactions", T, kpi.total_transactions, "kpi_summa
 kpi_row("1", "card", "Fraud Transactions", FR, kpi.fraud_transactions, "kpi_summary.csv")
 kpi_row("1", "card", "Fraud Rate (%)", 100 * FR / T, kpi.fraud_rate_pct, "kpi_summary.csv (rounded to 6 dp)", tol=1e-5)
 kpi_row("1", "card", "Fraud Amount", fact.loc[fact.isFraud == 1, "total_amount"].sum(), kpi.fraud_amount, "kpi_summary.csv", tol=1e-9)
-kpi_row("1", "card", "Rule-Flagged Frauds", fact.loc[(fact.isFraud == 1) & (fact.isFlaggedFraud == 1), "txn_count"].sum(),
+kpi_row("9", "KPI Check measure", "Rule-Flagged Frauds", fact.loc[(fact.isFraud == 1) & (fact.isFlaggedFraud == 1), "txn_count"].sum(),
         kpi.flagged_transactions, "kpi_summary.csv")
-kpi_row("1", "donut", "Legitimate Transactions", fact.loc[fact.isFraud == 0, "txn_count"].sum(), kpi.legit_transactions, "kpi_summary.csv")
+kpi_row("1", "card + donut", "Legitimate Transactions", fact.loc[fact.isFraud == 0, "txn_count"].sum(), kpi.legit_transactions, "kpi_summary.csv")
 kpi_row("1", "detail", "Fraud Records (detail table)", len(frames["fraud_transactions"]), kpi.fraud_transactions, "kpi_summary.csv")
 by_type = fact.groupby("type").agg(n=("txn_count", "sum"))
 by_type["fraud"] = fact[fact.isFraud == 1].groupby("type").txn_count.sum()
 by_type = by_type.fillna(0)
 for _, r in ts.iterrows():
-    kpi_row("1/3", "by type", f"Total Transactions [{r.type}]", by_type.loc[r.type, "n"], r.txn_count, "type_summary.csv")
-    kpi_row("1/2", "by type", f"Fraud Transactions [{r.type}]", by_type.loc[r.type, "fraud"], r.fraud_count, "type_summary.csv")
+    kpi_row("1", "volume by type", f"Total Transactions [{r.type}]", by_type.loc[r.type, "n"], r.txn_count, "type_summary.csv")
+    kpi_row("1/2", "fraud by type", f"Fraud Transactions [{r.type}]", by_type.loc[r.type, "fraud"], r.fraud_count, "type_summary.csv")
+    kpi_row("2", "fraud rate by type", f"Fraud Rate [{r.type}] (%)", 100 * by_type.loc[r.type, "fraud"] / by_type.loc[r.type, "n"], r.fraud_rate_pct,
+            "type_summary.csv (rounded to 6 dp)", tol=1e-5)
 tsum = pd.read_csv(DATA / "Dashboard_Data" / "time_summary.csv")
 day_fraud = fact[fact.isFraud == 1].merge(frames["dim_time"], on="step").groupby("day").txn_count.sum()
 ref_day = tsum.groupby("day").fraud_count.sum()
@@ -271,22 +273,41 @@ kpi_row("1", "trend", "Fraud Transactions by day: max |difference| over 31 days"
 tp = pred.loc[pred.outcome == "TP", "transactions"].sum(); fp = pred.loc[pred.outcome == "FP", "transactions"].sum()
 fn = pred.loc[pred.outcome == "FN", "transactions"].sum()
 tm_card = card["test_metrics"]
-kpi_row("2", "card", "Test Transactions", pred.transactions.sum(), tm_card["tp"] + tm_card["fp"] + tm_card["fn"] + tm_card["tn"], "model_card.json")
-kpi_row("2", "card", "High-Risk Alerts", pred.loc[pred.tier == "High", "transactions"].sum(),
+kpi_row("3", "card", "Test Transactions", pred.transactions.sum(), tm_card["tp"] + tm_card["fp"] + tm_card["fn"] + tm_card["tn"], "model_card.json")
+kpi_row("3", "card", "High-Risk Alerts", pred.loc[pred.tier == "High", "transactions"].sum(),
         frames["ml_risk_tiers"].set_index("tier").loc["High", "transactions"], "ml_risk_tiers.csv (notebook §06)")
-kpi_row("2", "card", "Alerts Confirmed by Label (TP)", tp, tm_card["tp"], "model_card.json")
-kpi_row("2", "card", "False Alarms (FP)", fp, tm_card["fp"], "model_card.json")
-kpi_row("2", "card", "Missed Frauds (FN)", fn, tm_card["fn"], "model_card.json")
-kpi_row("2", "card", "Fraud Recall", tp / (tp + fn), tm_card["recall"], "model_card.json")
-kpi_row("2", "tier chart", "Test Actual Frauds [Low]", pred.loc[pred.tier == "Low", "fraud"].sum(),
+kpi_row("3", "card", "Alerts Confirmed by Label (TP)", tp, tm_card["tp"], "model_card.json")
+kpi_row("3", "card", "False Alarms (FP)", fp, tm_card["fp"], "model_card.json")
+kpi_row("3", "card", "Missed Frauds (FN)", fn, tm_card["fn"], "model_card.json")
+kpi_row("3", "card", "Fraud Recall", tp / (tp + fn), tm_card["recall"], "model_card.json")
+kpi_row("3", "tier chart", "Test Actual Frauds [Low]", pred.loc[pred.tier == "Low", "fraud"].sum(),
         frames["ml_risk_tiers"].set_index("tier").loc["Low", "actual_fraud"], "ml_risk_tiers.csv")
-kpi_row("2", "tier table", "tiers in Power BI = tiers in risk_tiers.json", int(list(frames["ml_risk_tiers"].tier) == tiers_json["tiers"]), 1, "risk_tiers.json")
-kpi_row("2", "queue", "Queue Transactions", len(queue), card.get("queue_rows", len(queue)), "investigation_queue.csv")
-kpi_row("2", "queue", "queue High rows = all High alerts", (queue.tier == "High").sum(), tm_card["tp"] + tm_card["fp"], "model_card.json")
-for m, col in [("Test Precision", "precision"), ("Test Recall", "recall"), ("Test F1", "f1"), ("Test ROC-AUC", "roc_auc"),
-               ("Test PR-AUC", "pr_auc"), ("Test False Positives", "fp"), ("Test False Negatives", "fn")]:
+kpi_row("3", "tier table", "tiers in Power BI = tiers in risk_tiers.json", int(list(frames["ml_risk_tiers"].tier) == tiers_json["tiers"]), 1, "risk_tiers.json")
+kpi_row("3", "queue", "Queue Transactions", len(queue), card.get("queue_rows", len(queue)), "investigation_queue.csv")
+kpi_row("3", "queue", "queue High rows = all High alerts", (queue.tier == "High").sum(), tm_card["tp"] + tm_card["fp"], "model_card.json")
+for m, col in [("Test ROC-AUC", "roc_auc"), ("Test PR-AUC", "pr_auc"), ("Test Precision", "precision"), ("Test Recall", "recall"),
+               ("Test F1", "f1")]:
     kpi_row("4", "card", f"{m} (recorded)", tm[col], tm_card[col], "model_card.json")
 cm = frames["ml_confusion_matrix"].set_index(["actual_label", "predicted_label"])["count"]
+TPc, FPc, FNc, TNc = (cm[("Fraud", "Fraud")], cm[("Legitimate", "Fraud")], cm[("Fraud", "Legitimate")], cm[("Legitimate", "Legitimate")])
+Pc, Rc = TPc / (TPc + FPc), TPc / (TPc + FNc)
+for m, val, col in [("Precision (test) from confusion matrix", Pc, "precision"), ("Recall (test) from confusion matrix", Rc, "recall"),
+                    ("F1 (test) from confusion matrix", 2 * Pc * Rc / (Pc + Rc), "f1"),
+                    ("Accuracy (test) from confusion matrix", (TPc + TNc) / (TPc + FPc + FNc + TNc), "accuracy")]:
+    ref_ = tm_card[col] if col in tm_card else tm[col]
+    kpi_row("4", "card", m, val, ref_, "model_card.json" if col in tm_card else "ml_final_test_metrics.csv (06_test_metrics)")
+kpi_row("4", "confusion matrix", "total = test transactions", TPc + FPc + FNc + TNc, pred.transactions.sum(), "ml_test_predictions_agg.csv")
+rt = frames["ml_risk_tiers"].set_index("tier")
+for t_ in rt.index:
+    kpi_row("3/4", "risk tiers", f"tier {t_}: transactions", pred.loc[pred.tier == t_, "transactions"].sum(), rt.loc[t_, "transactions"], "ml_risk_tiers.csv")
+    kpi_row("3/4", "risk tiers", f"tier {t_}: fraud", pred.loc[pred.tier == t_, "fraud"].sum(), rt.loc[t_, "actual_fraud"], "ml_risk_tiers.csv")
+sp = frames["suspicious_patterns"]
+q07 = pd.read_csv(ROOT / "01_Big_Data_Project" / "reports" / "reference_results" / "q07_suspicious_patterns.csv")
+kpi_row("2", "patterns table", "suspicious patterns: rows", len(sp), len(q07), "q07_suspicious_patterns.csv")
+kpi_row("2", "patterns table", "suspicious patterns: fraud matches (sum)", sp.matching_fraud.sum(), q07.matching_fraud.sum(), "q07_suspicious_patterns.csv")
+kpi_row("2", "patterns table", "P1 matching fraud ≤ all fraud", int(sp.matching_fraud.max() <= FR), 1, "kpi_summary.csv")
+kpi_row("2", "trend data", "time_summary fraud_rate_pct = 100·fraud/txn (max |diff|)",
+        (100 * tsum.fraud_count / tsum.txn_count - tsum.fraud_rate_pct).abs().max(), 0, "time_summary.csv", tol=1e-5)
 for (a, b), key in {("Fraud", "Fraud"): "tp", ("Legitimate", "Fraud"): "fp", ("Fraud", "Legitimate"): "fn", ("Legitimate", "Legitimate"): "tn"}.items():
     kpi_row("4", "confusion matrix", f"{a} → {b}", cm[(a, b)], tm_card[key], "model_card.json")
 cmp_ = frames["ml_model_comparison"]
@@ -297,7 +318,7 @@ kpi_row("4", "comparison", "3 algorithms × default/tuned", len(cmp_), 6, "noteb
 shap_csv = pd.read_csv(ROOT / "02_Machine_Learning_Project" / "XAI_Results" / "global_shap_importance.csv")
 kpi_row("4", "SHAP", "top feature mean |SHAP| = XAI_Results table", frames["ml_shap_importance"].sort_values("rank").mean_abs_SHAP.iloc[0],
         shap_csv.mean_abs_SHAP.iloc[0], "XAI_Results/global_shap_importance.csv")
-kpi_row("3", "balance", "Origin Emptied Rate (Fraud) [TRANSFER] (%)",
+kpi_row("2", "emptied chart / balance table", "Origin Emptied Rate (Fraud) [TRANSFER] (%)",
         100 * fact[(fact.isFraud == 1) & (fact.type == "TRANSFER")].orig_emptied_count.sum() / fact[(fact.isFraud == 1) & (fact.type == "TRANSFER")].txn_count.sum(),
         frames["balance_patterns"].query("type == 'TRANSFER' and isFraud == 1").pct_orig_emptied.iloc[0], "balance_patterns.csv (rounded)", tol=1e-5)
 for r in kpis:
@@ -312,8 +333,9 @@ lines = ["# KPI and structure validation report: FraudLens AI Power BI project",
          "by the dashboard equals the project's own recorded outputs when the DAX logic is applied to the same CSV files. "
          "What it cannot prove: that Power BI Desktop renders every visual exactly as designed. That is confirmed when you open "
          "the project (see `POWER_BI_EXECUTION_GUIDE.md`, step 6).", "",
-         "**Desktop confirmation (5 Dec 2026):** opened and refreshed in Power BI Desktop 2.160.1151.0; every card, table and the "
-         "confusion matrix on the 4 pages showed the expected values listed here; saved as `FraudLens_AI_Dashboard.pbix`.", "",
+         "**Desktop confirmation (5 Dec 2026, Power BI Desktop 2.160.1151.0):** the project was opened and refreshed, and every card, "
+         "table and chart on the 4 pages showed the values listed here. Slicers, Reset Filters, cross-filtering and navigation were tested. "
+         "It was saved as `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix`. See `POWER_BI_TEST_REPORT.md`.", "",
          "## 1. KPI values (no filters applied)", "", "| Page | Visual | Measure | Value from the CSVs with the DAX logic | Recorded project value | Source | Result |",
          "|---|---|---|---:|---:|---|---|"]
 for p_, vis, m, a, b, src, ok in kpis:

@@ -13,6 +13,20 @@
 - Slicer test: Transaction type = TRANSFER filters every page-3 visual (528,812 legitimate + 4,097 fraud; 96.02 % of frauds empty the origin).
 - Saved `FraudLens_AI_Dashboard.pbix` (1.7 MB) and 5 screenshots `05_Documentation_and_Demo/Screenshots/powerbi_*.png`.
 
+### Power BI: repair, rebuild and full Desktop test (5 Dec 2026, afternoon)
+- **Data fix:** `time_summary.csv` and `reference_results/q03_by_step.csv` had wrong `fraud_rate_pct` values in 741 of 743 rows, 343 of them negative. The cause was an `int8` overflow in `src/reference_pipeline.py`. Fixed with an `int64` cast, and the column was recalculated from the files' own counts. A new test in `tests/test_outputs.py` checks every rate against its counts.
+- **Report rebuilt as `Payment_Fraud_Dashboard`**, with the 4 required pages: Executive Overview, Fraud Analysis, Transaction Investigation and Machine Learning Performance. New content:
+    - Legitimate Transactions card and volume trend;
+    - fraud rate by type and a suspicious-pattern table (`suspicious_patterns` added to the model);
+    - "can and cannot establish" notes;
+    - risk tiers and prediction analysis on the ML page;
+    - **Reset filters** buttons (Clear all slicers).
+- **Metrics:** precision, recall, F1 and accuracy are now recalculated in DAX from the confusion matrix. A Metrics Check measure compares them with the notebook. The "High-risk alerts" card no longer shows (Blank) under a Low-tier filter.
+- **Tested in Power BI Desktop 2.160:** 26/26 checks (`POWER_BI_TEST_REPORT.md`). Saved as `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix`. 8 screenshots: 4 pages and 4 interaction tests.
+- **Model size:** 17 tables, 15 relationships, 61 measures, 64 visuals. Script validation: 149/149 checks, 60 KPIs.
+- **New and updated docs:** `DASHBOARD_DESIGN.md` (generated from the builder) and a rewritten `POWER_BI_EXECUTION_GUIDE.md` (open, refresh, present). The legacy hand-build files are marked as superseded.
+- **Removed:** the earlier `Final_Dashboard/FraudLens_AI_Dashboard.pbix`/`.pbip` (superseded; still in git history and in the backup) and 3 screenshots of its old layout.
+
 ## FraudLens AI audit (2026-12-05), branch `fraudlens-ai-audit`
 
 Baseline: `Payment_Fraud_Investigation_Assistant_COMPLETE.zip`, kept unchanged on branch `main`. Reasons and evidence for each change: `AUDIT_REPORT.md`.

@@ -97,6 +97,7 @@ def sql_equivalents(df):
     g = d.groupby("type").agg(txn_count=("amount", "size"), total_amount=("amount", "sum"),
                               avg_amount=("amount", "mean"), fraud_count=("isFraud", "sum"),
                               fraud_amount=("fa", "sum")).reset_index()
+    g["fraud_count"] = g.fraud_count.astype("int64")  # isFraud is int8: 100 * int8 overflowed for small groups
     g["fraud_rate_pct"] = 100 * g.fraud_count / g.txn_count
     g["share_of_all_fraud_pct"] = 100 * g.fraud_count / f
     r["q02_by_type"] = g[["type", "txn_count", "total_amount", "avg_amount", "fraud_count", "fraud_rate_pct",
@@ -104,6 +105,7 @@ def sql_equivalents(df):
     g = d.groupby("step").agg(day=("day", "min"), hour_of_day=("hour_of_day", "min"),
                               txn_count=("amount", "size"), total_amount=("amount", "sum"),
                               fraud_count=("isFraud", "sum"), fraud_amount=("fa", "sum")).reset_index()
+    g["fraud_count"] = g.fraud_count.astype("int64")  # isFraud is int8: 100 * int8 overflowed for small groups
     g["fraud_rate_pct"] = 100 * g.fraud_count / g.txn_count
     r["q03_by_step"] = g
     for key, col in [("q04_by_hour", "hour_of_day"), ("q05_by_day", "day"), ("q06_by_amount_bucket", "amount_bucket"),
@@ -112,6 +114,7 @@ def sql_equivalents(df):
         if key == "q05_by_day":
             aggs = dict(txn_count=("amount", "size"), total_amount=("amount", "sum"), fraud_count=("isFraud", "sum"))
         g = df.groupby(col).agg(**aggs).reset_index().sort_values(col)
+        g["fraud_count"] = g.fraud_count.astype("int64")  # isFraud is int8: 100 * int8 overflowed for small groups
         g["fraud_rate_pct"] = 100 * g.fraud_count / g.txn_count
         r[key] = g
     # q07 suspicious patterns - same expressions as the Spark SQL

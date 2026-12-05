@@ -7,7 +7,7 @@
 1. The Big Data notebook has been run once in Colab. This produced `04_Datasets_and_Artifacts/Dashboard_Data/*.csv` and `Processed_Datasets/dest_step_history.parquet` on your Drive.
 2. The ML notebook has been run (the shipped copy is already executed). This produced `Saved_Model_Pipeline/` and the `ml_*` Power BI tables.
 3. Python environment installed (`pip install -r 05_Documentation_and_Demo/requirements.txt`).
-4. Power BI: `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` opened in Power BI Desktop, refreshed and saved as `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbix` (`POWER_BI_EXECUTION_GUIDE.md`).
+4. Power BI: open `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix` (tested in Power BI Desktop; `POWER_BI_EXECUTION_GUIDE.md`).
 
 ## B. Open these windows before you start
 
@@ -17,7 +17,7 @@
 | 2 | `01_Big_Data_Project/01_Big_Data_Analytics.ipynb` in Colab, run with `DEMO_MODE = True` | shows the real Spark run in about 10–15 min; start it **before** the talk |
 | 3 | `03_Integrated_System/03_Integrated_Pipeline_Demo.ipynb` | Jupyter / VS Code / Colab. It is already executed; you may Run all (about 1 min) |
 | 4 | Streamlit app | `streamlit run 03_Integrated_System/Streamlit_App/app.py` → <http://localhost:8501> |
-| 5 | `FraudLens_AI_Dashboard.pbix` | Power BI Desktop (fallback: `01_Big_Data_Project/dashboard/fraud_dashboard.html` for the Big Data pages, and the ML performance slide) |
+| 5 | `Payment_Fraud_Dashboard.pbix` | Power BI Desktop (fallback: `01_Big_Data_Project/dashboard/fraud_dashboard.html` for the Big Data pages, and the ML performance slide) |
 
 ## C. Script
 

@@ -104,24 +104,29 @@ Scores are labelled **risk scores (not probabilities)**, and every page states t
 
 ## Power BI dashboard
 
-A ready-to-open **Power BI Project** is in [`03_Integrated_System/Power_BI/Final_Dashboard/`](03_Integrated_System/Power_BI/Final_Dashboard): `FraudLens_AI_Dashboard.pbip`, with the semantic model in TMDL (16 tables from the exported CSVs, 15 many-to-one relationships, 51 DAX measures) and the report in PBIR (4 pages, 55 visuals, FraudLens AI navy/blue/teal theme).
+**Report:** [`03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix`](03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix). Its editable source is a Power BI Project in [`Final_Dashboard/`](03_Integrated_System/Power_BI/Final_Dashboard), with a TMDL model and a PBIR report:
+
+- 17 tables imported from the exported CSVs (the raw 6.36M rows are not loaded);
+- 15 many-to-one, single-direction relationships;
+- 61 DAX measures;
+- 4 pages and 64 visuals.
 
 | Page | Content |
 |---|---|
-| Executive Overview | total transactions, fraud transactions, fraud rate, fraud amount, rule-flagged frauds; fraud vs legitimate; fraud trend by simulated day; fraud by type; type distribution |
-| Fraud Investigation | risk-tier and type slicers; alerts, TP, false alarms, missed frauds, recall; tier table; fraud by tier; fraud amount by size; risk-score distribution; ranked investigation queue with the main SHAP reason |
-| Transaction Analysis | type / fraud-status / day slicers; volume by type; amount distribution; daily trend; origin-emptied rate fraud vs legitimate; balance-pattern table |
-| Machine Learning Performance | recorded test precision, recall, F1, ROC-AUC, PR-AUC, FP, FN; validation PR-AUC default vs tuned; comparison table of the 3 algorithms; confusion matrix; SHAP top 10; cross-validation |
+| Executive Overview | Total, legitimate and fraud transactions, fraud rate, fraud amount and its share; fraud distribution; volume trend by simulated day; fraud by type; volume by type |
+| Fraud Analysis | Type, fraud-status and day slicers with **Reset filters**; fraud rate by type; fraud trend; fraud amount by size; origin emptied (fraud vs legitimate); suspicious-pattern table; balance-pattern table |
+| Transaction Investigation | Risk-tier and type slicers with **Reset filters**; alerts, true positives, false alarms, missed frauds, recall; risk tiers; fraud by tier; risk-score distribution; ranked queue with the main SHAP reason; what the fields can and cannot establish |
+| Machine Learning Performance | Precision, recall, F1 and accuracy, recalculated in DAX from the confusion matrix and checked against the notebook; ROC-AUC and PR-AUC (recorded); model comparison; cross-validation; confusion matrix; risk tiers; prediction analysis by type; SHAP top 10 |
 
-**How to open it:** extract the project to `C:\FraudLens_AI` and open **`FraudLens_AI_Dashboard.pbix`** (or the `.pbip` project) in Power BI Desktop; click **Refresh** if the data folder is elsewhere (set the `DataFolder` parameter first). Step by step (preview settings, parameter, verification, refresh later): [`POWER_BI_EXECUTION_GUIDE.md`](03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md).
+**Open it:** double-click the `.pbix`. If the project is not in `C:\FraudLens_AI`, set the `DataFolder` parameter and click Refresh. Guide (refresh, present, rebuild): [`POWER_BI_EXECUTION_GUIDE.md`](03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md).
 
-**Status:** validated by script ([`KPI_VALIDATION_REPORT.md`](03_Integrated_System/Power_BI/Final_Dashboard/KPI_VALIDATION_REPORT.md): 130/130 checks; all 44 KPIs equal the recorded project results) **and executed in Power BI Desktop 2.160** (refreshed, 4 pages verified, saved as `.pbix`).
+**Status:** tested in Power BI Desktop 2.160 on 5 Dec 2026. All queries load, and all 4 pages show the expected values. Slicers, Reset filters, cross-filtering and navigation work. Results are in [`POWER_BI_TEST_REPORT.md`](03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_TEST_REPORT.md) (26/26 Desktop checks) and [`KPI_VALIDATION_REPORT.md`](03_Integrated_System/Power_BI/Final_Dashboard/KPI_VALIDATION_REPORT.md) (149/149 script checks, 60 KPIs).
 
-| Executive Overview | Fraud Investigation |
+| Executive Overview | Fraud Analysis |
 |---|---|
-| ![](05_Documentation_and_Demo/Screenshots/powerbi_page1_executive.png) | ![](05_Documentation_and_Demo/Screenshots/powerbi_page2_investigation.png) |
-| **Transaction Analysis** | **Machine Learning Performance** |
-| ![](05_Documentation_and_Demo/Screenshots/powerbi_page3_transactions.png) | ![](05_Documentation_and_Demo/Screenshots/powerbi_page4_ml.png) |
+| ![](05_Documentation_and_Demo/Screenshots/powerbi_page1_executive.png) | ![](05_Documentation_and_Demo/Screenshots/powerbi_page2_fraud_analysis.png) |
+| **Transaction Investigation** | **Machine Learning Performance** |
+| ![](05_Documentation_and_Demo/Screenshots/powerbi_page3_investigation.png) | ![](05_Documentation_and_Demo/Screenshots/powerbi_page4_ml.png) |
 
 A tested HTML twin of the Big Data pages is included:
 
@@ -165,7 +170,7 @@ pip install -r 05_Documentation_and_Demo\requirements.txt
 | 2 · ML notebook | Colab or local Jupyter | `02_Machine_Learning_Project/02_Machine_Learning.ipynb` → Run all (about 25 min). The shipped copy is already executed |
 | 3 · Integrated demo | local | `03_Integrated_System/03_Integrated_Pipeline_Demo.ipynb` → Run all (about 1 min) |
 | 4 · App | local | `streamlit run 03_Integrated_System/Streamlit_App/app.py` |
-| 5 · Power BI | Windows | open `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` → Refresh → Save as `.pbix` (`POWER_BI_EXECUTION_GUIDE.md`) |
+| 5 · Power BI | Windows | open `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix` (Refresh if the data changed; `POWER_BI_EXECUTION_GUIDE.md`) |
 
 Step-by-step instructions: [`EXECUTION_GUIDE.md`](05_Documentation_and_Demo/EXECUTION_GUIDE.md). Demo scripts: [Big Data](05_Documentation_and_Demo/BIG_DATA_DEMO_GUIDE.md) · [ML](05_Documentation_and_Demo/ML_DEMO_GUIDE.md) · [Integrated](05_Documentation_and_Demo/INTEGRATED_DEMO_GUIDE.md).
 

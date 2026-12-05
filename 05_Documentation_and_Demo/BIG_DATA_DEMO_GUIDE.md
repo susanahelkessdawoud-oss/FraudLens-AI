@@ -13,7 +13,7 @@ You show three things: **(1) Spark processing 6.36M rows in Google Colab, (2) th
 3. Keep `DEMO_MODE = False`, then choose **Runtime › Run all**. Allow Drive access.
 4. Wait until Section 12 shows the results table (Section 11c also exports `dest_step_history.parquet` for the ML project). Every check must show ✅. If Colab disconnects, run all again: finished steps are skipped automatically.
 5. **File › Save a copy in Drive.** This keeps the notebook *with all outputs* as evidence and as your backup. Rename the copy `DEMO_backup_with_outputs.ipynb`.
-6. Run the ML notebook once (see `ML_DEMO_GUIDE.md`), so that the `ml_*` Power BI tables exist. On Windows, open `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` in Power BI Desktop, click Refresh and save it as `FraudLens_AI_Dashboard.pbix` (`03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md`).md` in the same folder, and save it as `03_Integrated_System/Power_BI/FraudLens_AI_Dashboard.pbix`. Then take one screenshot per page into `05_Documentation_and_Demo/Screenshots/`.
+6. Run the ML notebook once (see `ML_DEMO_GUIDE.md`), so that the `ml_*` Power BI tables exist. On Windows, open `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix` in Power BI Desktop and click **Refresh** (`03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md`).
 7. Rehearse sections C and D below once with a timer.
 
 ## B. 30 minutes before the demo
@@ -21,7 +21,7 @@ You show three things: **(1) Spark processing 6.36M rows in Google Colab, (2) th
 | Step | Action | Time |
 |---|---|---|
 | 1 | Open the Colab notebook, set `DEMO_MODE = True`, then **Runtime › Run all** | 10–15 min (runs while you set up) |
-| 2 | While it runs: open `FraudLens_AI_Dashboard.pbix` in Power BI Desktop and click **Refresh**. Clear all slicers and go to page 1 | 2 min |
+| 2 | While it runs: open `Payment_Fraud_Dashboard.pbix` in Power BI Desktop and click **Refresh**. Press **Reset filters** (Ctrl + click) and go to page 1 | 2 min |
 | 3 | Open the backup notebook (`DEMO_backup_with_outputs.ipynb`) in a second browser tab | 1 min |
 | 4 | Open `01_Big_Data_Project/dashboard/fraud_dashboard.html` in a third tab (backup dashboard, works offline) | 1 min |
 | 5 | When Colab finishes: scroll to the top, collapse the sections (the table-of-contents panel on the left helps), and **do not restart the runtime** | – |

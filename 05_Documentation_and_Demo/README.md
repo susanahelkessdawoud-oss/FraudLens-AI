@@ -15,7 +15,7 @@ Dataset: **PaySim** (Kaggle `ealaxi/paysim1`), 6,362,620 **synthetic** transacti
 | Machine Learning course | `02_Machine_Learning_Project/02_Machine_Learning.ipynb` (Colab or Jupyter) | Run all (about 25 min; already executed, outputs saved inside) | EDA, 3 algorithms default vs tuned, test evaluation, risk tiers, SHAP, then the Streamlit app → `ML_DEMO_GUIDE.md` |
 | Integrated demo | `03_Integrated_System/03_Integrated_Pipeline_Demo.ipynb` | Run all (about 1 min) | Spark → features → saved pipeline → ranking → SHAP → review, plus the app and Power BI → `INTEGRATED_DEMO_GUIDE.md` |
 | Investigation app | terminal in the project folder | `streamlit run 03_Integrated_System/Streamlit_App/app.py` | Queue → transaction → reasons → escalate with a note |
-| Power BI | Power BI Desktop (Windows) | open `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` → Refresh → Save as `.pbix` | 4 pages: overview, fraud, transactions, ML performance and false alarms |
+| Power BI | Power BI Desktop (Windows) | open `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix` (Refresh after new data) | 4 pages: executive overview, fraud analysis, transaction investigation, ML performance |
 
 Full reproduction from scratch: **`EXECUTION_GUIDE.md`**. Every requirement with its evidence: **`FINAL_VERIFICATION_CHECKLIST.md`**.
 

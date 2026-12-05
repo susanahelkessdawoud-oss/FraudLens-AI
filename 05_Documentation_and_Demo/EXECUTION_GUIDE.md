@@ -51,7 +51,7 @@ To test it: `python -m pytest 03_Integrated_System\Streamlit_App\tests -v` (real
 
 ## 5 · Power BI (PC)
 
-Open `03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbip` in Power BI Desktop, set the `DataFolder` parameter if your folder isn't `C:\FraudLens_AI\04_Datasets_and_Artifacts`, click **Refresh**, check the values in `KPI_VALIDATION_REPORT.md` and **Save as** `FraudLens_AI_Dashboard.pbix`. Full steps: `03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md` (the older manual build guide `03_Integrated_System/Power_BI/powerbi_guide.md` remains as a fallback).
+Open `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix` in Power BI Desktop. If your folder isn't `C:\FraudLens_AI`, set the `DataFolder` parameter to your `04_Datasets_and_Artifacts` folder and click **Refresh**. Compare the values with `POWER_BI_TEST_REPORT.md` (section 4). Full steps: `03_Integrated_System/Power_BI/Final_Dashboard/POWER_BI_EXECUTION_GUIDE.md` (the older manual build guide `03_Integrated_System/Power_BI/powerbi_guide.md` remains as a fallback).
 
 **Refreshing:** after re-running notebook 1 or 2, press **Home › Refresh** in Power BI. Run `python 03_Integrated_System/Power_BI/build_powerbi_assets.py` to regenerate `power_query.m` and `expected_values.md`.
 

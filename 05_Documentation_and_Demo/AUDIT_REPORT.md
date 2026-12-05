@@ -65,6 +65,6 @@ The ZIP includes the `.git` folder with this history. If you prefer a single com
 1. **Spark execution** in Google Colab (all Spark cells, 11 consistency tests, the Spark smoke test, the Spark ↔ Python history test).
 2. **Real Streamlit runtime** tests (`test_app_ui_real.py`) and screenshots, on a PC with the requirements installed.
 3. Official `shap` cross-check (automatic in Colab).
-4. ~~Native Power BI `.pbix` and screenshots~~: **done** 5 Dec 2026 in Power BI Desktop 2.160 (`03_Integrated_System/Power_BI/Final_Dashboard/FraudLens_AI_Dashboard.pbix`).
+4. ~~Native Power BI `.pbix` and screenshots~~: **done** 5 Dec 2026 in Power BI Desktop 2.160 (`03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix`, rebuilt and retested later the same day; `POWER_BI_TEST_REPORT.md`).
 5. **GitHub push** and metadata (commands above).
 6. Team names, IDs, course, supervisor, date (placeholders kept, nothing invented); software licence choice.

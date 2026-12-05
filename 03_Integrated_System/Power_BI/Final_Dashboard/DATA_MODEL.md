@@ -15,6 +15,7 @@ Generated from `tools/pbip_spec.py`, the same definition the PBIP is built from.
 | `dim_fraud_status` | `Dashboard_Data\dim_fraud_status.csv` | 2 | Dimension: 0 = Legitimate, 1 = Fraud (simulator label) |
 | `fraud_transactions` | `Dashboard_Data\fraud_transactions.csv` | 8,213 | Detail: the 8,213 fraud transactions (no account IDs) |
 | `balance_patterns` | `Dashboard_Data\balance_patterns.csv` | 7 | Balance behaviour by type × fraud status |
+| `suspicious_patterns` | `Dashboard_Data\suspicious_patterns.csv` | 7 | Spark SQL pattern table (7 rule-style patterns over all transactions) |
 | `kpi_summary` | `Dashboard_Data\kpi_summary.csv` | 1 | Reference KPI row used by the [KPI Check] measure |
 | `ml_model_comparison` | `Dashboard_Data\ml_model_comparison.csv` | 6 | 3 algorithms × default/tuned (validation) |
 | `ml_cross_validation` | `Dashboard_Data\ml_cross_validation.csv` | 6 | 3-fold CV results |
@@ -40,6 +41,8 @@ Generated from `tools/pbip_spec.py`, the same definition the PBIP is built from.
 **fraud_transactions**: `fraud_id` (Whole Number), `step` (Whole Number, hidden), `day` (Whole Number), `hour_of_day` (Whole Number), `type` (Text, hidden), `amount` (Decimal Number), `amount_bucket` (Text, hidden), `oldbalanceOrg` (Decimal Number), `newbalanceOrig` (Decimal Number), `oldbalanceDest` (Decimal Number), `newbalanceDest` (Decimal Number), `orig_balance_diff` (Decimal Number), `dest_balance_diff` (Decimal Number), `error_balance_orig` (Decimal Number), `error_balance_dest` (Decimal Number), `orig_emptied` (Whole Number), `dest_zero_both` (Whole Number), `isFlaggedFraud` (Whole Number)
 
 **balance_patterns**: `type` (Text, hidden), `isFraud` (Whole Number, hidden), `txn_count` (Whole Number), `avg_amount` (Decimal Number), `avg_oldbalanceOrg` (Decimal Number), `avg_orig_balance_diff` (Decimal Number), `avg_dest_balance_diff` (Decimal Number), `pct_orig_emptied` (Decimal Number), `pct_dest_zero_both` (Decimal Number), `pct_orig_error` (Decimal Number), `pct_dest_error` (Decimal Number)
+
+**suspicious_patterns**: `pattern` (Text), `matching_txns` (Whole Number), `matching_fraud` (Whole Number), `fraud_rate_pct` (Decimal Number), `fraud_coverage_pct` (Decimal Number)
 
 **kpi_summary**: `total_transactions` (Whole Number), `total_amount` (Decimal Number), `avg_amount` (Decimal Number), `fraud_transactions` (Whole Number), `legit_transactions` (Whole Number), `fraud_rate_pct` (Decimal Number), `fraud_amount` (Decimal Number), `flagged_transactions` (Whole Number)
 
@@ -84,13 +87,13 @@ There is **no Date column**: PaySim has no calendar dates. `step` is a simulated
 | `investigation_queue[type]` | `dim_type[type]` |
 | `investigation_queue[tier]` | `ml_risk_tiers[tier]` |
 
-Standalone tables (no relationship needed): `kpi_summary`, `ml_model_comparison`, `ml_cross_validation`, `ml_final_test_metrics`, `ml_confusion_matrix`, `ml_shap_importance`. They hold recorded results and are shown as they are.
+Standalone tables (no relationship needed): `kpi_summary`, `ml_model_comparison`, `ml_cross_validation`, `ml_final_test_metrics`, `ml_confusion_matrix`, `ml_shap_importance`, `suspicious_patterns`. They hold recorded results and are shown as they are.
 
 **Why no double counting:** facts are filtered only by dimensions. The two facts (`fact_transactions_agg` for all data, `ml_test_predictions_agg` for the ML test split) are never added together, and measures always SUM the additive count columns (never COUNTROWS on aggregated rows). The risk-tier slicer filters only the ML tables; type and day slicers filter both.
 
 ## Measures
 
-51 measures; full DAX in `DAX_Measures.dax`.
+61 measures; full DAX in `DAX_Measures.dax`.
 
 | Measure | Home table | Folder | Format | DAX |
 |---|---|---|---|---|
@@ -125,6 +128,7 @@ Standalone tables (no relationship needed): `kpi_summary`, `ml_model_comparison`
 | Missed Frauds (FN) | ml_test_predictions_agg | ML test split | #,0 | `CALCULATE ( [Test Transactions], ml_test_predictions_agg[outcome] = "FN" ) + 0` |
 | Alert Precision | ml_test_predictions_agg | ML test split | 0.00% | `DIVIDE ( [Alerts Confirmed by Label (TP)], [Alerts Confirmed by Label (TP)] + [False Alarms (FP)] )` |
 | Fraud Recall | ml_test_predictions_agg | ML test split | 0.00% | `DIVIDE ( [Alerts Confirmed by Label (TP)], [Alerts Confirmed by Label (TP)] + [Missed Frauds (FN)] )` |
+| Alerts in Selection | ml_test_predictions_agg | ML test split | #,0 | `[High-Risk Alerts] + 0` |
 | Alerted Amount | ml_test_predictions_agg | ML test split | #,0 | `CALCULATE ( SUM ( ml_test_predictions_agg[amount] ), ml_test_predictions_agg[tier] = "High" )` |
 | Test Precision (recorded) | ml_final_test_metrics | Final model (recorded) | 0.0000 | `MAX ( ml_final_test_metrics[precision] )` |
 | Test Recall (recorded) | ml_final_test_metrics | Final model (recorded) | 0.0000 | `MAX ( ml_final_test_metrics[recall] )` |
@@ -141,6 +145,15 @@ Standalone tables (no relationship needed): `kpi_summary`, `ml_model_comparison`
 | Validation Recall | ml_model_comparison | Model comparison | 0.0000 | `AVERAGE ( ml_model_comparison[val_recall] )` |
 | Validation F1 | ml_model_comparison | Model comparison | 0.0000 | `AVERAGE ( ml_model_comparison[val_F1] )` |
 | Confusion Count | ml_confusion_matrix |  | #,0 | `SUM ( ml_confusion_matrix[count] )` |
+| CM True Positives | ml_confusion_matrix | From confusion matrix | #,0 | `CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Fraud", ml_confusion_matrix[predicted_label] = "Fraud" ) + 0` |
+| CM False Positives | ml_confusion_matrix | From confusion matrix | #,0 | `CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Legitimate", ml_confusion_matrix[predicted_label] = "Fraud" ) + 0` |
+| CM False Negatives | ml_confusion_matrix | From confusion matrix | #,0 | `CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Fraud", ml_confusion_matrix[predicted_label] = "Legitimate" ) + 0` |
+| CM True Negatives | ml_confusion_matrix | From confusion matrix | #,0 | `CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Legitimate", ml_confusion_matrix[predicted_label] = "Legitimate" ) + 0` |
+| Precision (test) | ml_confusion_matrix | From confusion matrix | 0.0000 | `DIVIDE ( [CM True Positives], [CM True Positives] + [CM False Positives] )` |
+| Recall (test) | ml_confusion_matrix | From confusion matrix | 0.0000 | `DIVIDE ( [CM True Positives], [CM True Positives] + [CM False Negatives] )` |
+| F1 (test) | ml_confusion_matrix | From confusion matrix | 0.0000 | `DIVIDE ( 2 * [Precision (test)] * [Recall (test)], [Precision (test)] + [Recall (test)] )` |
+| Accuracy (test) | ml_confusion_matrix | From confusion matrix | 0.00000 | `DIVIDE ( [CM True Positives] + [CM True Negatives], [CM True Positives] + [CM False Positives] + [CM False Negatives] + [CM True Negatives] )` |
+| Metrics Check | ml_confusion_matrix | From confusion matrix | text | `IF ( ABS ( [Precision (test)] - [Test Precision (recorded)] ) < 1e-9 && ABS ( [Recall (test)] - [Test Recall (recorded)] ) < 1e-9 && ABS ( [F1 (test)] - [Test F1 (recorded)] ) < 1e-9, "✔ P, R, F1 from confusion matrix = notebook", "✖ Recalculated metrics differ from notebook" )` |
 | Mean |SHAP| (top 10) | ml_shap_importance |  | 0.000 | `IF ( MAX ( ml_shap_importance[rank] ) <= 10, SUM ( ml_shap_importance[mean_abs_SHAP] ) )` |
 | CV PR-AUC (mean) | ml_cross_validation |  | 0.0000 | `AVERAGE ( ml_cross_validation[cv_PR_AUC_mean] )` |
 | Queue Transactions | investigation_queue |  | #,0 | `COUNTROWS ( investigation_queue )` |
@@ -148,7 +161,7 @@ Standalone tables (no relationship needed): `kpi_summary`, `ml_model_comparison`
 
 ## Pages and visuals
 
-**Executive Overview**: card, clusteredBarChart, clusteredColumnChart, donutChart, lineChart, pageNavigator, textbox (12 visuals)
-**Fraud Investigation**: card, clusteredBarChart, clusteredColumnChart, pageNavigator, slicer, tableEx, textbox (15 visuals)
-**Transaction Analysis**: card, clusteredBarChart, clusteredColumnChart, lineChart, pageNavigator, slicer, tableEx, textbox (13 visuals)
-**Machine Learning Performance**: card, clusteredBarChart, clusteredColumnChart, pageNavigator, pivotTable, tableEx, textbox (15 visuals)
+**Executive Overview**: card, clusteredBarChart, clusteredColumnChart, donutChart, lineChart, pageNavigator, textbox (13 visuals)
+**Fraud Analysis**: actionButton, card, clusteredBarChart, clusteredColumnChart, lineChart, pageNavigator, slicer, tableEx, textbox (16 visuals)
+**Transaction Investigation**: actionButton, card, clusteredBarChart, clusteredColumnChart, pageNavigator, slicer, tableEx, textbox (16 visuals)
+**Machine Learning Performance**: card, clusteredBarChart, clusteredColumnChart, pageNavigator, pivotTable, tableEx, textbox (19 visuals)

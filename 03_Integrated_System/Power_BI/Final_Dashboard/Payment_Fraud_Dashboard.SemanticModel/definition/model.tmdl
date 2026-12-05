@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder", "fact_transactions_agg", "dim_time", "dim_type", "dim_amount_bucket", "dim_fraud_status", "fraud_transactions", "balance_patterns", "suspicious_patterns", "kpi_summary", "ml_model_comparison", "ml_cross_validation", "ml_final_test_metrics", "ml_confusion_matrix", "ml_risk_tiers", "ml_shap_importance", "ml_test_predictions_agg", "investigation_queue"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table 'fact_transactions_agg'
+ref table 'dim_time'
+ref table 'dim_type'
+ref table 'dim_amount_bucket'
+ref table 'dim_fraud_status'
+ref table 'fraud_transactions'
+ref table 'balance_patterns'
+ref table 'suspicious_patterns'
+ref table 'kpi_summary'
+ref table 'ml_model_comparison'
+ref table 'ml_cross_validation'
+ref table 'ml_final_test_metrics'
+ref table 'ml_confusion_matrix'
+ref table 'ml_risk_tiers'
+ref table 'ml_shap_importance'
+ref table 'ml_test_predictions_agg'
+ref table 'investigation_queue'

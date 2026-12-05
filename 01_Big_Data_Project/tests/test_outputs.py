@@ -48,6 +48,10 @@ def test_type_and_time_summaries(kpi):
     assert set(t.loc[t.fraud_count > 0, "type"]) == set(C.FRAUD_PRONE_TYPES)
     s = read("time_summary.csv")
     assert s.txn_count.sum() == kpi.total_transactions and len(s) == 743
+    # every fraud rate must equal its own counts (guards against the int8 overflow fixed on 5 Dec 2026)
+    for name in ["time_summary.csv", "type_summary.csv"]:
+        x = read(name)
+        assert ((100 * x.fraud_count / x.txn_count - x.fraud_rate_pct).abs() < 1e-5).all(), name
 
 
 def test_fraud_detail_table():

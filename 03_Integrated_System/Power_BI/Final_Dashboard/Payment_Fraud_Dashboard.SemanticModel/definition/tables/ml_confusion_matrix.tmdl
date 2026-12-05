@@ -1,0 +1,109 @@
+table 'ml_confusion_matrix'
+	lineageTag: d0be406d-7d21-5552-9cac-a0f301d4addc
+
+	measure 'Confusion Count' = SUM ( ml_confusion_matrix[count] )
+		formatString: #,0
+		lineageTag: f1fdb1c2-56ad-51b3-b919-ba4402f4acca
+
+	measure 'CM True Positives' = CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Fraud", ml_confusion_matrix[predicted_label] = "Fraud" ) + 0
+		formatString: #,0
+		displayFolder: From confusion matrix
+		lineageTag: d95e85b4-1ae6-54b8-ac32-0908fa414a6b
+
+	measure 'CM False Positives' = CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Legitimate", ml_confusion_matrix[predicted_label] = "Fraud" ) + 0
+		formatString: #,0
+		displayFolder: From confusion matrix
+		lineageTag: c3c704a2-f728-5416-8586-34b51d563931
+
+	measure 'CM False Negatives' = CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Fraud", ml_confusion_matrix[predicted_label] = "Legitimate" ) + 0
+		formatString: #,0
+		displayFolder: From confusion matrix
+		lineageTag: 918e1ce1-3cb7-500a-8439-db36ceb3ae00
+
+	measure 'CM True Negatives' = CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Legitimate", ml_confusion_matrix[predicted_label] = "Legitimate" ) + 0
+		formatString: #,0
+		displayFolder: From confusion matrix
+		lineageTag: 72c99928-fbea-56e2-ab08-0d000c2d7bc9
+
+	measure 'Precision (test)' = DIVIDE ( [CM True Positives], [CM True Positives] + [CM False Positives] )
+		formatString: 0.0000
+		displayFolder: From confusion matrix
+		lineageTag: c99e73d1-a49d-55da-87c5-de987fe87e0d
+
+	measure 'Recall (test)' = DIVIDE ( [CM True Positives], [CM True Positives] + [CM False Negatives] )
+		formatString: 0.0000
+		displayFolder: From confusion matrix
+		lineageTag: 615afbc2-81b7-5482-ae94-284c68cfec4a
+
+	measure 'F1 (test)' = DIVIDE ( 2 * [Precision (test)] * [Recall (test)], [Precision (test)] + [Recall (test)] )
+		formatString: 0.0000
+		displayFolder: From confusion matrix
+		lineageTag: 800cc447-4dc0-5edc-85f6-62ff9026aa2f
+
+	measure 'Accuracy (test)' = DIVIDE ( [CM True Positives] + [CM True Negatives], [CM True Positives] + [CM False Positives] + [CM False Negatives] + [CM True Negatives] )
+		formatString: 0.00000
+		displayFolder: From confusion matrix
+		lineageTag: 16aefdc1-d91d-5b57-8f10-66641b8fd24c
+
+	measure 'Metrics Check' = IF ( ABS ( [Precision (test)] - [Test Precision (recorded)] ) < 1e-9 && ABS ( [Recall (test)] - [Test Recall (recorded)] ) < 1e-9 && ABS ( [F1 (test)] - [Test F1 (recorded)] ) < 1e-9, "✔ P, R, F1 from confusion matrix = notebook", "✖ Recalculated metrics differ from notebook" )
+		displayFolder: From confusion matrix
+		lineageTag: 67dd76bd-019f-547b-b212-2ca79b0b1c60
+
+	column 'actual_label'
+		dataType: string
+		lineageTag: 2c2371c6-13a5-55c1-85cd-b784fd112821
+		summarizeBy: none
+		sourceColumn: actual_label
+		sortByColumn: 'actual_order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'predicted_label'
+		dataType: string
+		lineageTag: 508feb69-b1e9-5cc5-a2aa-9cdb7029940f
+		summarizeBy: none
+		sourceColumn: predicted_label
+		sortByColumn: 'predicted_order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'count'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9a2549b2-33dc-51bd-bd4e-1d89f783d119
+		summarizeBy: none
+		sourceColumn: count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'actual_order'
+		dataType: int64
+		formatString: 0
+		lineageTag: da10da11-9a60-5c1e-8410-0ef09ac3e54b
+		summarizeBy: none
+		sourceColumn: actual_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'predicted_order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 69b5ce44-deef-56b0-9ce6-f3413c0de995
+		summarizeBy: none
+		sourceColumn: predicted_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ml_confusion_matrix' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "\Dashboard_Data\ml_confusion_matrix.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {{"actual_label", type text}, {"predicted_label", type text}, {"count", Int64.Type}}, "en-US"),
+			    Added0 = Table.AddColumn(Typed, "actual_order", each if [actual_label] = "Fraud" then 1 else 2, Int64.Type),
+			    Added1 = Table.AddColumn(Added0, "predicted_order", each if [predicted_label] = "Fraud" then 1 else 2, Int64.Type)
+			in
+			    Added1
+
+	annotation PBI_ResultType = Table

@@ -1,5 +1,7 @@
 # DAX measures
 
+> **Superseded (5 Dec 2026).** This file belongs to the earlier *build-it-by-hand* kit. The finished, tested report is `Payment_Fraud_Dashboard.pbix` in this folder; its model, DAX, design and checks are in `Final_Dashboard/` (`DATA_MODEL.md`, `DAX_Measures.dax`, `PowerQuery_M_Scripts.m`, `DASHBOARD_DESIGN.md`, `POWER_BI_TEST_REPORT.md`). It is kept for reference (the Colab notebook still rewrites `power_query.m` and `expected_values.md`).
+
 All measures are written for the data model in `data_model.md`. Table and column names are exactly those of the CSV files in `04_Datasets_and_Artifacts/Dashboard_Data/`. Create a table named **_Measures** to hold them (Home › Enter data › empty table named `_Measures`, then delete its column once the measures are in it).
 
 With no filters applied, the values must match `expected_values.md`.

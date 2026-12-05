@@ -27,6 +27,8 @@ TABLES = {
         "type": "text", "isFraud": "int", "txn_count": "int", "avg_amount": "num", "avg_oldbalanceOrg": "num",
         "avg_orig_balance_diff": "num", "avg_dest_balance_diff": "num", "pct_orig_emptied": "num", "pct_dest_zero_both": "num",
         "pct_orig_error": "num", "pct_dest_error": "num"}),
+    "suspicious_patterns": (f"{DASH}\\suspicious_patterns.csv", {
+        "pattern": "text", "matching_txns": "int", "matching_fraud": "int", "fraud_rate_pct": "num", "fraud_coverage_pct": "num"}),
     "kpi_summary": (f"{DASH}\\kpi_summary.csv", {
         "total_transactions": "int", "total_amount": "num", "avg_amount": "num", "fraud_transactions": "int",
         "legit_transactions": "int", "fraud_rate_pct": "num", "fraud_amount": "num", "flagged_transactions": "int"}),
@@ -145,6 +147,7 @@ MEASURES = {
         ("Missed Frauds (FN)", f'CALCULATE ( [Test Transactions], {P}[outcome] = "FN" ) + 0', "#,0", "ML test split"),
         ("Alert Precision", "DIVIDE ( [Alerts Confirmed by Label (TP)], [Alerts Confirmed by Label (TP)] + [False Alarms (FP)] )", "0.00%", "ML test split"),
         ("Fraud Recall", "DIVIDE ( [Alerts Confirmed by Label (TP)], [Alerts Confirmed by Label (TP)] + [Missed Frauds (FN)] )", "0.00%", "ML test split"),
+        ("Alerts in Selection", "[High-Risk Alerts] + 0", "#,0", "ML test split"),
         ("Alerted Amount", f'CALCULATE ( SUM ( {P}[amount] ), {P}[tier] = "High" )', "#,0", "ML test split"),
     ],
     M: [  # recorded values from the ML notebook (not recalculated in Power BI)
@@ -165,7 +168,18 @@ MEASURES = {
         ("Validation Recall", "AVERAGE ( ml_model_comparison[val_recall] )", "0.0000", "Model comparison"),
         ("Validation F1", "AVERAGE ( ml_model_comparison[val_F1] )", "0.0000", "Model comparison"),
     ],
-    "ml_confusion_matrix": [("Confusion Count", "SUM ( ml_confusion_matrix[count] )", "#,0", None)],
+    "ml_confusion_matrix": [  # recalculated in DAX from the four confusion-matrix counts (not hard-coded)
+        ("Confusion Count", "SUM ( ml_confusion_matrix[count] )", "#,0", None),
+        ("CM True Positives", 'CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Fraud", ml_confusion_matrix[predicted_label] = "Fraud" ) + 0', "#,0", "From confusion matrix"),
+        ("CM False Positives", 'CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Legitimate", ml_confusion_matrix[predicted_label] = "Fraud" ) + 0', "#,0", "From confusion matrix"),
+        ("CM False Negatives", 'CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Fraud", ml_confusion_matrix[predicted_label] = "Legitimate" ) + 0', "#,0", "From confusion matrix"),
+        ("CM True Negatives", 'CALCULATE ( SUM ( ml_confusion_matrix[count] ), ml_confusion_matrix[actual_label] = "Legitimate", ml_confusion_matrix[predicted_label] = "Legitimate" ) + 0', "#,0", "From confusion matrix"),
+        ("Precision (test)", "DIVIDE ( [CM True Positives], [CM True Positives] + [CM False Positives] )", "0.0000", "From confusion matrix"),
+        ("Recall (test)", "DIVIDE ( [CM True Positives], [CM True Positives] + [CM False Negatives] )", "0.0000", "From confusion matrix"),
+        ("F1 (test)", "DIVIDE ( 2 * [Precision (test)] * [Recall (test)], [Precision (test)] + [Recall (test)] )", "0.0000", "From confusion matrix"),
+        ("Accuracy (test)", "DIVIDE ( [CM True Positives] + [CM True Negatives], [CM True Positives] + [CM False Positives] + [CM False Negatives] + [CM True Negatives] )", "0.00000", "From confusion matrix"),
+        ("Metrics Check", 'IF ( ABS ( [Precision (test)] - [Test Precision (recorded)] ) < 1e-9 && ABS ( [Recall (test)] - [Test Recall (recorded)] ) < 1e-9 && ABS ( [F1 (test)] - [Test F1 (recorded)] ) < 1e-9, "✔ P, R, F1 from confusion matrix = notebook", "✖ Recalculated metrics differ from notebook" )', None, "From confusion matrix"),
+    ],
     "ml_shap_importance": [("Mean |SHAP| (top 10)", "IF ( MAX ( ml_shap_importance[rank] ) <= 10, SUM ( ml_shap_importance[mean_abs_SHAP] ) )", "0.000", None)],
     "ml_cross_validation": [("CV PR-AUC (mean)", "AVERAGE ( ml_cross_validation[cv_PR_AUC_mean] )", "0.0000", None)],
     "investigation_queue": [

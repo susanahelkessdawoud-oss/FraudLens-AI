@@ -1,5 +1,7 @@
 # Power BI dashboard design: page-by-page specification
 
+> **Superseded (5 Dec 2026).** This file belongs to the earlier *build-it-by-hand* kit. The finished, tested report is `Payment_Fraud_Dashboard.pbix` in this folder; its model, DAX, design and checks are in `Final_Dashboard/` (`DATA_MODEL.md`, `DAX_Measures.dax`, `PowerQuery_M_Scripts.m`, `DASHBOARD_DESIGN.md`, `POWER_BI_TEST_REPORT.md`). It is kept for reference (the Colab notebook still rewrites `power_query.m` and `expected_values.md`).
+
 Canvas: 16:9 (1280 × 720). Theme: `fraud_theme.json` (View › Themes › Browse for themes). Page background `#f4f6f9`, visuals on white cards with no borders.
 Colour rule used everywhere: **Legitimate = blue `#257de0`, Fraud = orange `#f47230`**. Models: LR blue, DT orange, RF aqua `#00b894`, GBT yellow `#f2a600`. The order is CVD-validated, so don't change it.
 
