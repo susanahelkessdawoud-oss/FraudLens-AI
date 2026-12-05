@@ -28,6 +28,7 @@ Full reproduction from scratch: **`EXECUTION_GUIDE.md`**. Every requirement with
 | `03_Integrated_System/` | How the two projects form one system | `03_Integrated_Pipeline_Demo.ipynb`, `Streamlit_App/` (app + tests), `Power_BI/` (guide, DAX, M, model, design), `Shared_Data_Contracts/DATA_CONTRACTS.md`, `Architecture_Diagram.png`, `Integration_Report.pdf`, `Final_Integrated_Presentation.pptx` |
 | `04_Datasets_and_Artifacts/` | Shared hand-over files between the parts | `Dashboard_Data/` (Power BI tables), `Processed_Datasets/` (investigation queue), `Saved_Model_Pipeline/` (fitted pipeline, schema, tiers, model card), `Dataset_Source_and_Attribution.md` |
 | `05_Documentation_and_Demo/` | Instructions and evidence | this README, `requirements.txt`, `EXECUTION_GUIDE.md`, 3 demo guides, `FINAL_VERIFICATION_CHECKLIST.md`, `verification_results.json`, `Screenshots/` |
+| Professor submission | `05_Documentation_and_Demo/Submission_Audit/` | – | Audit PDF: requirement matrices, submission checklist, GitHub review; plus what changed afterwards |
 
 ## How the system works (one paragraph)
 

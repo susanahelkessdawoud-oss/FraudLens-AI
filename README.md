@@ -172,6 +172,8 @@ pip install -r 05_Documentation_and_Demo\requirements.txt
 | 4 · App | local | `streamlit run 03_Integrated_System/Streamlit_App/app.py` |
 | 5 · Power BI | Windows | open `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix` (Refresh if the data changed; `POWER_BI_EXECUTION_GUIDE.md`) |
 
+Submission audit (requirement matrices, professor checklist, GitHub review): [`05_Documentation_and_Demo/Submission_Audit/`](05_Documentation_and_Demo/Submission_Audit).
+
 Step-by-step instructions: [`EXECUTION_GUIDE.md`](05_Documentation_and_Demo/EXECUTION_GUIDE.md). Demo scripts: [Big Data](05_Documentation_and_Demo/BIG_DATA_DEMO_GUIDE.md) · [ML](05_Documentation_and_Demo/ML_DEMO_GUIDE.md) · [Integrated](05_Documentation_and_Demo/INTEGRATED_DEMO_GUIDE.md).
 
 ## Tests
