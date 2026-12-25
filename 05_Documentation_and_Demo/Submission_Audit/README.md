@@ -13,7 +13,7 @@ The audit is also a live Claude Doc: <https://claude.ai/artifact/Gw6uZF5U1rFh1mH
 |---|---|---|
 | 11:07 | Phase 1 proposal sheet confirmed as already submitted | Big Data P1 |
 | 11:10 | The project was pushed to GitHub (see below). Before this, the repository was empty | GitHub sync, correction 1 |
-| 11:12 | Team names and student IDs added to all 3 report covers, all 3 deck title slides and the README: Thomas Fekry (692400168), Judy Melouk (692400103), Susanah Elkess Dawoud (692400590) | Team placeholders, correction 4 (names only) |
+| 11:12 | Team names and student IDs added to all 3 report covers, all 3 deck title slides and the README: Thomas Fekry, Judy Melouk, Susanah Elkess Dawoud | Team placeholders, correction 4 (names only) |
 | 11:13 | The team confirmed it has 3 members, and that this is accepted | Big Data 1 (team size) |
 | 11:40–12:00 | Power BI was rebuilt, tested and saved as `03_Integrated_System/Power_BI/Payment_Fraud_Dashboard.pbix` (26/26 Desktop checks; see `POWER_BI_TEST_REPORT.md`). The 4 required pages and Reset filters were added, and metrics are now recalculated from the confusion matrix | Power BI rows; legacy Power BI files now marked as superseded (correction 9) |
 | 11:40 | Data fix: wrong `fraud_rate_pct` in `time_summary.csv` (an int8 overflow in the reference pipeline). It was recalculated, and a test was added | New finding (not in the printed audit) |

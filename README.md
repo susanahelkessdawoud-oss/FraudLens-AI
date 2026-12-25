@@ -208,9 +208,9 @@ University coursework for educational purposes. It is not a production fraud sys
 
 | Name | Student ID |
 |---|---|
-| Thomas Fekry | 692400168 |
-| Judy Melouk | 692400103 |
-| Susanah Elkess Dawoud | 692400590 |
+| Thomas Fekry | [removed] |
+| Judy Melouk | [removed] |
+| Susanah Elkess Dawoud | [removed] |
 
 `[Course name and code]` · `[Supervisor]` · `[Submission date]`: still to be completed by the team.
 
