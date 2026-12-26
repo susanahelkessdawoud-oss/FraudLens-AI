@@ -115,9 +115,9 @@ def validate_prior_history(df: pd.DataFrame | None):
 # ------------------------------------------------------------------ artifacts
 def load_artifacts():
     pipe = joblib.load(MODEL_DIR / "fraud_pipeline.joblib")
-    schema = json.load(open(MODEL_DIR / "feature_schema.json"))
-    tiers = json.load(open(MODEL_DIR / "risk_tiers.json"))
-    card = json.load(open(MODEL_DIR / "model_card.json"))
+    schema = json.load(open(MODEL_DIR / "feature_schema.json", encoding="utf-8"))
+    tiers = json.load(open(MODEL_DIR / "risk_tiers.json", encoding="utf-8"))
+    card = json.load(open(MODEL_DIR / "model_card.json", encoding="utf-8"))
     queue = pd.read_csv(QUEUE_CSV)
     qhist = pd.read_csv(QUEUE_HISTORY_CSV) if QUEUE_HISTORY_CSV.exists() else None
     explainer = XAI.TreeExplainer(pipe)

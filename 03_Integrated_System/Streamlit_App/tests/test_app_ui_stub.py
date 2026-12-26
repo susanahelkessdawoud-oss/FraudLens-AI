@@ -58,7 +58,7 @@ class _Upload:
 def run_page(monkeypatch, page, values):
     st = StubStreamlit({"Go to": page, **values})
     monkeypatch.setitem(sys.modules, "streamlit", st)
-    exec(compile(APP_PY.read_text(), "app.py", "exec"), {"__name__": "__main__", "__file__": str(APP_PY)})
+    exec(compile(APP_PY.read_text(encoding="utf-8"), "app.py", "exec"), {"__name__": "__main__", "__file__": str(APP_PY)})
     return st.calls, [c for c in st.calls if c[0] == "error"]
 
 
